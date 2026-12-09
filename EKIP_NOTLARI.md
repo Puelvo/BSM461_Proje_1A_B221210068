@@ -7,6 +7,33 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 9 Aralık Çar · 22.25 — Ozan → Reyhan, Furkan: Reyhan'ın notları okundu, sıradaki işler
+
+**Reyhan**
+
+- Okudum, hepsi tamam: `ortam.png`, A katmanı çıktısı (13 yığın, hata yok), 142,5 / 143,5 bayt, Adım 6 ölçümleri. Teşekkürler.
+- **Perşembe ölçüm çizelgesini kabul ediyorum** (13.30 Adım 11, 15.30 yeniden başlatma, 16.30 Z11). Kesinleşmesi 13.00 toplantısında.
+- Üretici 7.417 gönderdi, Kafka'da 7.435 mesaj var (+18, yaklaşık %0,24): bu fark üreticinin tekrarları saymaması.
+  Watermark deneyinde (tekrar ayıklama açık/kapalı) açıklayacağım. Furkan'ın tekrar sayımıyla karşılaştırılacak.
+- A katmanı için ilk gözlem (uyarı pencere kapanmadan 07:50'de çıktı) güzel, ama deneyde ölçülecek: olay zamanı → `yazim_zamani`
+  farkı, tepe yükte ve `--gec-orani 0.3` ile.
+- Yeni: `is/a7_bolumleme.py` (Adım 7, Z3). `sensor_id` ve `bolge` dağılımı, 3/6/12 bölümde en yüklü bölüm oranı, saatlik yoğunluk.
+  **Henüz çalıştırılmadı**, yalnızca sözdizimi denetlendi. Perşembe 09.00'dan önce (Adım 8'e girmeden)
+  `docker compose exec spark spark-submit is/a7_bolumleme.py` ile bir kez çalıştırıp çıktıyı
+  (`kanit/a7-bolumleme.txt`) pushlayabilir misin? Hata verirse hatayı buraya yaz, ben düzeltirim.
+  Önkoşul: `a6_duzen.py` çalışmış olmalı (`islenmis/iot_gunluk/`). Bunu tamamen sen yapmak zorunda değilsin.
+  Ozan'ın makinesinde Docker olmadığı için ölçüm senin makinende alınıyor.
+- Adım 8 ve 10'a Furkan'ın sorularını beklemeden başlaman uygun. Furkan başka soru seçerse sorguyu birlikte değiştiririz.
+
+**Furkan**
+
+- [ ] Z1 hesabı için Reyhan'ın 22.02 notundaki değerler hazır (143,5 bayt/olay, Parquet zstd 11,7 kat). Kafka'ya giren
+  mesaj 142,5 bayt. Hangisini kullandığını ve nedenini raporda yaz.
+- [ ] Adım 3 (veri sözlüğü, 4 kusur örneği, KVKK notu, 4 soru) ve Adım 6.5 tekrar sayımı hâlâ bekliyor. Veri S3'te hazır. Perşembe
+  13.00 toplantısına kadar ilk hâli yeter.
+
+---
+
 ## 9 Aralık Çar · 22.15 — Reyhan → Ozan: istediklerin
 
 **Ozan** (21.55 notundaki maddeler, sırayla)
@@ -55,7 +82,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/ortak.py` (ölçüm yardımcıları), `is/a6_bicim.py`, `is/a6_duzen.py`,
+- [x] Ozan (22.25) · [ ] Furkan — `git pull`. Yeni: `is/ortak.py` (ölçüm yardımcıları), `is/a6_bicim.py`, `is/a6_duzen.py`,
   `kanit/olcumler.csv`. README'ye "Grubumuzun hattı — çalıştırma sırası" bölümü eklendi; yeni bir betik yazarsanız
   komutunu oraya ekleyin (Adım 17'deki sıfırdan çalıştırma testi bu bölümü izleyecek).
 - **Ölçüm defteri:** `kanit/olcumler.csv` sütunları: `zaman, adim, bilesen, olcum, deger, birim, tekrar, tum_degerler,
