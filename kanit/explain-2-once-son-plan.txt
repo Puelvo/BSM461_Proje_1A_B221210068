@@ -1,0 +1,44 @@
+# T2 · önce (SortMergeJoin, ipucu yok) · çalıştıktan sonraki fiziksel plan (AQE kararları dahil)
+# 'Final Plan' = gerçekte çalışan; 'Initial Plan' = AQE'den önceki tahmin
+
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(4) HashAggregate(keys=[sensor_id#2940], functions=[count(1), count(CASE WHEN anomali#3057 THEN 1 END)], output=[sensor_id#2940, olay#3083L, anomali#3085L])
+   +- *(4) HashAggregate(keys=[sensor_id#2940], functions=[partial_count(1), partial_count(CASE WHEN anomali#3057 THEN 1 END)], output=[sensor_id#2940, count#3168L, count#3169L])
+      +- *(4) Project [sensor_id#2940, ((abs((sicaklik#2942 - m_s#2961)) > (s_s#2962 * 3.0)) OR (abs((titresim#2944 - m_t#2964)) > (s_t#2965 * 3.0))) AS anomali#3057]
+         +- *(4) BroadcastHashJoin [sensor_id#2940], [sensor_id#3007], Inner, BuildRight, false
+            :- ShuffleQueryStage 0
+            :  +- Exchange hashpartitioning(sensor_id#2940, 8), ENSURE_REQUIREMENTS, [plan_id=1624]
+            :     +- *(1) Project [sensor_id#2940, sicaklik#2942, titresim#2944]
+            :        +- *(1) Filter isnotnull(sensor_id#2940)
+            :           +- *(1) ColumnarToRow
+            :              +- FileScan parquet [sensor_id#2940,sicaklik#2942,titresim#2944,tarih#2945] Batched: true, DataFilters: [isnotnull(sensor_id#2940)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[s3a://tablolar/iot], PartitionFilters: [], PushedFilters: [IsNotNull(sensor_id)], ReadSchema: struct<sensor_id:string,sicaklik:double,titresim:double>
+            +- BroadcastQueryStage 2
+               +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1736]
+                  +- *(3) HashAggregate(keys=[sensor_id#3007], functions=[avg(sicaklik#3009), stddev(sicaklik#3009), avg(titresim#3011), stddev(titresim#3011)], output=[sensor_id#3007, m_s#2961, s_s#2962, m_t#2964, s_t#2965])
+                     +- AQEShuffleRead coalesced
+                        +- ShuffleQueryStage 1
+                           +- Exchange hashpartitioning(sensor_id#3007, 8), ENSURE_REQUIREMENTS, [plan_id=1656]
+                              +- *(2) HashAggregate(keys=[sensor_id#3007], functions=[partial_avg(sicaklik#3009), partial_stddev(sicaklik#3009), partial_avg(titresim#3011), partial_stddev(titresim#3011)], output=[sensor_id#3007, sum#3174, count#3175L, n#3018, avg#3019, m2#3020, sum#3176, count#3177L, n#3026, avg#3027, m2#3028])
+                                 +- *(2) Project [sensor_id#3007, sicaklik#3009, titresim#3011]
+                                    +- *(2) Filter isnotnull(sensor_id#3007)
+                                       +- *(2) ColumnarToRow
+                                          +- FileScan parquet [sensor_id#3007,sicaklik#3009,titresim#3011,tarih#3012] Batched: true, DataFilters: [isnotnull(sensor_id#3007)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[s3a://tablolar/iot], PartitionFilters: [], PushedFilters: [IsNotNull(sensor_id)], ReadSchema: struct<sensor_id:string,sicaklik:double,titresim:double>
++- == Initial Plan ==
+   HashAggregate(keys=[sensor_id#2940], functions=[count(1), count(CASE WHEN anomali#3057 THEN 1 END)], output=[sensor_id#2940, olay#3083L, anomali#3085L])
+   +- HashAggregate(keys=[sensor_id#2940], functions=[partial_count(1), partial_count(CASE WHEN anomali#3057 THEN 1 END)], output=[sensor_id#2940, count#3168L, count#3169L])
+      +- Project [sensor_id#2940, ((abs((sicaklik#2942 - m_s#2961)) > (s_s#2962 * 3.0)) OR (abs((titresim#2944 - m_t#2964)) > (s_t#2965 * 3.0))) AS anomali#3057]
+         +- SortMergeJoin [sensor_id#2940], [sensor_id#3007], Inner
+            :- Sort [sensor_id#2940 ASC NULLS FIRST], false, 0
+            :  +- Exchange hashpartitioning(sensor_id#2940, 8), ENSURE_REQUIREMENTS, [plan_id=1601]
+            :     +- Project [sensor_id#2940, sicaklik#2942, titresim#2944]
+            :        +- Filter isnotnull(sensor_id#2940)
+            :           +- FileScan parquet [sensor_id#2940,sicaklik#2942,titresim#2944,tarih#2945] Batched: true, DataFilters: [isnotnull(sensor_id#2940)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[s3a://tablolar/iot], PartitionFilters: [], PushedFilters: [IsNotNull(sensor_id)], ReadSchema: struct<sensor_id:string,sicaklik:double,titresim:double>
+            +- Sort [sensor_id#3007 ASC NULLS FIRST], false, 0
+               +- HashAggregate(keys=[sensor_id#3007], functions=[avg(sicaklik#3009), stddev(sicaklik#3009), avg(titresim#3011), stddev(titresim#3011)], output=[sensor_id#3007, m_s#2961, s_s#2962, m_t#2964, s_t#2965])
+                  +- Exchange hashpartitioning(sensor_id#3007, 8), ENSURE_REQUIREMENTS, [plan_id=1597]
+                     +- HashAggregate(keys=[sensor_id#3007], functions=[partial_avg(sicaklik#3009), partial_stddev(sicaklik#3009), partial_avg(titresim#3011), partial_stddev(titresim#3011)], output=[sensor_id#3007, sum#3174, count#3175L, n#3018, avg#3019, m2#3020, sum#3176, count#3177L, n#3026, avg#3027, m2#3028])
+                        +- Project [sensor_id#3007, sicaklik#3009, titresim#3011]
+                           +- Filter isnotnull(sensor_id#3007)
+                              +- FileScan parquet [sensor_id#3007,sicaklik#3009,titresim#3011,tarih#3012] Batched: true, DataFilters: [isnotnull(sensor_id#3007)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[s3a://tablolar/iot], PartitionFilters: [], PushedFilters: [IsNotNull(sensor_id)], ReadSchema: struct<sensor_id:string,sicaklik:double,titresim:double>
+

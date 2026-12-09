@@ -246,6 +246,14 @@ docker compose exec spark spark-submit is/a6_bicim.py
 
 # Adım 6 · Z4 dosya düzeni, küçük dosya birleştirme → s3://islenmis/iot_gunluk/, kanit/a6-duzen.txt (~30 s)
 docker compose exec spark spark-submit is/a6_duzen.py
+
+# Adım 8 · Z5 toplu hat: temizle → Delta (s3://tablolar/iot) → T1, T2 → kanit/explain-1.txt, explain-2.txt,
+#          analiz/sonuc_t1_bolge_saat.csv, analiz/sonuc_t2_sensor_anomali.csv (~30 s)
+#          (Spark UI için: ... --bekle 300, sonra http://localhost:4040)
+docker compose exec spark spark-submit is/toplu_is.py --sablon iot
+
+# Adım 8 · Z5 performans kararı: T2'de broadcast(istat) önce/sonra → kanit/a8-performans.txt (~30 s)
+docker compose exec spark spark-submit is/a8_performans.py
 ```
 
 ---

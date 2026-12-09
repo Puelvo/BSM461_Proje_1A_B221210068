@@ -7,6 +7,47 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 9 Aralık Çar · 23.05 — Reyhan: Adım 8 bitti (toplu iş, explain, Spark UI, performans kararı)
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Değişen/yeni: `is/toplu_is.py` (baştan yazıldı), `is/a8_performans.py`,
+  `kanit/explain-1.txt`, `explain-2.txt`, `explain-yorum.md`, `a8-performans.txt`, `spark-ui-*.png` (3 tane),
+  `analiz/sonuc_t1_bolge_saat.csv`, `analiz/sonuc_t2_sensor_anomali.csv`. README'deki komut listesine eklendi.
+- **Temiz tablo artık Delta:** `s3a://tablolar/iot` (tarih=…/, gün başına 1 dosya, zstd). 2.992.700 olay.
+  Akış ve servis tarafında toplu sonuç gerekirse buradan ya da `s3a://islenmis/sonuc/` altından okuyun.
+- **İki toplu soru (Furkan'ın Adım 3'ü gelene kadar, yönerge örneklerinden):**
+  - T1: Bölge bazında günün saatine göre (Türkiye saati) ortalama sıcaklık ve titreşim. 7 bölge × 24 saat = 168 satır.
+  - T2: Sensör başına anomali sıklığı. Anomali = ölçüm, sensörün kendi ortalamasından 3σ'dan fazla uzakta (sıcaklık ya da titreşim). 200 satır.
+  - Furkan farklı soru seçerse söylesin; `toplu_is.py`'de 5. ve 6. adımlar değişir, gerisi aynı kalır.
+- **Kirli veri kararları (Z10)**, sayılar `olcumler.csv`'de, adım 8:
+
+  | Kusur | Adet (toplu işin gördüğü) | Ne yapıldı |
+  |---|---|---|
+  | Bütün alanları aynı tekrar | 6.116 | atıldı (`dropDuplicates`) — üreticinin bildirdiğiyle aynı |
+  | `sensor_id` boş | 1.184 | karantina tablosu `s3a://islenmis/iot_karantina/` |
+  | `bolge` boş | 1.187 | `sensorler.csv`'den dolduruldu |
+  | `sicaklik` / `nem` / `titresim` boş | `olcumler.csv` | satır kaldı, o ölçüm yalnızca kendi ortalamasına girmedi |
+
+  Ham veride (tekrarlar atılmadan) DuckDB ile baktım: `sensor_id` boş 1.188, `bolge` 1.191, `sicaklik` 1.157, `nem` 1.243,
+  `titresim` 1.170, zaman boş/bozuk 0. Furkan'ın Adım 6.5 sayımı için başlangıç. **Bu DuckDB sayıları `olcumler.csv`'de
+  değil**, Furkan kendi sayımıyla oraya yazsın.
+
+**Furkan**
+
+- [ ] **İki grafik (Z10) için veri hazır:** `analiz/sonuc_t1_bolge_saat.csv` (T1) ve `analiz/sonuc_t2_sensor_anomali.csv` (T2).
+- [ ] **Bulgu adayı:** **TX-200 modelinde anomali oranı %1,17**, diğer dört modelde %0,29–0,30 (yaklaşık 4 kat). En sık anomali
+  üreten 10 sensörün hepsi `sensor-060`–`069` ve hepsi TX-200. Sayılar `olcumler.csv`'de ("T2 anomali oranı, model …").
+  Grafiğin altındaki bulgu cümlesi bu olabilir.
+
+**Ozan**
+
+- Bilgi: T2'nin anomali tanımı (3σ, sensörün kendi ortalaması) A katmanındaki `--esik-*` için de kullanılabilir. Sabit eşik
+  bölgeler arasında işe yaramaz (bölge ortalamaları 11–31 °C arası).
+- Senin iki isteğin (a7_bolumleme.py çalıştırma, akış B katmanı + a11_olc.py 2 dk denemesi) sıradaki iş. Sonuçlar ayrı notta gelecek.
+
+---
+
 ## 9 Aralık Çar · 22.40 — Ozan → Reyhan: Perşembe Adım 11 komut sırası hazır
 
 - Yeni: **`analiz/adim11-komutlar.md`**. Perşembe 13.30'da bunu yukarıdan aşağı izleyin (PowerShell komutları, saat çizelgesiyle):

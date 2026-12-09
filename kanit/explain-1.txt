@@ -1,0 +1,90 @@
+# T1 — bölge × günün saati: ortalama sıcaklık ve titreşim
+# is/toplu_is.py · Delta tablosu s3a://tablolar/iot · spark.sql.shuffle.partitions=8 · autoBroadcastJoinThreshold=10MB (varsayılan)
+# Plan aşağıdan yukarı okunur. Yorum: kanit/explain-yorum.md
+
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- Sort (13)
+   +- Exchange (12)
+      +- HashAggregate (11)
+         +- Exchange (10)
+            +- HashAggregate (9)
+               +- Project (8)
+                  +- BroadcastHashJoin LeftOuter BuildRight (7)
+                     :- Project (2)
+                     :  +- Scan parquet  (1)
+                     +- BroadcastExchange (6)
+                        +- Project (5)
+                           +- Filter (4)
+                              +- Scan csv  (3)
+
+
+(1) Scan parquet 
+Output [6]: [olay_zamani#2175, sensor_id#2176, bolge#2177, sicaklik#2178, titresim#2180, tarih#2181]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/iot]
+ReadSchema: struct<olay_zamani:timestamp,sensor_id:string,bolge:string,sicaklik:double,titresim:double>
+
+(2) Project
+Output [5]: [olay_zamani#2175, sensor_id#2176, bolge#2177, sicaklik#2178, titresim#2180]
+Input [6]: [olay_zamani#2175, sensor_id#2176, bolge#2177, sicaklik#2178, titresim#2180, tarih#2181]
+
+(3) Scan csv 
+Output [2]: [sensor_id#2167, bolge#2168]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/iot/sensorler.csv]
+PushedFilters: [IsNotNull(sensor_id)]
+ReadSchema: struct<sensor_id:string,bolge:string>
+
+(4) Filter
+Input [2]: [sensor_id#2167, bolge#2168]
+Condition : isnotnull(sensor_id#2167)
+
+(5) Project
+Output [2]: [sensor_id#2167, bolge#2168 AS boyut_bolge#2189]
+Input [2]: [sensor_id#2167, bolge#2168]
+
+(6) BroadcastExchange
+Input [2]: [sensor_id#2167, boyut_bolge#2189]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=676]
+
+(7) BroadcastHashJoin
+Left keys [1]: [sensor_id#2176]
+Right keys [1]: [sensor_id#2167]
+Join type: LeftOuter
+Join condition: None
+
+(8) Project
+Output [4]: [coalesce(bolge#2177, boyut_bolge#2189) AS bolge#2202, sicaklik#2178, titresim#2180, hour(from_utc_timestamp(olay_zamani#2175, Europe/Istanbul), Some(Etc/UTC)) AS saat#2211]
+Input [7]: [olay_zamani#2175, sensor_id#2176, bolge#2177, sicaklik#2178, titresim#2180, sensor_id#2167, boyut_bolge#2189]
+
+(9) HashAggregate
+Input [4]: [bolge#2202, sicaklik#2178, titresim#2180, saat#2211]
+Keys [2]: [bolge#2202, saat#2211]
+Functions [3]: [partial_count(1), partial_avg(sicaklik#2178), partial_avg(titresim#2180)]
+Aggregate Attributes [5]: [count#3227L, sum#3228, count#3229L, sum#3230, count#3231L]
+Results [7]: [bolge#2202, saat#2211, count#3232L, sum#3233, count#3234L, sum#3235, count#3236L]
+
+(10) Exchange
+Input [7]: [bolge#2202, saat#2211, count#3232L, sum#3233, count#3234L, sum#3235, count#3236L]
+Arguments: hashpartitioning(bolge#2202, saat#2211, 8), ENSURE_REQUIREMENTS, [plan_id=681]
+
+(11) HashAggregate
+Input [7]: [bolge#2202, saat#2211, count#3232L, sum#3233, count#3234L, sum#3235, count#3236L]
+Keys [2]: [bolge#2202, saat#2211]
+Functions [3]: [count(1), avg(sicaklik#2178), avg(titresim#2180)]
+Aggregate Attributes [3]: [count(1)#2230L, avg(sicaklik#2178)#2232, avg(titresim#2180)#2234]
+Results [5]: [bolge#2202, saat#2211, count(1)#2230L AS olay#2231L, round(avg(sicaklik#2178)#2232, 2) AS ort_sicaklik#2233, round(avg(titresim#2180)#2234, 4) AS ort_titresim#2235]
+
+(12) Exchange
+Input [5]: [bolge#2202, saat#2211, olay#2231L, ort_sicaklik#2233, ort_titresim#2235]
+Arguments: rangepartitioning(bolge#2202 ASC NULLS FIRST, saat#2211 ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS, [plan_id=684]
+
+(13) Sort
+Input [5]: [bolge#2202, saat#2211, olay#2231L, ort_sicaklik#2233, ort_titresim#2235]
+Arguments: [bolge#2202 ASC NULLS FIRST, saat#2211 ASC NULLS FIRST], true, 0
+
+(14) AdaptiveSparkPlan
+Output [5]: [bolge#2202, saat#2211, olay#2231L, ort_sicaklik#2233, ort_titresim#2235]
+Arguments: isFinalPlan=false
+
