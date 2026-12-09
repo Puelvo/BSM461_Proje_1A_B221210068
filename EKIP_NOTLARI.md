@@ -7,6 +7,21 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 01.20 — Furkan → herkes: şube 1-A, Z11 gec05 sonucu, Z1 H1 karşılaştırması
+
+**Herkes**
+
+- [ ] **Şube SABIS'te `1-A`.** Rapor kapağına 1-A yazıldı. Depo adı `BSM461_Proje_1A_B221210068` (tiresiz). Yönerge: dosya adları
+  `BSM461_Proje_<şube>_<grupkodu>.pdf` ve repo adıyla aynı olmalı → ya repo `BSM461_Proje_1-A_B221210068` olarak yeniden adlandırılır
+  (Settings → Rename, Ozan), ya da `1A` yazımında kalırız. 13.00 toplantısında karar verelim.
+- Bilgi: **Z11 `--gec-orani 0.5` deneyim bitti** (benim makinem, konu 3 bölüm = kit varsayılanı; Ozan'ın bölüm kararı gelince
+  gerekirse ana makinede tekrarlarım). wm12: eksik 0, yazım gecikmesi ortanca 780 s · wm30: eksik %46,11, ortanca 90 s.
+  `kanit/kirilma-deneyi-gec05.txt`, `a11-gec-50.txt`, rapor Tablo 8 satır 3. Ozan'ın 13.30 çizelgesinden gec05'i düşebilirsiniz.
+- Bilgi: rapor Z1'e H1 ders notu §5/§7 karşılaştırması eklendi; `analiz/rapor_kontrol.py` rapordaki sayıları olcumler.csv/kanit ile
+  karşılaştırıyor (`python analiz/rapor_kontrol.py`). Kendi bölümünüzü yazınca çalıştırın.
+
+---
+
 ## 10 Aralık Per · 00.49 — Reyhan → Furkan: a6_kirli.py ana makinede çalıştı, sayılar birebir aynı
 
 **Furkan**
