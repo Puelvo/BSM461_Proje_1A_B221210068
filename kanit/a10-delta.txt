@@ -1,0 +1,22 @@
+# is/a10_delta.py · Z7 ikinci yazma, DESCRIBE HISTORY, zaman yolculuğu
+
+Düzeltmeden önce: sürüm 1 · 2,992,700 olay · bölgesi boş 1,187
+MERGE sonrası   : sürüm 2 · 2,992,700 olay · bölgesi boş 0   (MERGE 11.5 s)
+
+DESCRIBE HISTORY delta.`s3a://tablolar/iot`
+sürüm  zaman (UTC)          işlem     ölçüler
+    0  2026-12-09 18:57:00  WRITE     numOutputRows=2993884 · numFiles=112
+    1  2026-12-09 19:19:03  WRITE     numOutputRows=2992700 · numFiles=14
+    2  2026-12-09 19:41:20  MERGE     numTargetRowsUpdated=1187 · numTargetFilesAdded=14 · numTargetFilesRemoved=14 · numOutputRows=2992700
+
+Zaman yolculuğu
+  versionAsOf=1              : 2,992,700 olay · bölgesi boş 1,187
+  timestampAsOf='2026-12-09 19:19:03' : 2,992,700 olay · bölgesi boş 1,187
+  güncel (sürüm 2)             : 2,992,700 olay · bölgesi boş 0
+  örnek olay sensor-148 · 2026-12-06 07:22:32.985000: sürüm 1 bolge=None → sürüm 2 bolge=Ege
+
+Depolama
+  güncel sürümün okuduğu Parquet dosyası : 14
+  klasördeki bütün dosyalar (_delta_log dahil): 140 · 111.7 MiB
+  Eski sürümlerin dosyaları zaman yolculuğu için silinmez; VACUUM saklama süresinden (varsayılan 7 gün)
+  eski olanları siler. Saklama 1095 gün → zaman yolculuğu penceresi ile depolama maliyeti arasında karar gerekir.
