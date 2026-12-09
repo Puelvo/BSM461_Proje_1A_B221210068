@@ -7,10 +7,10 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 
 | Adım | Ölçüt | Durum | Sahip | Not / eksik |
 |---|---|---|---|---|
-| 1 Grup, şablon | depo açık, üç üye erişiyor, şablon + grup kodu belli | ⏳ | Furkan | Şablon IoT, kod B221210068, depo var. Furkan davetini kabul etmedi (EKIP_NOTLARI 21.55), şablon onayı yok; şube yazımı (1A / 1) SABIS'ten doğrulanacak (repo adı değişecekse bugün-yarın) |
+| 1 Grup, şablon | depo açık, üç üye erişiyor, şablon + grup kodu belli | ⏳ | Furkan | Şablon IoT, kod B221210068, depo var. Furkan davetini kabul etmedi (EKIP_NOTLARI 21.55), şablon onayı yok; şube = 1-A (SABIS); dosya adı kalıbı (1A mı 1-A mı) ekip kararı bekliyor |
 | 2 Kit, doğrulama | ortam.png'de ❌ yok, ≥1 üyede çalışıyor | ✅ | Reyhan | `kanit/ortam.png`, `ortam.txt`. Ozan'da Docker yok, Furkan'ın makinesi denenmedi (ölçüt yalnız ≥1 üye) |
 | 3 Veri tanıma | 4 soru yazılı, 4 kusura örnek | ⏳ | Furkan | Rapor taslağında (Bölüm 2, 10.2, Ek B). `a6_kirli.py` kesin kusur sayımı yapıldı ✅ (`kanit/a6-kirli.txt`, Furkan'ın makinesinde: eksik/null ayrımı, tekrar (a) 6.116 ve (b) 15 anahtar / 30 satır). 20 mesaj örneği ✅ (`kanit/adim3-ornek-olaylar.txt`, rapora işlendi). Eksik: A1 eşik değerleri |
-| 4 Ölçek (Z1) | her sayının birimi ve kaynağı | ✅ | Furkan | `kanit/z1-olcek.txt` sayıları rapora işlendi. Rapordaki iki BEKLİYOR z1 sayısı değil: H1 ders eşik tablosu (Furkan) ve ölçek çarpanı (Ozan tepe yük deneyi) |
+| 4 Ölçek (Z1) | her sayının birimi ve kaynağı | ✅ | Furkan | `kanit/z1-olcek.txt` sayıları rapora işlendi. H1 eşik tablosu karşılaştırması rapora işlendi ✅ (hesap); kalan BEKLİYOR: ölçek çarpanı (Ozan tepe yük deneyi) |
 | 5 Mimari taslağı | taslak depoda, üç üye anlaştı | ❌ | Ozan | Şema görseli yok (`kanit/mimari.png`); garanti tablosu yalnız kısmen rapor taslağında |
 | 6 Toplu veri + Parquet | her biçim/kodek kararının yanında sayı | ✅ | Reyhan | `a6-bicim.txt`, `a6-duzen.txt`, `olcumler.csv`. Adım 6.5 kirli sayım ✅: toplu işin sayıları olcumler.csv'de, Furkan'ın ham veri sayımı `a6-kirli.txt` + olcumler.csv adım 6 Z10 (40 satır, Furkan'ın makinesinde) |
 | 7 Bölümleme | anahtar dengesi sayısı + tekrar sayısı | ✅ / ⏳ | Ozan | `a7-bolumleme.txt` (1,02; crc32 1,09/1,22/1,35), tekrar 6.116 / +18. Eksik: PACELC ve C/A kararı, bölüm sayısı N (perf testi) |
@@ -36,7 +36,7 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | 4 | Kod + README (sıfırdan çalışır) | ⏳ | Herkes | README'de çalıştırma sırası var; sıfırdan denemesi yapılmadı (Adım 17) |
 | 5 | `kanit/` (ortam.png, senaryo.txt, spark-ui, explain, olcumler.csv, kirilma-deneyi.*) | ⏳ | Herkes | `kirilma-deneyi.*` eksik; olcumler.csv adım 10, 11, 12 satırları eksik |
 | 6 | Teslim etiketi `teslim` + commit kimliği kapakta | ❌ | Herkes | 11 Aralık 23.59'dan önce |
-| 7 | Dosya adları şube doğru yazılmış | ⏳ | Herkes | Şube yazımı SABIS'ten teyit |
+| 7 | Dosya adları şube doğru yazılmış | ⏳ | Herkes | Şube 1-A (SABIS); dosya adında 1A / 1-A kararı bekliyor |
 
 ## Ek: Z bileşenlerine göre kritik boşluklar (puan ağırlığı)
 

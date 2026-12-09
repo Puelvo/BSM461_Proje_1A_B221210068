@@ -9,7 +9,7 @@
 | Alan | Değer |
 |---|---|
 | Grup kodu | B221210068 (üç üyenin en küçük öğrenci numarası) |
-| Şube | **[BEKLİYOR: SABIS'teki şube yazımı (1A mı, 1 mi); repo adı ve dosya adları buna göre — Herkes — SABIS'e bakılacak]** |
+| Şube | **1-A** (SABIS'teki yazım). Depo adı `BSM461_Proje_1A_B221210068`; yönergedeki `<şube>` kalıbıyla dosya adları `BSM461_Proje_1-A_B221210068.pdf` olmalı mı — ekip kararı **[BEKLİYOR: herkes]** |
 | Şablon | 3 — IoT sensör telemetrisi ve anomali (`--sablon iot`, Kafka konusu `sensorler`) |
 | Üyeler | Reyhan **[BEKLİYOR: soyad, öğrenci no — Reyhan]** · Ozan **[BEKLİYOR: soyad, öğrenci no — Ozan]** · Furkan **[BEKLİYOR: soyad, öğrenci no — Furkan]** |
 | Kod deposu | https://github.com/Puelvo/BSM461_Proje_1A_B221210068 |
@@ -118,7 +118,19 @@ Hesap betiği: `analiz/z1_olcek.py`; çıktı: `kanit/z1-olcek.txt`. Girdiler `k
 - **Depolama ortalamaya göre** boyutlanır: toplam hacmi günlük olay sayısı belirler; kartta "en yoğun saatte 8×" yalnızca günün bir diliminden söz ettiği için günlük toplam ortalamaya yakın kalır (varsayım). Toplu veride en yoğun saat/ortalama 1,03 (`kanit/a7-bolumleme.txt`): zamansal tepe toplu veride yok, tepe üreticinin `--hiz` ayarıyla verilir.
 - Alternatif: ortalamaya göre boyutla, tepeyi kuyrukta erit. Ucuz ama 30 s sınırını bozar; reddedildi.
 
-**Tek makine mi dağıtık mı?** Ortalama alım hızı (8,55 MB/s) tek sunucu için küçüktür; ama 1095 günlük saklama 63,08 TiB Parquet (741,05 TiB ham JSON) ve tek makineye sığması beklenmez. **[BEKLİYOR: H1 eşik tablosundaki tek-makine sınırları (ders notu) ile karşılaştırma — Furkan — H1 slaytı]** Karar: ham veri için dağıtık nesne deposu, alım için çok bölümlü Kafka kümesi; tek makine yalnızca ölçek küçültülmüş sınama içindir.
+**Tek makine mi dağıtık mı?** H1 ders notunun tek-makine bantları (H1 ders notu §7) ile karşılaştırma. Hız referansları H1 ders notu §5: HDD 200, SATA SSD 550, NVMe 5.000 MB/s; 1 Gb/s ağ 125, 10 Gb/s ağ 1.250 MB/s. Hacimler `kanit/z1-olcek.txt`. Sonuçlar "hesap"tır, ölçülmemiştir.
+
+| Veri | Hacim | H1 §7 bandı | Sonuç |
+|---|---|---|---|
+| Bir günlük ham JSON | 744,10 GB | 500 GB – birkaç TB: "tek sunucuda mümkün ama zorlanır" | tek gün bile bu bantta (hesap) |
+| 1095 gün Parquet zstd | 69,35 TB | birkaç TB üstü, sürekli büyüyen | dağıtık |
+| 1095 gün ham JSON | 814,79 TB | birkaç TB üstü, sürekli büyüyen | dağıtık |
+
+Okuma süresi (hesap, hacim ÷ hız): 69,35 TB = 69.350.000 MB ÷ 5.000 MB/s (NVMe) = 13.870 s ≈ 3,9 saat; ÷ 200 MB/s (HDD) = 346.750 s ≈ 4,0 gün; ÷ 125 MB/s (1 Gb/s ağ) = 554.800 s ≈ 6,4 gün; ÷ 1.250 MB/s (10 Gb/s ağ) = 55.480 s ≈ 15,4 saat. Ham 814,79 TB'ı bir NVMe ile okumak 162.958 s ≈ 1,9 gün sürer. Tek NVMe'ye de sığmaz; hız sorunundan önce kapasite sorunu vardır.
+
+Alım hızı (hesap, tepe MB/s ÷ cihaz hızı): 1×: 68,40 ÷ 125 = %54,7 (tek 1 Gb/s bağın yarısından fazlası), ÷ 200 = %34 (HDD). 10×: 684 MB/s > 125 (1 Gb/s), > 200 (HDD), > 550 (SATA SSD); 10 Gb/s ağ ve NVMe'ye hâlâ sığar (684 < 1.250). 100×: 6.840 MB/s > 5.000 (NVMe) ve > 1.250 (10 Gb/s): tek düğümün yazma ve ağ sınırı aşılır.
+
+Sonuç: ilk tıkanma depolama kapasitesi ve saklama süresidir (1×'te bile); tek düğümün yazma/ağ sınırı 10×'te (SATA SSD ve 1 Gb/s) ve 100×'te (NVMe) devreye girer. Not: H1 ders notuna göre 1 GB CSV bellekte 3-5× yer tutar, bu yüzden bir günlük 744 GB'ın tek makine belleğinde işlenmesi de beklenmez. Karar: ham veri için dağıtık nesne deposu, alım için çok bölümlü Kafka kümesi; tek makine yalnızca ölçek küçültülmüş sınama içindir.
 **İlk tıkanan bileşen (hesaba dayalı tahmin):** depolama kapasitesi (63 TiB Parquet, yıllar boyu büyür). İşlem tarafında tepe 480.000 olay/s için gereken yürütücü sayısı ölçülmeden söylenemez: **[BEKLİYOR: kitte "iş yetişemiyor" hızı ve ölçek çarpanı (kartın 60.000/s'sinin kaçta kaçı) — Ozan — Adım 11 §6 tepe yük deneyi, Spark UI]**
 
 **Tablo 4 — 10× ve 100×** (`kanit/z1-olcek.txt`)
@@ -431,4 +443,5 @@ Kaynak: `uretici.py --sablon iot`; Kafka mesajı JSON; `is/akis_hatti.py` içind
 Tam ölçüm defteri: `kanit/olcumler.csv`. Ek dosyalar: `kanit/explain-*.txt`, `kanit/a6-*.txt`, `kanit/a7-bolumleme.txt`, `kanit/a8-performans.txt`, `kanit/z1-olcek.txt`, `kanit/spark-ui-*.png`.
 
 ## Ek D — Kaynakça
-**[BEKLİYOR: kaynakça (Kafka, Spark Structured Streaming, Delta Lake belgeleri, ders notları H1–H11) — Herkes; yalnızca gerçekten kullanılan ve doğrulanan kaynaklar yazılacak, uydurma kaynak −10 puan]**
+- H1 ders notu — Veri Tek Makineye Sığmadığında (BSM 461, Hafta 1): §5 (1 TB okuma hızları), §7 (tek makine sınırları).
+**[BEKLİYOR: kaynakça'nın kalanı (Kafka, Spark Structured Streaming, Delta Lake belgeleri, diğer ders notları) — Herkes; yalnızca gerçekten kullanılan ve doğrulanan kaynaklar yazılacak, uydurma kaynak −10 puan]**
