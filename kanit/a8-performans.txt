@@ -1,0 +1,9 @@
+T2 performans kararı · 3 kez dönüşümlü + ısınma · sonuçlar aynı mı: EVET
+
+önce (SortMergeJoin, ipucu yok)    ortanca 1.35 s   (1.59, 1.35, 1.09)   shuffle yazılan 39.4 MiB   son plandaki birleştirmeler: BroadcastHashJoin · shuffle Exchange: 2 · BroadcastExchange: 1
+sonra (broadcast(istat))           ortanca 0.92 s   (1.21, 0.92, 0.92)   shuffle yazılan 0.2 MiB   son plandaki birleştirmeler: BroadcastHashJoin · shuffle Exchange: 2 · BroadcastExchange: 1
+
+fark: 1.35 s → 0.92 s  (+32% kısalma)
+
+Not: betik 3 kez çalıştırıldı; süre kazancı 1.: %21 (1,27→1,00 s), 2.: %9 (1,27→1,16 s), 3.: %32 (1,35→0,92 s).
+Bu veri boyunda süre oynak; kararın tutarlı kanıtı shuffle'a yazılan veri: 39,4 MiB → 0,2 MiB.
