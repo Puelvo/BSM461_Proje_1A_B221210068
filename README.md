@@ -247,6 +247,16 @@ docker compose exec spark spark-submit is/a6_bicim.py
 # Adım 6 · Z4 dosya düzeni, küçük dosya birleştirme → s3://islenmis/iot_gunluk/, kanit/a6-duzen.txt (~30 s)
 docker compose exec spark spark-submit is/a6_duzen.py
 
+# Adım 6.5 · Z10 kirli veri: eksik alan ↔ boş değer, tekrar (a) bütün alanlar (b) sensor_id+olay_zamani,
+#            sensör başına olay sayısı, anomali yoğunlaşması → kanit/a6-kirli.txt
+docker compose exec spark spark-submit is/a6_kirli.py
+
+# Adım 4 · Z1 ölçek hesabı (olcumler.csv + senaryo kartından) → kanit/z1-olcek.txt  (yerel Python, Docker gerekmez)
+python analiz/z1_olcek.py
+
+# Adım 8/13 · Z10 iki grafik → analiz/grafik_t1_bolge_saat.png, grafik_t2_anomali.png, grafik_bulgulari.md
+python analiz/grafikler.py
+
 # Adım 7 · Z3 anahtar dağılımı, bölüm sayısı adayları (Spark hash + Kafka crc32/murmur2) → kanit/a7-bolumleme.txt (~20 s)
 docker compose exec spark spark-submit is/a7_bolumleme.py
 

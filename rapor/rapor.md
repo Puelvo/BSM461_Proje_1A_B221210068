@@ -1,0 +1,392 @@
+<!-- RAPOR İSKELETİ · BSM 461 · grup B221210068 · taslak (9 Aralık 2026) · hazırlayan: Furkan (Claude Code yardımıyla)
+     Kural: her sayının yanında kaynak dosya var. Ölçülmemiş yer: **[BEKLİYOR: ne — kimden — hangi betik]**.
+     Teslim öncesi: tüm BEKLİYOR etiketleri kalkmalı (grep BEKLİYOR rapor/rapor.md). Hedef: ≤25 sayfa (ekler hariç). -->
+
+# 1. Kapak
+
+**BSM 461 Büyük Veriye Giriş · Dönem Projesi**
+
+| Alan | Değer |
+|---|---|
+| Grup kodu | B221210068 (üç üyenin en küçük öğrenci numarası) |
+| Şube | **[BEKLİYOR: SABIS'teki şube yazımı (1A mı, 1 mi); repo adı ve dosya adları buna göre — Herkes — SABIS'e bakılacak]** |
+| Şablon | 3 — IoT sensör telemetrisi ve anomali (`--sablon iot`, Kafka konusu `sensorler`) |
+| Üyeler | Reyhan **[BEKLİYOR: soyad, öğrenci no — Reyhan]** · Ozan **[BEKLİYOR: soyad, öğrenci no — Ozan]** · Furkan **[BEKLİYOR: soyad, öğrenci no — Furkan]** |
+| Kod deposu | https://github.com/Puelvo/BSM461_Proje_1A_B221210068 |
+| Teslim etiketi / commit | `teslim` → **[BEKLİYOR: `git rev-parse teslim` çıktısı, 11 Aralık 23.59'dan önce — Herkes]** |
+| Ölçüm makinesi | MONSTER ABRA A5 · i7-11800H 8 çekirdek/16 iş parçacığı · 32 GB RAM (Docker'a 15,5 GB, 16 CPU) · Windows 11 Pro · Docker 29.6.2 / WSL 2 (`kanit/ortam.txt`) |
+
+**Tablo 1 — Senaryo kartı** (`kanit/senaryo.txt`, `senaryo.py --grup B221210068 --sablon iot` çıktısı)
+
+| Koşul | Değer |
+|---|---|
+| Ortalama hız | 60.000 ölçüm/s |
+| Tepe yük | en yoğun saatte ortalamanın 8 katı (480.000 ölçüm/s) |
+| Uyarı süresi | akış sorusunun cevabı en geç 30 s |
+| Geç veri | olayların %15'i en fazla 10 dk geç |
+| Kayıp sınırı | sayıma girmeyen (geç kalıp atılan) hiçbir olay olmamalı |
+| Saklama | ham veri 1095 gün |
+| Servis sorgusu | p99 ≤ 50 ms |
+
+Not: kartın koşulları birbiriyle çelişir (30 s uyarı ↔ sıfır kayıp + 10 dk geç veri); ödünleşim Bölüm 8'de.
+
+---
+
+# 2. Özet
+
+**Sistem.** 200 sensörün (7 bölge) sıcaklık, nem ve titreşim ölçümünü Kafka → Spark Structured Streaming ile işleyen, toplu tarafta S3 (SeaweedFS) üzerinde Parquet/Delta ile saklayan iki hatlı (hız + doğruluk) bir telemetri sistemi. Tek bilgisayarda Docker ile çalışır (kit sadeleştirmeleri Bölüm 3 ve 11'de).
+
+**Dört soru** (Adım 3):
+
+| # | Tür | Soru | Nerede cevaplanıyor |
+|---|---|---|---|
+| A1 | Akış | Hangi sensör son 10 dakikada eşiğin dışına çıktı? (uyarı, ≤30 s) | `is/akis_hatti.py` A katmanı, `a_uyari` sorgusu (Bölüm 8) |
+| A2 | Akış | Hangi sensör sustu (son görülme anı çok eski)? | `a_sensor_sagligi` sorgusu (Bölüm 8) |
+| T1 | Toplu | Bölge bazında günün saatine (Türkiye saati) göre ortalama sıcaklık ve titreşim deseni nedir? (7 bölge × 24 saat = 168 satır) | `is/toplu_is.py`, `analiz/sonuc_t1_bolge_saat.csv` (Bölüm 7, 10) |
+| T2 | Toplu | Sensör başına (ve model başına) anomali sıklığı nedir? Anomali: ölçüm, sensörün kendi ortalamasından 3σ'dan fazla uzakta (sıcaklık ya da titreşim). 200 satır | `is/toplu_is.py`, `analiz/sonuc_t2_sensor_anomali.csv` (Bölüm 7, 10) |
+
+Akış soruları farklı türde (eşik aşımı ↔ sessizlik), toplu sorular farklı türde (zaman deseni ↔ sensör/model kalitesi); birbirinin tekrarı değil. T2'nin anomali tanımı A1'in eşiği için de kaynak olabilir (sabit eşik bölgeler arasında işe yaramaz: bölge ortalamaları 11–31 °C, `EKIP_NOTLARI.md`).
+**[BEKLİYOR: A1'in "son 10 dk" tanımının koda uyumu (kodda 1 dk pencere, tetik 10 s; `--esik-*` varsayılanı yok) ve nihai eşik değerleri — Ozan (kod) + Furkan (eşik, veriye bakarak) — `is/akis_hatti.py --esik-sicaklik/--esik-nem/--esik-titresim`]**
+
+**En önemli üç bulgu** (özet en son yazılır; aday bulgular):
+1. Anomali fazlası modelden değil 10 sensörden geliyor: `sensor-060`…`sensor-069` %2,40 (tek tek %2,33–2,51); TX-200'ün kalan 14 sensörü %0,29 ile diğer modellerle aynı düzeyde. Model düzeyinde TX-200 %1,17, diğer dört model %0,29–0,30 görünür, ama bu bileşim etkisidir (`analiz/grafik_bulgulari.md`; `kanit/olcumler.csv` T2 anomali oranı, model …; `analiz/sonuc_t2_sensor_anomali.csv`).
+2. `sensor_id` hacim bakımından çarpık değil (en büyük/medyan 1,02), ama Kafka bölümlemesinde bölüm sayısı arttıkça dengesizlik büyüyor (crc32: 1,09 → 1,22 → 1,35; 3/6/12 bölüm) (`kanit/a7-bolumleme.txt`).
+3. **[BEKLİYOR: watermark deneyi sonucu (kart %15 ↔ %30: sayıma girmeyen olay) — Ozan — `is/a11_olc.py --etiket kart-15` ve `gec-30`]**
+
+---
+
+# 3. Mimari (Z0)
+
+**Omurga şeması.** **[BEKLİYOR: doldurulmuş omurga şeması görseli (`kanit/mimari.png`); sunumun ilk slaydı da bu — Ozan]**
+
+Metin olarak mevcut taslak (kaynak: `README.md`, `is/akis_hatti.py`, `is/toplu_is.py`):
+
+```
+Üretici (uretici.py, confluent_kafka, acks=all, idempotent)
+   → Kafka, konu "sensorler" (tek düğüm, RF=1) → Spark Structured Streaming (local[*])
+        ├─ A katmanı (uyarı): watermark 30 s, update modu, tetik 10 s → konsol / [BEKLİYOR: servis deposu — Ozan]
+        └─ B katmanı (doğruluk): watermark 12 dk, append → Delta s3a://islenmis/akis/iot_dogruluk/
+Toplu: s3://ham/iot/tarih=…/ (JSON) → Spark → Delta s3a://tablolar/iot → T1, T2 → [BEKLİYOR: servis deposu / pano — Ozan]
+```
+
+**Tablo 2 — Garanti tablosu (Z0).** Adım 15'te tamamlanacak; şimdilik bilinenler.
+
+| Ok | ① Kaç kopya? | ② Sıra garantisi | ③ Ağ bölünürse |
+|---|---|---|---|
+| Üretici → Kafka | kitte 1 (RF=1); üretimde 3, `min.insync.replicas=2` | bölüm içinde `sensor_id` anahtarıyla sıralı; bölümler arası yok | **[BEKLİYOR: Kafka durdurma deneyi, `kanit/kirilma-deneyi-kafka.txt` — Ozan]** |
+| Kafka → Spark (akış) | 1 (tek düğüm) | bölüm içi sıra | **[BEKLİYOR: Ozan]** |
+| Spark → S3/Delta (B) | 1 (tek düğüm S3) | Delta commit sırası (sürüm numarası) | **[BEKLİYOR: S3 durdurma deneyi, `kanit/kirilma-deneyi-s3.txt` — Reyhan]** |
+| Ham JSON → Spark (toplu) | 1 | yok (toplu iş) | **[BEKLİYOR: Reyhan]** |
+| Sonuç → servis deposu | **[BEKLİYOR: Ozan — Z6 kararı]** | **[BEKLİYOR: Ozan]** | **[BEKLİYOR: Ozan]** |
+
+**Kitin tek bilgisayar sadeleştirmeleri ve üretimde olması gereken** (`README.md` §8):
+
+| Kit | Üretimde |
+|---|---|
+| Kafka tek düğüm, RF=1: düğüm ölürse veri gider | 3 düğüm, RF=3, `min.insync.replicas=2` |
+| S3 tek düğüm, çoğaltma yok | çoğaltmalı / silme kodlamalı nesne deposu |
+| Spark `local[*]`: sürücü ve yürütücü aynı süreçte | kümede ayrı yürütücüler |
+| Elasticsearch tek düğüm, replika 0 (şablon 3'te kullanılmıyor) | — |
+| Güvenlik kapalı (şifre/TLS yok) | kimlik doğrulama + TLS + ağ ayrımı |
+
+**Sürümler.** **[BEKLİYOR: Kafka, Spark, Delta, SeaweedFS, Python sürümleri — Ozan — `docker compose images` çıktısı]**
+
+---
+
+# 4. Ölçek ve eşik kararı (Z1)
+
+Hesap betiği: `analiz/z1_olcek.py`; çıktı: `kanit/z1-olcek.txt`. Girdiler `kanit/olcumler.csv` (ölçüm) ve `kanit/senaryo.txt` (kart).
+
+**Tablo 3 — Hacim (1×, senaryo kartı)** (kaynak: `kanit/z1-olcek.txt`)
+
+| Büyüklük | Değer | Birim | Kaynak |
+|---|---|---|---|
+| Ortalama hız | 60.000 | olay/s | senaryo kartı |
+| Olay/gün | 5.184.000.000 | olay/gün | hesap: 60.000 × 86.400 |
+| Olay başına boyut (S3'teki JSONL) | 143,5 | bayt/olay | olcumler.csv "JSON olay başına bayt" |
+| Olay başına boyut (Kafka mesajı) | 142,5 | bayt/olay | olcumler.csv "Kafka mesajı (üretici JSON) ortalama boyut" |
+| Ham JSON/gün | 744,10 | GB/gün | hesap |
+| Ham JSON, 1095 gün | 814,79 TB (741,05 TiB) | | hesap |
+| Parquet zstd, 1095 gün (÷11,7482) | 69,35 TB (63,08 TiB) | | hesap; oran: olcumler.csv "Parquet zstd sıkıştırma oranı" |
+| Kafka alım hızı, ortalama / tepe | 8,55 / 68,40 MB/s | | hesap (142,5 bayt × 60.000 / 480.000) |
+| Tepe olay hızı | 480.000 | olay/s | hesap |
+
+**Hangi bayt değeri?** Diskte saklanan ham veri için S3'teki JSONL boyutu (143,5 bayt/olay, satır sonu dahil, 3.000.000 olay); Kafka alım hızı için Kafka'daki mesaj boyutu (142,5 bayt, 7.435 mesaj). İkisi %1'den az farklı; her hesapta hangisinin kullanıldığı kaynağıyla yazılıdır.
+
+**Tepe mi ortalama mı?** Tasarım ayrımı:
+- **Alım ve akış katmanı tepeye göre** (8× = 480.000 olay/s, 68,40 MB/s) boyutlanır. Gerekçe: kartın 30 s uyarı sınırı tepe saatte de geçerli; kapasite ortalamaya göre kurulursa tepede kuyruk birikir (tüketici gecikmesi) ve uyarı 30 s'yi aşar; kayıp sınırı da kuyruğun taşmamasını gerektirir.
+- **Depolama ortalamaya göre** boyutlanır: toplam hacmi günlük olay sayısı belirler; kartta "en yoğun saatte 8×" yalnızca günün bir diliminden söz ettiği için günlük toplam ortalamaya yakın kalır (varsayım). Toplu veride en yoğun saat/ortalama 1,03 (`kanit/a7-bolumleme.txt`): zamansal tepe toplu veride yok, tepe üreticinin `--hiz` ayarıyla verilir.
+- Alternatif: ortalamaya göre boyutla, tepeyi kuyrukta erit. Ucuz ama 30 s sınırını bozar; reddedildi.
+
+**Tek makine mi dağıtık mı?** Ortalama alım hızı (8,55 MB/s) tek sunucu için küçüktür; ama 1095 günlük saklama 63,08 TiB Parquet (741,05 TiB ham JSON) ve tek makineye sığması beklenmez. **[BEKLİYOR: H1 eşik tablosundaki tek-makine sınırları (ders notu) ile karşılaştırma — Furkan — H1 slaytı]** Karar: ham veri için dağıtık nesne deposu, alım için çok bölümlü Kafka kümesi; tek makine yalnızca ölçek küçültülmüş sınama içindir.
+**İlk tıkanan bileşen (hesaba dayalı tahmin):** depolama kapasitesi (63 TiB Parquet, yıllar boyu büyür). İşlem tarafında tepe 480.000 olay/s için gereken yürütücü sayısı ölçülmeden söylenemez: **[BEKLİYOR: kitte "iş yetişemiyor" hızı ve ölçek çarpanı (kartın 60.000/s'sinin kaçta kaçı) — Ozan — Adım 11 §6 tepe yük deneyi, Spark UI]**
+
+**Tablo 4 — 10× ve 100×** (`kanit/z1-olcek.txt`)
+
+| Büyüklük | 1× | 10× | 100× |
+|---|---|---|---|
+| Ortalama hız (olay/s) | 60.000 | 600.000 | 6.000.000 |
+| Tepe hız (olay/s) | 480.000 | 4.800.000 | 48.000.000 |
+| Kafka alım, tepe (MB/s) | 68,40 | 684,00 | 6.840,00 |
+| Ham JSON, 1095 gün (TiB) | 741,05 | 7.410,50 | 74.105,03 |
+| Parquet zstd, 1095 gün (TiB) | 63,08 | 630,78 | 6.307,78 |
+
+Mimari değişim (gerekçeli öneri; hesaptan çıkarım, ölçülmemiş):
+- **10×:** tek Kafka düğümü yerine çok düğümlü küme; bölüm sayısı hız ÷ bölüm başı kapasiteyle artar (Bölüm 6); ham veri çok düğümlü nesne deposunda; toplu işler kümede.
+- **100×:** tepe alım ≈6,8 GB/s; bölgesel kümeler ve uçta ön toplama (sensör ağ geçidinde dakikalık özet) düşünülür; ham JSON yerine doğrudan sütunlu biçim; sıcak/soğuk katmanlı saklama. **[BEKLİYOR: "ön toplama hacmi kaç kat düşürür" ölçülmedi; yazılacaksa 1 dk pencere sayımıyla ölçülmeli — Furkan — opsiyonel]**
+
+---
+
+# 5. Depolama (Z2, Z4, Z7)
+
+## 5.1 Dosya biçimi (Z2)
+
+Veri: 3.000.000 olay, 14 gün, 410,67 MiB JSON. Sorgu: sensör başına ortalama sıcaklık. Süreler 3 turun ortancası (`kanit/a6-bicim.txt`, `olcumler.csv` adım 6, Z2). Makine: Bölüm 1.
+
+**Tablo 5 — JSON ↔ Parquet kodekleri**
+
+| Biçim | Boyut (MiB) | JSON ÷ biçim (kat) | Yazma (s) | Sorgu (s) | JSON ÷ sorgu (kat) |
+|---|---|---|---|---|---|
+| JSON | 410,67 | 1 | — | 1,596 | 1 |
+| Parquet snappy | 40,26 | 10,20 | 6,73 | 0,2965 | 5,38 |
+| **Parquet zstd (seçilen)** | 34,96 | 11,75 | 6,38 | 0,2824 | 5,65 |
+| Parquet gzip | 34,87 | 11,78 | 6,53 | 0,3335 | 4,79 |
+
+**Ne yaptık / Neden:** Parquet + zstd. gzip ile boyut farkı 0,09 MiB (ihmal edilebilir), sorguda zstd en hızlı (0,28 s), yazması snappy'den yavaş değil. snappy boyutta %15 daha büyük ve sorguda daha yavaş. JSON'da şema çıkarımı 2,65 s, elle şema 0,12 s (olcumler.csv "JSON şema çıkarımı / elle şema süresi") → şema elle verildi.
+**Pushdown:** `kanit/explain-1.txt`'te `ReadSchema` 7 sütundan 5'ini okur (projection pushdown), `PushedFilters: [IsNotNull(sensor_id)]` (predicate pushdown); ayrıntı Bölüm 7.
+
+## 5.2 Nesne deposu ve dosya düzeni (Z4)
+
+Kıyas: (a) bölümsüz, (b) `tarih=…/` iskelet çıktısı, (c) `tarih=…/` + günlük birleştirme. Tek gün (2026-12-01) sorgusu, 3 tur ortanca (`kanit/a6-duzen.txt`, `olcumler.csv` Z4).
+
+**Tablo 6 — Dosya düzeni**
+
+| Düzen | Dosya | Toplam (MiB) | Ort. dosya (MiB) | Listeleme (s) | Tek gün sorgusu: okunan dosya · MiB · süre (s) |
+|---|---|---|---|---|---|
+| (a) bölümsüz | 16 | 40,3 | 2,52 | 0,032 | 16 · 40,3 · 0,47 |
+| (b) `tarih=…/` iskelet | 112 | 43,1 | 0,38 | 0,061 | 8 · 3,1 · 0,45 |
+| **(c) `tarih=…/` + birleştirme (seçilen)** | **14** | 38,5 | 2,75 | 0,021 | **1 · 2,7 · 0,28** |
+
+Birleştirme süresi 8,89 s (`repartition(tarih)`). **Ne yaptık / Neden:** tarih bölümleme, çünkü soruların çoğu zaman aralığına göre. (b) bölümlüdür ama 112 küçük dosya (ort. 0,38 MiB) bırakır; (c) gün başına 1 dosya yapar, tek gün sorgusu 8 yerine 1 dosya okur ve 0,45 s → 0,28 s olur. Bu veri boyunda listeleme süreleri milisaniye düzeyinde; küçük dosyanın asıl bedeli ölçekle (günde dosya sayısı × 1095 gün) büyür: **[BEKLİYOR: ölçeklenmiş dosya sayısı hesabı ve sözel yorum — Reyhan]**.
+**Nesne deposunun bedeli / atomik yeniden adlandırma yokluğu / yarım kalan çıktı:** **[BEKLİYOR: Reyhan — Adım 10 çıplak Parquet Ctrl+C deneyinin sonucuyla birlikte yazılacak]**
+
+## 5.3 Tablo biçimi (Z7)
+
+Temiz tablo Delta olarak `s3a://tablolar/iot`'a yazıldı (tarih=…/, gün başına 1 dosya, zstd; 2.992.700 olay; temizle + yaz 14,21 s — olcumler.csv Z5).
+**[BEKLİYOR: ikinci yazma, `DESCRIBE HISTORY`, `versionAsOf` ile eski sürüm, Ctrl+C ile yarıda kesme (Delta ↔ çıplak Parquet), "tablo biçimi olmasaydı hangi hata" cevabı — Reyhan — Adım 10 betiği, `kanit/delta-*.txt`]**
+
+---
+
+# 6. Bölümleme, çoğaltma, tutarlılık (Z3)
+
+**Anahtar adayları** (`kanit/a7-bolumleme.txt`, 2.993.884 olay):
+
+| Aday | Anahtar sayısı | En büyük anahtar payı | En büyük/medyan | Sıcak nokta? |
+|---|---|---|---|---|
+| `sensor_id` | 201 (200 + boş) | %0,52 (`sensor-066`) | 1,02 | yok |
+| `bolge` | 8 (7 + boş) | %14,48 (Akdeniz) | 1,02 | yok; ama anahtar sayısı çok az |
+| zaman | — | en yoğun saat/ortalama 1,03 | — | yok |
+
+**Tablo 7 — en yüklü bölüm ÷ ortalama** (`kanit/a7-bolumleme.txt`, `olcumler.csv` Z3)
+
+| Anahtar → bölüm işlevi | 3 bölüm | 6 bölüm | 12 bölüm |
+|---|---|---|---|
+| `sensor_id`, Spark hash (murmur3) | 1,11 | 1,16 | 1,38 |
+| **`sensor_id`, Kafka crc32 (bizim üreticinin gerçekte kullandığı)** | **1,09** | **1,22** | **1,35** |
+| `sensor_id`, Kafka murmur2 (Java istemcisi) | 1,05 | 1,36 | 1,44 |
+| `bolge`, Spark hash | 1,30 | 2,60 (5/6 dolu) | 3,47 (7/12 dolu) |
+
+**Ne yaptık / Neden:** anahtar `sensor_id`. Hacim dengeli (en büyük/medyan 1,02); aynı sensörün olayları aynı bölümde ve sıralı kalır (sensör başına son görülme ve tekrar ayıklama için gerekir). `bolge` reddedildi: yalnızca 7 değer; 6 bölümde 5'i, 12 bölümde 7'si dolu, en yüklü/ortalama 2,60 ve 3,47. Dengesizlik `sensor_id`'de de bölüm sayısıyla artıyor (1,09 → 1,35, crc32); sebep sıcak anahtar değil, 200 anahtarın azlığı (karma çarpışmaları). **Sıcak nokta çözümü (tuzlama vb.) uygulanmadı:** en büyük anahtar %0,52, gerek yok; önce/sonra ölçümü bu yüzden yok. Çarpıklık hacimde değil **anomalide** (Bölüm 10).
+**Bölüm sayısı:** **[BEKLİYOR: `kafka-producer-perf-test` sonucu (perf-1, perf-12), formül bölüm ≥ tepe MB/s ÷ (bölüm MB/s × 0,7), seçilen N — Ozan — `analiz/adim11-komutlar.md` §1; olcumler.csv adım 11 Z3]**
+
+**Tekrar (idempotentlik).** Toplu: 6.116 satır bütün alanları aynı tekrar, `dropDuplicates` ile atıldı (3.000.000 → 2.993.884; olcumler.csv adım 8; üreticinin bildirdiği sayıyla aynı). Atılmasaydı sayımlar şişerdi (T1 `olay` sütunu). Akış: üretici 7.417 olay gönderdi, Kafka'da 7.435 mesaj, fark +18 (%0,24): üretici tekrarları "gönderilen"e saymıyor (`kanit/akis-a-ilk-deneme.txt`; ikinci koşu 11.807 → 11.825, +18, `kanit/a11-deneme-2dk.txt`). Tekrar tanımı `sensor_id + olay_zamani` değil, **bütün alanlar** (IoT olayında kimlik alanı yok; ekip kararı, `EKIP_NOTLARI.md`). **[BEKLİYOR: "sensor_id + olay_zamani aynı, değerler farklı" satır sayımı (kararın dayanağı) — Furkan — `analiz/a6_kirli.py`]**
+
+**Çoğaltma düzeni:** kitte Kafka RF=1, S3 1 kopya; üretimde Kafka RF=3 + `min.insync.replicas=2`, nesne deposu çoğaltmalı.
+**Bölünmede C mi A mı, PACELC sınıfı:** **[BEKLİYOR: gerekçeli seçim — Ozan — Kafka durdurma deneyi sonucuyla]**
+
+---
+
+# 7. Toplu hat (Z5)
+
+**İş (`is/toplu_is.py`):** ham JSON (3.000.000) → temizleme → `sensorler.csv` ile join (200 satır) → toplulaştırma (T1, T2) → Delta. Temiz olay: 2.992.700. Temizle + Delta'ya yaz 14,21 s; T1 ilk sorgu 1,57 s; T2 ilk sorgu 2,81 s (`olcumler.csv` Z5).
+
+**Shuffle yapısı ve `explain` yorumu** (tam yorum `kanit/explain-yorum.md`; planlar `kanit/explain-1.txt`, `explain-2.txt`; `shuffle.partitions=8`, AQE açık):
+- **T1 (bölge × saat):** Scan, `ReadSchema` ile 7 sütundan 5'ini okur (`nem`, `tarih` okunmaz). `sensorler.csv` 6,3 KiB, eşik 10 MB'ın çok altında → Spark kendisi **BroadcastExchange** seçti. Shuffle `groupBy(bolge, saat)` yüzünden kaçınılmaz (aynı bölge-saatin satırları farklı görevlerde); ön toplama sayesinde ağdan ara sayılar geçer.
+- **T2 (sensör anomali):** tablo iki kez okunur (sensör istatistiği, olayları işaretleme); 3 shuffle: (1) istatistik için `groupBy(sensor_id)`, (2) ilk planda **SortMergeJoin** için iki tarafın `sensor_id`'ye göre karıştırılması (pahalı olan; Spark istatistik tablosunun küçüklüğünü bilmiyor), (3) `orderBy` için range partition (200 satır, önemsiz). AQE sonradan BroadcastHashJoin'e çevirdi, ama büyük taraf shuffle'ı o sırada zaten yapılmıştı.
+- **Aşağı itilen filtre:** `PushedFilters: [IsNotNull(sensor_id)]` (boş anahtar zaten eşleşemez).
+
+**Spark UI** (`kanit/spark-ui-asamalar.png`, `spark-ui-asama3-gorev-dagilimi.png`, `spark-ui-t1-sql.png`): 50 tamamlanmış, 40 atlanmış aşama; 3. aşama 16 görev, giriş 411,5 MiB, shuffle yazma 94,7 MiB, görev süreleri 1–4 s, **çarpıklık yok**. T1 SQL planı: Parquet taraması 14 dosya, 30,2 MiB, 2.992.700 satır.
+
+**Performans kararı: `broadcast(istat)` (T2).** Aynı veriyle 3 tur + ısınma, ortanca (`kanit/a8-performans.txt`, `olcumler.csv` Z5):
+
+| | Önce (SortMergeJoin) | Sonra (`broadcast(istat)`) |
+|---|---|---|
+| Shuffle'a yazılan veri | 39,41 MiB | 0,24 MiB |
+| Süre (ortanca) | 1,35 s | 0,92 s (%32 kısalma) |
+
+Üç ayrı koşuda süre kazancı %9–32 oynadı (1,27→1,00; 1,27→1,16; 1,35→0,92 s): bu veri boyunda süre oynak, **tutarlı kanıt shuffle verisindeki düşüş**. Sonuçlar iki sürümde birebir aynı. **Neden:** broadcast edilen istatistik tablosu sensör sayısıyla (200) sabit, shuffle edilen veri olay sayısıyla doğrusal büyür → gerçek ölçekte kazanç büyür. **Alternatif:** `spark.sql.shuffle.partitions` (kitte zaten 200 → 8) shuffle'ı küçültür ama kaldırmaz; reddedildi.
+
+Kirli veri kararları Bölüm 10.3'te, grafikler Bölüm 10.4'te.
+
+---
+
+# 8. Akış hattı (Z8)
+
+**Konu tasarımı:** konu `sensorler`, anahtar `sensor_id`. **[BEKLİYOR: bölüm sayısı N ve hesabı — Ozan — `analiz/adim11-komutlar.md` §1]** Sıralama garantisi yalnızca bölüm içinde (aynı sensör sıralı); bölümler arası ve konu genelinde yok.
+**Üretici ayarları:** kit varsayılanı `acks=all` + idempotent. **[BEKLİYOR: bunların sağladığı/bedeli/senaryo için doğru seçim mi; isteğe bağlı `--acks 1` farkı — Ozan — `uretici.py --acks`]**
+
+**İki katmanlı tasarım (watermark çelişkisinin çözümü).** Kartın 30 s uyarısı ↔ sıfır kayıp + %15 olay 10 dk geç. Tek watermark ikisini birden sağlayamaz: `append` modunda pencere sonucu watermark kadar gecikir (10 dk'lık watermark'la uyarı 30 s'de çıkamaz). Çözüm (`is/akis_hatti.py`):
+- **A katmanı (uyarı):** pencere 1 dk, watermark 30 s, `update` modu (pencere kapanmadan sonuç), tetik 10 s. **Ödün:** 30 s'den geç gelen olay A'nın sayımına girmez, yani kayıp sınırından burada ödün veriyoruz. İlk gözlem: 19:07–19:08 penceresi pencere kapanmadan 19:07:20'de yazıldı (`kanit/akis-a-ilk-deneme.txt`, saatler UTC); 13 yığın, hata yok. Bu ölçüm değil, gözlem; uyarı gecikmesi deneyde ölçülecek.
+- **B katmanı (doğruluk):** watermark 12 dk (10 dk geç + pay), tekrar ayıklama, `append` → Delta; geç veri sayıma girer, sonuç ~12 dk gecikir. **Ödün:** 30 s uyarı için kullanılamaz; kayıp sınırı bununla karşılanır.
+- Watermark değerleri başlangıç değeri, deneyle doğrulanacak. **[BEKLİYOR: pencere boyutu (1 dk) gerekçesi — Ozan]**
+
+**Geç veri gözlemi:** ilk yığında `sensor-074`'ün `son_gorulme`'si 19:03:04, ötekiler ≈19:06 → ~3 dk geride (`kanit/akis-a-ilk-deneme.txt`).
+
+**Watermark deneyi** (kart %15 ↔ `--gec-orani 0.3`, her biri 25 dk; `analiz/adim11-komutlar.md` §2):
+
+| Koşu | Gönderilen | Kafka'daki mesaj | wm12 sayıma girmeyen (%) | wm30 sayıma girmeyen (%) |
+|---|---|---|---|---|
+| kart-15 | **[BEKLİYOR: Ozan/Reyhan — `a11_olc.py --etiket kart-15`]** | | | |
+| gec-30 | **[BEKLİYOR: Ozan/Reyhan — `a11_olc.py --etiket gec-30`]** | | | |
+
+Gönderilen ↔ Kafka farkı: tekrar + kirli kayıt (2 dk betik sınamasında +18 tekrar, 7 kirli: `kanit/a11-deneme-2dk.txt`; **bu sınama rapor sonucu değildir**, satırları olcumler.csv'de yok). wm12 tablosunda ilk pencere ~13. dakikada kapanır; 25 dk'lık koşuda verinin son ≈12 dk'sı karşılaştırılmaz (`EKIP_NOTLARI.md`).
+**Yeniden başlatma deneyi ve teslim garantisi:** **[BEKLİYOR: `pkill -9` → yeniden başlat; eksik / fazla / çift yazılmış pencere; `DESCRIBE HISTORY` — Ozan — `kanit/a11-yeniden-baslatma.txt`]** Hedef garanti: checkpoint (offset) + Delta atomik commit + tekrar ayıklama = tam bir kez; **yalnızca deney doğrularsa yazılır**, aksi hâlde "en az bir kez". A katmanının checkpoint'i yok (Spark geçici `/tmp`); yeniden başlatma deneyi B katmanında yapılır.
+
+---
+
+# 9. Servis deposu ve arama / pano (Z6, Z9)
+
+## 9.1 Servis deposu (Z6)
+Kitte MongoDB hazır (`--profile servis`). **[BEKLİYOR: erişim deseni tablosu (sorgu, sıklık, p99 ≤ 50 ms), depo seçimi ve gerekçesi, veri modeli (gömme/referans), shard anahtarı ve monoton anahtar riski, p99 ölçümü — Ozan — `kanit/servis-*.txt`]**
+
+## 9.2 Pano (Z9)
+Şablon 3 → pano (Kibana ya da Grafana ya da Python/R grafikleri). **[BEKLİYOR: pano seçimi, ne gösteriyor, güncelleme sıklığı, veri kaynağı, ekran görüntüsü — Ozan — `kanit/pano-*.png`]** (Kibana seçilirse sonuçlar Elasticsearch'e de yazılmalı.)
+
+---
+
+# 10. Veri kalitesi ve bulgular (Z10)
+
+## 10.1 KVKK notu
+Veri sözlüğündeki (Ek B) alanların hiçbiri gerçek kişiyi doğrudan tanımlamaz: `sensor_id` bir cihaz kimliği (`sensor-001`…`sensor-200`), `bolge` yedi coğrafi bölgeden biri (il/ilçe/adres değil), ölçümler fiziksel büyüklük. IP adresi, ad, e-posta, koordinat, kullanıcı kimliği yok; dolayısıyla **bu veri kümesinde kişisel veri bulunmuyor**.
+Koşullu risk: bir sensör bir kişiye ya da konuta (ör. akıllı ev) bağlanırsa `sensor_id` + zaman damgası + ölçümler yaşam örüntüsü çıkarır ve kişisel veri sayılabilir. O durumda: (1) `sensor_id` anahtarlı karma (HMAC) ile takma adlandırılır, eşleme tablosu ayrı ve erişim kontrollü tutulur; (2) `bolge` il/ilçeye indirgenmez, bölge düzeyinde bırakılır; (3) 1095 günlük ham saklamanın amaca uygunluğu gözden geçirilir (veri minimizasyonu).
+**Ne yaptık:** maskeleme uygulamadık, çünkü kişisel alan yok; `sensorler.csv` yalnızca bölge/model/kurulum yılı içerir. **[BEKLİYOR: bu hükmün gerçek mesaj örneğiyle (kafka-console-consumer 20 mesaj) doğrulanıp Ek B'ye kanıt olarak eklenmesi — Furkan]**
+
+## 10.2 Üreticinin dört kusuru ve verideki kanıtı (Adım 3)
+
+| Kusur | Veride kanıt | Kaynak |
+|---|---|---|
+| **Geç olay** (yalnız akış) | İlk yığında `sensor-074`'ün son görülme anı 19:03:04, ötekiler ≈19:06 → ~3 dk geç | `kanit/akis-a-ilk-deneme.txt` |
+| **Tekrar** | Toplu: 6.116 satır bütün alanları aynı (3.000.000'un %0,20'si). Akış: 7.417 gönderilen ↔ 7.435 Kafka'da (+18, %0,24) | `olcumler.csv` adım 8 ve Z10; `akis-a-ilk-deneme.txt` |
+| **Kirli kayıt** | Toplu işin saydığı: `sensor_id` (ya da zaman) boş 1.184; `bolge` boş 1.187; `sicaklik` boş 1.155; `nem` boş 1.238; `titresim` boş 1.167. Akış: 7 kirli (2 dk sınama) | `olcumler.csv` adım 8; `a11-deneme-2dk.txt` |
+| **Çarpık anahtar** | `sensor_id` hacmi **çarpık değil**: en büyük/medyan 1,02, en büyük anahtar %0,52. Çarpıklık **anomalide**: `sensor-060…069` %2,40 (tek tek %2,33–2,51); TX-200'ün kalan 14 sensörü %0,29, yani fazla modelin tamamından değil bu 10 sensörden geliyor (model ortalaması TX-200 %1,17 ↔ diğerleri %0,29–0,30) | `a7-bolumleme.txt`; `olcumler.csv` T2; `analiz/grafik_bulgulari.md`; `analiz/sonuc_t2_sensor_anomali.csv` |
+
+Kit "birkaç anahtar olayların çoğunu üretir" diyor; bizim IoT verimizde hacim çarpıklığı ölçülmedi, bunu açıkça yazıyoruz.
+**[BEKLİYOR: ham veride (tekrarlar atılmadan) kusur başına kesin sayımlar — eksik alan, boş değer, tekrar — ve Adım 6.5 olcumler.csv satırları — Furkan — `analiz/a6_kirli.py` (kesin sayıları bu betik ekleyecek). Başlangıç noktası: DuckDB ile `sensor_id` 1.188, `bolge` 1.191, `sicaklik` 1.157, `nem` 1.243, `titresim` 1.170, zaman 0 (EKIP_NOTLARI.md; olcumler.csv'de yok, rapora kendi sayımımızla gireceğiz)]**
+
+## 10.3 Kirli veri tablosu (Adım 6 ve 8)
+
+| Kusur | Adet | Ne yaptık | Neden | Alternatif (neden değil) |
+|---|---|---|---|---|
+| Bütün alanları aynı tekrar | 6.116 | atıldı (`dropDuplicates`) | aynı olay iki kez sayılırsa sayımlar şişer; üreticinin bildirdiği sayıyla eşleşti | `sensor_id + olay_zamani` ile ayıklamak: IoT'de kimlik alanı yok, aynı sensör aynı zamana farklı ölçüm üretebilir |
+| `sensor_id` (ya da `olay_zamani`) boş | 1.184 | karantina tablosu `s3a://islenmis/iot_karantina/` | sensörü bilinmeyen satır hiçbir sensöre atfedilemez ama kanıt olarak durmalı | silmek: kayıp izlenemez ("hiçbir olay kaybolmamalı" ile çelişir); düzeltmek mümkün değil |
+| `bolge` boş | 1.187 | `sensorler.csv`'den dolduruldu (`sensor_id` ile join) | bölge sensörün sabit özelliği; boyut tablosundan kesin bilinir | atmak: sağlam ölçümleri boşuna kaybettirirdi |
+| `sicaklik` / `nem` / `titresim` boş | 1.155 / 1.238 / 1.167 | satır kaldı; o ölçüm yalnızca kendi ortalamasına girmedi | diğer ölçümler geçerli; null'ı 0 yazmak ortalamayı bozardı | ortalamayla doldurmak: anomali tespitini yumuşatırdı |
+
+Kontrol: 3.000.000 − 6.116 − 1.184 = 2.992.700 (hesap); olcumler.csv "temiz olay sayısı" 2.992.700 ile tutuyor.
+Akışta kirli kayıt şimdilik filtreleniyor (`akis_hatti.py` içinde TODO: atmak yerine ayrı sayma). **[BEKLİYOR: akış tarafı kirli kayıt kararı ve sayacı — Ozan]**
+
+## 10.4 Grafikler ve bulgular (T1, T2)
+
+![Şekil 1 — Bölge × Türkiye saati: ortalama sıcaklık ve titreşim (T1)](../analiz/grafik_t1_bolge_saat.png)
+
+**Şekil 1 — T1, bölge × günün saati.** Bulgu: tüm 7 bölgede günlük sıcaklık tepesi Türkiye saatiyle 15:00'te ve günlük genlik 8,05–8,17 °C; titreşim ortalaması en yüksek 20:00'de (0,2217), en düşük 11:00'de (0,2068) (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t1_bolge_saat.csv`).
+![Şekil 2 — Sensör ve model başına anomali oranı (T2)](../analiz/grafik_t2_anomali.png)
+
+**Şekil 2 — T2, anomali sıklığı.** Bulgu: TX-200'ün model düzeyindeki %1,17 oranı (diğer dört model %0,29–0,30) modelin tamamından değil `sensor-060…069` aralığındaki 10 sensörden geliyor (%2,40; tek tek %2,33–2,51); TX-200'ün kalan 14 sensörü %0,29 ile diğer modellerle aynı düzeyde, yüksek grup dışındaki en yüksek sensör %0,42 (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t2_sensor_anomali.csv`).
+- İsteğe bağlı: akış çıktısından dakika başına olay sayısı. **[BEKLİYOR: Ozan, opsiyonel]**
+
+---
+
+# 11. Bu sistem nerede kırılır? (Z11)
+
+Kırılma noktaları kendi hattımıza özgüdür. "Belirti" sütunu **deneyden önce yazılan beklentidir; denenen satırlarda gerçek sonuçla değiştirilecek**. Denenmemiş satır sonuç gibi sunulmaz.
+
+**Tablo 8 — Kırılma noktaları**
+
+| # | Kırılma noktası | Tetikleyen | Belirti (neye bakınca; beklenti) | Ne yaparız (üretimde) | Durum / kanıt |
+|---|---|---|---|---|---|
+| 1 | Tek Kafka düğümü, RF=1 | `docker compose stop kafka` | üretici zaman aşımı/hata, akış işi bağlantı hatası; üretici çıktısı + Spark günlüğü | 3 düğüm RF=3, `min.insync.replicas=2`; üreticide yerel tampon | **Denenecek:** `kanit/kirilma-deneyi-kafka.txt` **[BEKLİYOR: Ozan — `docker compose stop kafka`, `a11_olc.py --etiket kafka-durdurma`]** |
+| 2 | Tek S3 düğümü; atomik rename yok | `docker compose stop s3` toplu iş yazarken | yarım çıktı klasörü; Spark `Status Code: 500`/bağlantı hatası; çıplak Parquet'te yarım dosya, Delta'da son commit'e kadar tutarlı | çoğaltmalı nesne deposu; yazma idempotent + Delta | **Denenecek:** `kanit/kirilma-deneyi-s3.txt` **[BEKLİYOR: Reyhan]** |
+| 3 | Watermark ↔ 30 s uyarı çelişkisi; geç veri %50 | `uretici.py --gec-orani 0.5` | A katmanı (30 s watermark) geç olayı atar → sayıma girmeyen pay yüksek; B (12 dk) büyük ölçüde tutar (hipotez) | geç veriyi ayrı çıkışa yaz; watermark ayarlı ek katman | **Denenecek:** `kanit/kirilma-deneyi-gec05.txt`, komutlar `analiz/z11-gec05-komutlar.md` **[BEKLİYOR: Furkan — `a11_olc.py --etiket gec-50`]** |
+| 4 | Tepe yük (kart 8× = 480.000 olay/s; kit çok daha küçük hızda yetişemez) | `uretici.py --hiz` 200→2000 | Spark UI'da input rate > process rate; yığın süresi tetik aralığını aşar; Kafka'da gecikme artar | bölüm ve yürütücü artır, otomatik ölçekleme, geri basınç | **Denenecek:** `kanit/kirilma-deneyi-tepe.txt` **[BEKLİYOR: Ozan — Adım 11 §6]** |
+| 5 | Spark `local[*]` belleği (Docker'a 15,5 GB) | iki Spark işi aynı anda ya da büyük shuffle | OOM, işin ölmesi; README: aynı anda tek Spark işi | kümede yürütücü bellek sınırı, ayrı küme | Denenmeyecek (tasarım kararı: aynı anda tek iş). **[BEKLİYOR: istenirse iki işi aynı anda başlatıp gözlem — Reyhan — opsiyonel]** |
+| 6 | Checkpoint kaybı | `_checkpoint/` silinir, iş `--baslangic latest` ile başlar | olay kaybı (eksik > 0) ya da çift işleme | checkpoint'i dayanıklı depoda tut, silmeyi engelle | İsteğe bağlı karşı deney (`adim11-komutlar.md` §4.5). **[BEKLİYOR: Ozan, opsiyonel — `kanit/kirilma-deneyi-checkpoint.txt`]** |
+| 7 | Akış işi çöküşü | `pkill -9 -f SparkSubmit` | yeniden başlatmada eksik/fazla/çift pencere (checkpoint + Delta commit ile 0 beklenir) | otomatik yeniden başlatma | Adım 11.5 deneyi: `kanit/a11-yeniden-baslatma.txt` **[BEKLİYOR: Ozan]** |
+| 8 | Kafka karma dengesizliği bölüm artınca | bölüm sayısını 12'ye çıkarmak | en yüklü bölüm ÷ ortalama 1,35 (crc32) | anahtar tuzlama ya da daha az bölüm | Ölçüldü, kırılma değil risk: `kanit/a7-bolumleme.txt` |
+
+**Deney anlatımı** (her denenen için: ne gördük, neye bakınca gördük, gerçek sistemde ne yapardık): **[BEKLİYOR: en az bir deneyin gerçek sonucu ve kanıt dosyası — Ozan / Reyhan / Furkan — `kanit/kirilma-deneyi-*.txt`]** Furkan Tablo 8'i derleyip ortak sonuçları ekler.
+
+---
+
+# 12. Yapay zekâ kullanım beyanı (Z12)
+
+Kural: proje kodu serbest, beyan zorunlu (hangi araç, hangi adımda, ne kadarı).
+
+| Araç | Adım / iş | Ne kadarı | Kim |
+|---|---|---|---|
+| Claude Code | Z1 ölçek betiği taslağı (`analiz/z1_olcek.py`), rapor iskeleti (`rapor/rapor.md`), eksikler listesi, kırılma deneyi komut dizisi | taslak; **[BEKLİYOR: yaklaşık oran ve "ne değiştirdim/doğruladım" — Furkan]** | Furkan |
+| **[BEKLİYOR: araç adı — Reyhan]** | Adım 6, 8, 10 betikleri, ölçüm yardımcıları | **[BEKLİYOR: Reyhan]** | Reyhan |
+| **[BEKLİYOR: araç adı — Ozan]** | `akis_hatti.py`, `a7_bolumleme.py`, `a11_olc.py`, `adim11-komutlar.md` | **[BEKLİYOR: Ozan]** | Ozan |
+
+Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştır; YZ çıktısı olduğu gibi benimsenmemiştir. **[BEKLİYOR: bütün sayıların `kanit/olcumler.csv` ve `kanit/*.txt` ile son karşılaştırması (Adım 16.5) — Furkan]**
+
+---
+
+# 13. Katkı beyanı
+
+| Üye | Yaptığı işler | Onay (imza / tarih) |
+|---|---|---|
+| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi, toplu veri üretimi, Delta | **[BEKLİYOR: Reyhan onayı]** |
+| Ozan | Akış ve servis: Z3, Z6, Z8, Z9; Kafka, `akis_hatti.py`, bölümleme, servis deposu/pano | **[BEKLİYOR: Ozan onayı]** |
+| Furkan | Veri kalitesi ve bulgular, rapor: Z1, Z10; Adım 3 (veri sözlüğü, dört soru, KVKK); Z11 `--gec-orani 0.5` deneyi; Z11 tablosunun derlenmesi | **[BEKLİYOR: Furkan onayı]** |
+
+Ortak: Z0, Z11. **[BEKLİYOR: katkı beyanının raporun son sayfasında ve SABIS'te yüklenmesi — Herkes]**
+
+---
+
+# Ekler
+
+## Ek A — Ortam kanıtı
+`kanit/ortam.png` (PowerShell: `docker compose ps` 4 kapsayıcı, kafka ve s3 healthy; `dogrula.py` + `dogrula_spark.py`, hiç ❌ yok) ve `kanit/ortam.txt`: Kafka yaz→oku, S3 kovalar, DuckDB s3:// Parquet, Spark → S3 Parquet (1000 satır), Delta (4 sürüm, zaman yolculuğu), Spark → Kafka: hepsi ✅.
+
+## Ek B — Veri sözlüğü (Adım 3)
+
+Kaynak: `uretici.py --sablon iot`; Kafka mesajı JSON; `is/akis_hatti.py` içindeki `SEMA`. Kit birim belirtmiyor; sıcaklık °C, nem % varsayımıdır. **[BEKLİYOR: birim doğrulaması (üreticideki bölge sıcaklık tabanlarına bakarak) — Furkan]**
+
+**Olay tablosu** (Kafka konusu `sensorler`; `s3://ham/iot/tarih=…/`):
+
+| Alan | Tip | Anlam | Örnek / aralık (kaynak) |
+|---|---|---|---|
+| `olay_zamani` | STRING (zaman damgası metni); Spark'ta TIMESTAMP'e çevrilir | ölçümün alındığı an (olay zamanı; geç olayda gönderim anından önce) | `2026-12-09 19:03:04` (`akis-a-ilk-deneme.txt`, `sensor-074` son görülme) |
+| `sensor_id` | STRING | sensör kimliği, Kafka anahtarı | `sensor-074`; `sensor-001`…`sensor-200` (200 sensör) |
+| `bolge` | STRING | sensörün bölgesi | Akdeniz, Marmara, Ege, Karadeniz, İç Anadolu, Doğu Anadolu, Güneydoğu (`sonuc_t2_sensor_anomali.csv`) |
+| `sicaklik` | DOUBLE | sıcaklık | normal: bölge ortalamaları 11–31; anomali örneği 50,97 (`akis-a-ilk-deneme.txt`, `sensor-118`) |
+| `nem` | DOUBLE | bağıl nem | örnekler 46,4–70,0 (`akis-a-ilk-deneme.txt`, pencere maksimumları) |
+| `titresim` | DOUBLE | titreşim şiddeti | normal 0,2–0,32; anomali örneği 2,492 (`sensor-118`) |
+
+**Boyut tablosu `sensorler.csv`** (`s3://ham/boyut/iot/`, 200 satır):
+
+| Alan | Tip | Anlam | Örnek |
+|---|---|---|---|
+| `sensor_id` | STRING | birleştirme anahtarı | `sensor-069` |
+| `bolge` | STRING | sensörün bölgesi (boş `bolge`'yi doldurur) | Güneydoğu |
+| `model` | STRING | cihaz modeli: TX-200, TX-100, SN-10, SN-12, KM-5 | TX-200 |
+| `kurulum_yili` | INT | kurulum yılı | 2020 |
+
+(Örnek satır: `sensor-069`, Güneydoğu, TX-200, 2020 — `analiz/sonuc_t2_sensor_anomali.csv`.)
+
+## Ek C — Ek ölçümler
+Tam ölçüm defteri: `kanit/olcumler.csv`. Ek dosyalar: `kanit/explain-*.txt`, `kanit/a6-*.txt`, `kanit/a7-bolumleme.txt`, `kanit/a8-performans.txt`, `kanit/z1-olcek.txt`, `kanit/spark-ui-*.png`.
+
+## Ek D — Kaynakça
+**[BEKLİYOR: kaynakça (Kafka, Spark Structured Streaming, Delta Lake belgeleri, ders notları H1–H11) — Herkes; yalnızca gerçekten kullanılan ve doğrulanan kaynaklar yazılacak, uydurma kaynak −10 puan]**

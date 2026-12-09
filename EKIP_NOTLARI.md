@@ -7,6 +7,35 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 9 Aralık Çar · 23.30 — Furkan → Reyhan, Ozan: Adım 3/6.5, Z1, grafikler, rapor taslağı
+
+**Reyhan**
+
+- [ ] **`is/a6_kirli.py` (Adım 6.5, Z10) — senin makinende bir kez çalıştırır mısın?** Perşembe 09.00'dan önce, ~1–2 dk:
+  `docker compose exec spark spark-submit is/a6_kirli.py` → `kanit/a6-kirli.txt` + `olcumler.csv` (adım 6, Z10, ~51 satır).
+  Henüz hiç çalışmadı (yalnız sözdizimi denetlendi); hata verirse buraya yapıştır, ben düzeltirim.
+  Ölçtükleri: her alan için **anahtar eksik ↔ değer null** ayrı (ham metinden; şemalı okuma ikisini birleştiriyor),
+  tekrar (a) bütün alanlar aynı (üreticinin 6.116'sıyla karşılaştırma) (b) `sensor_id+olay_zamani` aynı ama değer farklı
+  (Ozan'ın "tekrar = bütün alanlar" kararının dayanağı), sensör başına olay sayısı (susan/kayıp veren sensörler), anomali yoğunlaşması.
+
+**Ozan**
+
+- [x] Furkan — Şablon IoT onaylıyorum.
+- Bilgi: **T2 bulgusu düzeltildi:** fazla anomali bütün TX-200 modelinden değil, yalnız `sensor-060…069`'dan geliyor
+  (%2,40); kalan 14 TX-200 sensörü %0,29 — diğer modellerle aynı (`analiz/grafik_bulgulari.md`).
+- Bilgi: kitin vaat ettiği "çarpık anahtar" bizim veride hacimde yok (`sensor_id` en büyük/medyan 1,02); çarpıklık anomalide.
+  Raporda böyle yazdım. Ayrıca A1 sorusu "son 10 dk" diyor, kod 1 dk pencere + 10 s tetik: hangisi doğru, söyle.
+
+**Herkes**
+
+- Yeni: `rapor/rapor.md` (13 başlık, bütün sayılar kaynaklı; eksikler `[BEKLİYOR: ne — kim]` ile işaretli),
+  `rapor/eksikler.md` (Adım 1–18 + teslim listesi, ✅/⏳/❌ ve sahibi), `kanit/z1-olcek.txt` + `analiz/z1_olcek.py`,
+  `analiz/grafikler.py` + iki PNG, `analiz/z11-gec05-komutlar.md` (benim Perşembe 16.30 Z11 deneyim).
+- Kendi bölümünüzü doldururken `BEKLİYOR` etiketini silin. **Sahibi olmayan:** Z6 servis deposu, Z9 pano, Z0 şema
+  dosyası, şube yazımı, sunum PDF'i — 13.00 toplantısında dağıtalım.
+
+---
+
 ## 9 Aralık Çar · 22.40 — Reyhan → Ozan: a7_bolumleme.py çalıştı, Adım 11 betikleri 2 dk denendi
 
 **Ozan**
