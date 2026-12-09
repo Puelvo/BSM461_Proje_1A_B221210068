@@ -18,11 +18,11 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | 9 Servis deposu | erişim deseni tablosu + gerekçe | ✅ | Reyhan (Ozan'ın payından alındı) | MongoDB; `is/servis_hazirla.py` + `is/servis_yukle.py` → `kanit/servis-mongo.txt`; Tablo 17 (5 erişim deseni, p99 0,36–0,53 ms ≤ 50 ms), Tablo 18 (saat belgesi ↔ kova ↔ dizinsiz), shard anahtarı hesabı, garanti tablosu satırı. Açık: akışın `sensorler.son`'a upsert'i tasarım, kodlanmadı |
 | 10 Delta (Z7) | iki sürüm, zaman yolculuğu, yarıda kesme sonucu | ✅ | Reyhan | `a10_delta.py` (MERGE düzeltmesi, 3 sürüm, versionAsOf/timestampAsOf), `a10_kes.sh` (Ctrl+C ve kill -9, Delta ↔ Parquet). Rapor 5.2 ve 5.3 (Tablo 6a, 6b) yazıldı; `kanit/a10-*.txt` |
 | 11 Akış hattı | iki geç-veri oranı ölçümü + yeniden başlatma sonucu | ⏳ | Ozan (+Reyhan makine) | `akis_hatti.py` ve `a11_olc.py` 2 dk'da çalıştı (hata yok), A katmanı ilk deneme ✅. Gerçek koşular (kart %15, %30 25'er dk; yeniden başlatma; konu tasarımı) Perşembe 13.30'da. Teslim garantisi cümlesi deneye bağlı |
-| 12 Pano (şablon 3) | bir pano / ekran görüntüsü | ❌ | Ozan | Pano seçilmedi (Kibana ⇒ Elasticsearch'e yazma da gerekir) |
+| 12 Pano (şablon 3) | bir pano / ekran görüntüsü | ✅ | Reyhan (sahipsizdi) | Python HTML pano, MongoDB'den: `is/pano.py` → `analiz/pano.html`, `kanit/pano-1.png` (Şekil 4), 10 s yenileme, üretim 11,82 ms; rapor 9.2 |
 | 13 Veri kalitesi (Z10) | KVKK notu, kirli veri tablosu, iki grafik | ✅ / ⏳ | Furkan | KVKK, tablo (eksik/null ayrımlı, ham 5.949 kusurlu satır), iki grafik ve sensör bulguları (6 sessiz + 4 kayıplı sensör, anomali ilk 10 sensör %29,4) raporda. KVKK hükmü 20 mesaj örneğiyle doğrulandı ✅ |
 | 14 Kırılma (Z11, %20) | ≥3 nokta tabloda, ≥1 denendi + `kanit/kirilma-deneyi.*` | ✅ / ⏳ | Herkes | Ölçüt karşılandı: tabloda 8 satır, 3'ü denendi: bellek OOM (Furkan, `kirilma-deneyi-bellek.txt`), geç veri %50 (Furkan, `kirilma-deneyi-gec05.txt`), S3 durdurma (Reyhan, 4 koşu, `kirilma-deneyi-s3-*.txt`). Tablo 22'de denenmeyen satırlar "Denenmedi — beklenen" diye işaretli. Kalan: Kafka durdurma, tepe yük, yeniden başlatma (Ozan, Perşembe 13.30 çizelgesi) |
 | 15 Mimari son hâli | "?" yok, tablo dolu, sürümler | ❌ | Ozan | Adım 5'e bağlı |
-| 16 Rapor | ≤25 sayfa (ek hariç), her bileşen başlığı, sayılar ölçümle eşleşmiş | ⏳ | Furkan | `rapor/rapor.md` 13 başlık + ekler; tablolar 1-26, şekiller 1-5 sıralı numaralı (Şekil 2-3 Spark UI, Reyhan) ve başlıklı ✅; Ek D kaynakça yalnız atıf yapılanlar ✅; Özet 3 bulgu (kaynaklı) ✅. Açık: BEKLİYOR etiketleri (Ozan/Reyhan/Furkan bölümleri), sayı çapraz kontrolü, YZ ve katkı beyanı |
+| 16 Rapor | ≤25 sayfa (ek hariç), her bileşen başlığı, sayılar ölçümle eşleşmiş | ⏳ | Furkan | `rapor/rapor.md` 13 başlık + ekler; tablolar 1-26, şekiller 1-6 sıralı numaralı (Şekil 2-3 Spark UI, Şekil 4 pano: Reyhan) ve başlıklı ✅; Ek D kaynakça yalnız atıf yapılanlar ✅; Özet 3 bulgu (kaynaklı) ✅. Açık: BEKLİYOR etiketleri (Ozan/Reyhan/Furkan bölümleri), sayı çapraz kontrolü, YZ ve katkı beyanı |
 | 17 Son kontrol | sıfırdan çalıştırma, teslim etiketi, SABIS yükleme | ❌ | Herkes (kodu en az yazan üye çalıştırsın) | Test edilmedi; `git tag teslim` + commit kimliği kapağa; dosya adları `BSM461_Proje_<şube>_B221210068.pdf` ve `…_sunum.pdf`; README'nin yeni betikleri (a6_kirli.py, z1_olcek.py, grafik betiği) içermesi |
 | 18 Sunum | 10 dk'da biter, her üye her kararı açıklar | ❌ | Herkes | Sunum PDF'i teslimde SABIS'e yüklenecek (ilk slayt: doldurulmuş şema); ekran kaydı yedeği önerilir |
 
@@ -46,10 +46,10 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | Z8 (10) | Watermark deneyi gerçek koşuları, yeniden başlatma, konu bölüm sayısı, teslim garantisi |
 | Z0 (8) | Şema görseli + garanti tablosu |
 | Z10 (7) | `a6_kirli.py` ✅ (grafikler ✅); 20 mesaj KVKK örneği ✅ |
-| Z9 (3) | Pano (Z6 servis deposu ✅ Reyhan, Z7 Delta deneyleri ✅). Z11 not: `a6_kirli.py` `--driver-memory 2g` ister (1 GB'de OutOfMemory), Tablo 22 satır 5'e işlendi; günlük `kanit/kirilma-deneyi-bellek.txt` ✅ |
+| — | Z6 servis deposu ✅, Z9 pano ✅ (Reyhan), Z7 Delta deneyleri ✅. Z11 not: `a6_kirli.py` `--driver-memory 2g` ister (1 GB'de OutOfMemory), Tablo 22 satır 5'e işlendi; günlük `kanit/kirilma-deneyi-bellek.txt` ✅ |
 | Z12 + rapor/kod (5) | YZ beyanının üç üye için doldurulması, README sıfırdan testi |
 
 ## Kapanış sırası önerisi (Perşembe–Cuma)
 1. Perşembe 09.00–13.00: Reyhan Adım 8 (bitti), Adım 10 (Delta). Furkan: grafikler, `a6_kirli.py`, bu rapordaki Z10/Z1 boşlukları.
 2. Perşembe 13.30–17.30: Adım 11 koşuları ve Z11 deneyleri (`analiz/adim11-komutlar.md`, `analiz/z11-gec05-komutlar.md`).
-3. Cuma sabah: Z9, Z0 şema (Z6 ✅), rapor birleştirme; öğleden sonra sıfırdan çalıştırma testi; akşam etiket + SABIS.
+3. Cuma sabah: Z0 şema (Z6, Z9 ✅), rapor birleştirme; öğleden sonra sıfırdan çalıştırma testi; akşam etiket + SABIS.

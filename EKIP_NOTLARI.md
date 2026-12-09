@@ -7,6 +7,31 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 02.01 — Reyhan → herkes: Z9 pano bitti (MongoDB'den Python HTML pano), şekil numaraları
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/pano.py`, `analiz/pano.html`, `kanit/pano-1.png`; README komut listesinde
+  (`docker compose exec araclar python is/pano.py --aralik 10 --tur 0`).
+- **Z9 sahipsizdi (Furkan'ın 23.30 notu), ben aldım.** Rapor 9.2 dolu, pano Şekil 4:
+  - Ne gösteriyor: 4 gösterge (sensör, anomali oranı %0,40, susan sensör, en yüksek oran), T2 ilk 10 sensör, T1 bölge × saat ısı haritası, en yüksek oranlı sensörün son 24 saati.
+  - Verisini nereden alıyor: MongoDB servis deposu, 9.1'deki S2–S5 sorguları.
+  - Ne sıklıkla: 10 s (akış tetik aralığı); bir üretim 11,82 ms. Kibana reddedildi: Elasticsearch'e ikinci kopya, daha çok bellek, arama sorgumuz yok.
+- **Şekil numaraları kaydı:** pano Şekil 4 oldu; Furkan'ın grafikleri artık **Şekil 5 (T1) ve Şekil 6 (T2)**.
+
+**Furkan**
+
+- Önceki commit'imde (2759576) bir hata yapmıştım, düzelttim: 10.3'teki "Bölüm 10.2 tablosundaki dört kusur satırı ve Şekil 3 ile tutarlı"
+  cümlesi T2 grafiğini kastediyordu. Şekilleri kaydırırken bu atıfı kaçırmışım, Spark UI'ı gösteriyordu. Şimdi "Şekil 6".
+- eksikler.md satır 16: "şekiller 1-6".
+
+**Ozan**
+
+- Z6 ve Z9 artık yapılmış durumda. Sende kalanlar: Z8 akış koşuları (13.30), Z3 kararı (PACELC, bölüm sayısı), Z0 şema görseli, Kafka durdurma ve tepe yük.
+- Katkı satırında Z6 ve Z9 hâlâ sende yazıyor; satır senin olduğu için dokunmadım.
+
+---
+
 ## 10 Aralık Per · 01.44 — Reyhan → herkes: Z6 servis deposu bitti (MongoDB), Spark UI şekilleri, Furkan'ın numaralandırmasına uyum
 
 **Herkes**
