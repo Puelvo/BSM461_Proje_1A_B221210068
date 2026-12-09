@@ -269,6 +269,17 @@ docker compose exec spark spark-submit is/toplu_is.py --sablon iot
 
 # Adım 8 · Z5 performans kararı: T2'de broadcast(istat) önce/sonra → kanit/a8-performans.txt (~30 s)
 docker compose exec spark spark-submit is/a8_performans.py
+
+# Adım 10 · Z7 ikinci yazma (MERGE ile bölge düzeltmesi), DESCRIBE HISTORY, versionAsOf → kanit/a10-delta.txt (~40 s)
+#          (tekrar çalıştırılırsa düzeltilecek satır kalmaz; baştan göstermek için önce toplu_is.py)
+docker compose exec spark spark-submit is/a10_delta.py
+
+# Adım 10 · Z7 atomik yazma: 3 milyon satırlık overwrite yarıda kesilir → kanit/a10-kes-<biçim>-<kesme>.txt (~1 dk her biri)
+#          3. argüman g2 = yazma aşamasında 2 görev bitince kes; deney tabloları: tablolar/deney_kes, islenmis/deney_kes_parquet
+docker compose exec spark sh is/a10_kes.sh delta INT g2
+docker compose exec spark sh is/a10_kes.sh parquet INT g2
+docker compose exec spark sh is/a10_kes.sh delta KILL g2
+docker compose exec spark sh is/a10_kes.sh parquet KILL g2
 ```
 
 ---

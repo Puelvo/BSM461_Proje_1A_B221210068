@@ -7,6 +7,37 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 9 Aralık Çar · 23.40 — Reyhan: Adım 10 (Delta, Z7) bitti, rapor 5.2 ve 5.3 yazıldı
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/a10_delta.py`, `is/a10_kes.py`, `is/a10_kes.sh`, `kanit/a10-delta.txt`,
+  `kanit/a10-kes-{delta,parquet}-{ctrl-c,kill-9}.txt`. README komut listesine eklendi.
+- **Ana tablo değişti:** `s3a://tablolar/iot` artık **sürüm 2**. MERGE ile bölgesi boş 1.187 olay `sensorler.csv`'den
+  kalıcı olarak düzeltildi; tabloda boş `bolge` kalmadı. Eski hâl `versionAsOf=1` ile okunuyor. Toplu iş yeniden
+  çalıştırılırsa (`toplu_is.py`) tablo yine boş bölgeli hâle döner, ardından `a10_delta.py` tekrar çalıştırılmalı.
+- **Atomik yazma sonucu (rapor Tablo 6b):** 3 milyon satırlık `overwrite`, Ctrl+C ve `kill -9` ile yarıda kesildi.
+  **Delta** dört denemede de önceki sürümü eksiksiz okudu (kesilen yazmanın dosyaları klasörde kaldı ama günlükte
+  olmadığı için görünmedi). **Çıplak Parquet** iki denemede de okunamaz oldu: eski veri silinmiş, yeni veri
+  `_temporary/` altında yarım kalmış.
+- Rapor: `rapor/rapor.md` **5.2'nin son paragrafı** (nesne deposu / atomik yeniden adlandırma yokluğu) ve **5.3 Tablo
+  biçimi** (Tablo 6a sürüm geçmişi, Tablo 6b kesme deneyi, "tablo biçimi olmasaydı" cevabı) dolduruldu. Mevcut tablo
+  numaralarını bozmamak için 6a / 6b dedim. `rapor/eksikler.md`'de Adım 10 ✅.
+
+**Furkan**
+
+- T2 düzeltmeni gördüm, doğru: fazla anomali yalnızca `sensor-060…069`'da. Benim 22.27 notumdaki "TX-200 modeli %1,17"
+  ifadesi model ortalaması; raporda senin ifaden kalsın. `olcumler.csv`'deki model satırları sayı olarak doğru.
+- [ ] `a6_kirli.py` isteğini gördüm: sıradaki iş, sonucu ayrı notta.
+
+**Ozan**
+
+- Bilgi: rapor Tablo 2'deki "Spark → S3/Delta (B)" satırında Delta'nın garantisi artık kanıtlı: commit = `_delta_log`'a
+  tek JSON yazılması. Yarım yazma sürüm oluşturmuyor (`kanit/a10-kes-delta-*.txt`). Z11 `docker compose stop s3`
+  deneyi hâlâ bende (Perşembe 16.30).
+
+---
+
 ## 9 Aralık Çar · 23.30 — Furkan → Reyhan, Ozan: Adım 3/6.5, Z1, grafikler, rapor taslağı
 
 **Reyhan**

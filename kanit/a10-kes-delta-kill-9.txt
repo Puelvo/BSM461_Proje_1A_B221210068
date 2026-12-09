@@ -1,0 +1,11 @@
+# is/a10_kes.py · delta · kill-9
+tablo: s3a://tablolar/deney_kes/
+kesme: sinyal 20:37:13.640 UTC · yazma sürerken SIGKILL · son Spark UI görüntüsü (yük altında birkaç saniye gecikebilir): aşama 7: 3/16 görev bitti, 13 çalışıyor, okunan 32 MiB, yazılan 3.1 MiB · çıkış kodu 137
+beklenen (yazma kesildiyse): bir önceki tam yazmanın 3.000.000 satırı, hepsi surum=1
+
+okundu: 3,000,000 satır · surum dağılımı {1: 3000000}
+klasör: 33 nesne · görünür Parquet 32 (80.5 MiB) · _temporary altında 0 · _SUCCESS yok
+Delta günlüğünde hiç geçmeyen (kesilen yazmanın bıraktığı) Parquet: 16 (40.3 MiB) — okuyucu bunları görmez
+  yetim dosyaların tamamlanma saati (UTC): 20:37:11 … 20:37:13  (sinyal saatiyle karşılaştırın)
+Delta geçmişi: v0 WRITE
+SONUÇ: SAĞLAM: önceki sürüm eksiksiz okunuyor

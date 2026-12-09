@@ -1,0 +1,8 @@
+# is/a10_kes.py · parquet · ctrl-c
+tablo: s3a://islenmis/deney_kes_parquet/
+kesme: sinyal 20:36:25.809 UTC · yazma sürerken SIGINT · son Spark UI görüntüsü (yük altında birkaç saniye gecikebilir): aşama 0: 2/16 görev bitti, 14 çalışıyor, okunan 2 MiB, yazılan 0.3 MiB · çıkış kodu 130
+beklenen (yazma kesildiyse): bir önceki tam yazmanın 3.000.000 satırı, hepsi surum=1
+
+OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.
+klasör: 11 nesne · görünür Parquet 0 (0.0 MiB) · _temporary altında 11 · _SUCCESS yok
+SONUÇ: BOZUK / VERİ KAYBI: ne eski ne yeni sürümün tamamı okunabiliyor
