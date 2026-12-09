@@ -1,0 +1,132 @@
+# -*- coding: utf-8 -*-
+"""AKIŞ HATTI (IoT şablonu) — iki katman.   TASLAK: henüz çalıştırılıp ölçülmedi.
+
+Kartın çelişkisi: uyarı en geç 30 sn'de çıkmalı, ama olayların %15'i 10 dk'ya kadar geç geliyor
+ve hiçbiri kaybolmamalı. Tek sorgu ikisini birden sağlayamaz, bu yüzden iki sorgu:
+
+  A katmanı (uyarı):     kısa watermark + update modu → sonuç pencere dolmadan çıkar.
+                         Watermark'tan geç kalan olaylar bu katmanda sayıma girmez (bilerek).
+  B katmanı (doğruluk):  uzun watermark + tekrar ayıklama + append modu → Delta tablosu.
+                         Geç gelen olaylar burada sayıma girer; sonuç pencere + watermark
+                         kadar gecikmeli çıkar.
+
+Çalıştırma (iki ayrı terminal):
+  1) docker compose exec araclar python araclar/uretici.py --grup B221210068 --sablon iot --hiz 50
+  2) docker compose exec spark spark-submit is/akis_hatti.py --katman ikisi
+     (B'yi S3'e yazmak için: ... --katman b --cikti s3)
+
+Bağlantılı haftalar: H3 (idempotentlik) · H10 (Kafka, ofset, teslim) · H11 (pencere, watermark, garanti)
+"""
+import argparse
+from pyspark.sql import SparkSession, functions as F
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--katman", default="ikisi", choices=["a", "b", "ikisi"])
+ap.add_argument("--cikti", default="konsol", choices=["konsol", "s3"],
+                help="yalnız B katmanı için: konsol ya da Delta olarak s3a://islenmis/akis/iot_dogruluk/")
+ap.add_argument("--baslangic", default="earliest", choices=["earliest", "latest"],
+                help="yalnız ilk başlatmada geçerli; yeniden başlatmada checkpoint'ten devam edilir")
+ap.add_argument("--pencere", default="1 minute")
+ap.add_argument("--watermark-a", default="30 seconds", help="başlangıç değeri; deneyle doğrulanacak")
+ap.add_argument("--watermark-b", default="12 minutes", help="geç verinin üst sınırı (10 dk) + pay; deneyle doğrulanacak")
+ap.add_argument("--esik-sicaklik", type=float, default=None, help="Adım 3'te veriye bakılıp belirlenecek")
+ap.add_argument("--esik-nem", type=float, default=None)
+ap.add_argument("--esik-titresim", type=float, default=None)
+ap.add_argument("--sayac", action="store_true", help="Kafka'dan okunan ham olay sayısını da yaz (watermark deneyi için)")
+a = ap.parse_args()
+
+KONU = "sensorler"
+SEMA = "olay_zamani STRING, sensor_id STRING, bolge STRING, sicaklik DOUBLE, nem DOUBLE, titresim DOUBLE"
+
+spark = SparkSession.builder.appName("akis-iot").getOrCreate()
+spark.sparkContext.setLogLevel("WARN")
+
+# ── 1. Kafka'dan oku ───────────────────────────────────────────────────────
+ham = (spark.readStream.format("kafka")
+       .option("kafka.bootstrap.servers", "kafka:29092")
+       .option("subscribe", KONU)
+       .option("startingOffsets", a.baslangic)
+       .load())
+
+cozulen = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"),
+                      F.col("timestamp").alias("islem_zamani"))
+              .select("o.*", "islem_zamani")
+              .withColumn("olay_zamani", F.to_timestamp("olay_zamani")))
+
+# Kirli kayıt (eksik anahtar ya da zaman): pencerelenemez. TODO (Z10): bunları atmak yerine ayrı sayın.
+olaylar = cozulen.where(F.col("sensor_id").isNotNull() & F.col("olay_zamani").isNotNull())
+
+sorgular = []
+
+# ── 2. A katmanı: uyarı ────────────────────────────────────────────────────
+if a.katman in ("a", "ikisi"):
+    a_pencere = (olaylar
+                 .withWatermark("olay_zamani", a.watermark_a)
+                 .groupBy(F.window("olay_zamani", a.pencere), "sensor_id")
+                 .agg(F.count("*").alias("olay_sayisi"),
+                      F.max("sicaklik").alias("maks_sicaklik"),
+                      F.max("nem").alias("maks_nem"),
+                      F.max("titresim").alias("maks_titresim")))
+    kosullar = []
+    if a.esik_sicaklik is not None:
+        kosullar.append(F.col("maks_sicaklik") > a.esik_sicaklik)
+    if a.esik_nem is not None:
+        kosullar.append(F.col("maks_nem") > a.esik_nem)
+    if a.esik_titresim is not None:
+        kosullar.append(F.col("maks_titresim") > a.esik_titresim)
+    if kosullar:                                   # eşik verilmediyse hepsini göster (veriyi tanımak için)
+        anomali = kosullar[0]
+        for k in kosullar[1:]:
+            anomali = anomali | k
+        a_pencere = a_pencere.where(anomali)
+    # yazim_zamani - window.end = uyarının gecikmesi (30 sn sınırını göstermek için)
+    a_pencere = a_pencere.withColumn("yazim_zamani", F.current_timestamp())
+    sorgular.append(
+        a_pencere.writeStream.queryName("a_uyari").outputMode("update").format("console")
+        .option("truncate", False).option("numRows", 20)
+        .trigger(processingTime="10 seconds").start())
+
+    # Hangi sensör sustu? Sensör başına son görülme anı; "sustu" kararı okuma anında verilir (now - son_gorulme).
+    a_sagligi = (olaylar.groupBy("sensor_id")
+                 .agg(F.max("olay_zamani").alias("son_gorulme"), F.count("*").alias("olay_sayisi")))
+    sorgular.append(
+        a_sagligi.writeStream.queryName("a_sensor_sagligi").outputMode("update").format("console")
+        .option("truncate", False).option("numRows", 20)
+        .trigger(processingTime="10 seconds").start())
+
+# ── 3. B katmanı: doğruluk ─────────────────────────────────────────────────
+if a.katman in ("b", "ikisi"):
+    # Üretici bazı olayları iki kez gönderiyor. IoT olayında kimlik alanı yok; tekrar = bütün alanları aynı olan satır.
+    # (sensor_id + olay_zamani tek başına yetmez: aynı sensör aynı anda birden çok gerçek ölçüm üretebilir.)
+    b_pencere = (olaylar
+                 .withWatermark("olay_zamani", a.watermark_b)
+                 .dropDuplicates(["olay_zamani", "sensor_id", "bolge", "sicaklik", "nem", "titresim"])
+                 .groupBy(F.window("olay_zamani", a.pencere), "sensor_id")
+                 .agg(F.count("*").alias("olay_sayisi"),
+                      F.avg("sicaklik").alias("ort_sicaklik"),
+                      F.avg("nem").alias("ort_nem"),
+                      F.avg("titresim").alias("ort_titresim"),
+                      F.max("titresim").alias("maks_titresim"))
+                 .withColumn("yazim_zamani", F.current_timestamp()))
+    if a.cikti == "konsol":
+        sorgular.append(
+            b_pencere.writeStream.queryName("b_dogruluk").outputMode("append").format("console")
+            .option("truncate", False).option("numRows", 20)
+            .trigger(processingTime="30 seconds").start())
+    else:
+        # Delta: her yığın tek commit; yarıda kesilirse tablo eski sürümde kalır. Checkpoint: kalınan offset.
+        sorgular.append(
+            b_pencere.writeStream.queryName("b_dogruluk").outputMode("append").format("delta")
+            .option("path", "s3a://islenmis/akis/iot_dogruluk/")
+            .option("checkpointLocation", "s3a://islenmis/_checkpoint/iot_dogruluk/")
+            .trigger(processingTime="30 seconds").start())
+
+# ── 4. İsteğe bağlı sayaç: watermark deneyinde "gönderilen / okunan / sayıma giren" karşılaştırması ──
+if a.sayac:
+    sayac = cozulen.groupBy().agg(F.count("*").alias("kafkadan_okunan"),
+                                  F.count("olay_zamani").alias("zamani_gecerli"))
+    sorgular.append(
+        sayac.writeStream.queryName("sayac").outputMode("update").format("console")
+        .trigger(processingTime="10 seconds").start())
+
+spark.streams.awaitAnyTermination()
