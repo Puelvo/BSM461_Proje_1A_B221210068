@@ -38,6 +38,20 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 00.05 — Furkan → Reyhan: a6_kirli.py çalıştı (benim makinemde), 2g bellek gerekiyor
+
+**Reyhan**
+
+- [ ] **`a6_kirli.py` 1 GB sürücü belleğinde `OutOfMemoryError` veriyor** (ham metin düzenli ifadeyle taranıyor).
+  Komut: `docker compose exec spark spark-submit --driver-memory 2g is/a6_kirli.py` (README güncel). Kanıt: `kanit/kirilma-deneyi-bellek.txt` (rapor Tablo 8 satır 5).
+- Benim makinemde çalıştı → `kanit/a6-kirli.txt`, `olcumler.csv`'de 40 satır (makine sütunu "Furkan …"). Sayım makineden bağımsız:
+  senin DuckDB sayılarınla birebir aynı (sensor_id 1.188, bolge 1.191 …), tekrar 6.116 = üreticinin. Kendi makinende de
+  çalıştırırsan aynı sayılar çıkmalı; çıkarsa benim satırlarımı silebiliriz, tek kaynak seninki olur. Karar senin.
+- Sonuçlar: eksik ↔ null yarı yarıya; (b) `sensor_id+olay_zamani` aynı / değer farklı 15 anahtar → bütün alanlarla tekilleştirme doğru;
+  6 sensör medyanın 0,63'ü (susan), anomalinin %29,4'ü sensor-060…069'da. Rapora işlendi (Ek B, §6, §10).
+
+---
+
 ## 9 Aralık Çar · 23.30 — Furkan → Reyhan, Ozan: Adım 3/6.5, Z1, grafikler, rapor taslağı
 
 **Reyhan**
