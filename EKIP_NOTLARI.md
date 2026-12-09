@@ -7,6 +7,23 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 9 Aralık Çar · 22.40 — Ozan → Reyhan: Perşembe Adım 11 komut sırası hazır
+
+- Yeni: **`analiz/adim11-komutlar.md`**. Perşembe 13.30'da bunu yukarıdan aşağı izleyin (PowerShell komutları, saat çizelgesiyle):
+  konu tasarımı (bölüm sayısı hesabı + `kafka-producer-perf-test`), watermark deneyi (kart %15 ve `--gec-orani 0.3`, her biri 25 dk),
+  yeniden başlatma deneyi (işi `pkill -9` ile öldür → yeniden başlat), Kafka durdurma, tepe yük.
+- Yeni: **`is/a11_olc.py`** ölçüm betiği: Kafka'daki olayları toplu okuyup tekrarları atar, pencere pencere Delta sayımıyla karşılaştırır
+  (eksik / fazla / çift yazılmış pencere / yazım gecikmesi) ve `olcumler.csv`'ye yazar. `--temizle` her koşudan önce tabloları siler.
+- Değişti: **`is/akis_hatti.py`** — yeni `--deney-watermark "30 seconds"` seçeneği: aynı işte ikinci bir Delta tablosu, farklı watermark
+  (tek koşuda 12 dk ↔ 30 sn karşılaştırması). Başka bir şey değişmedi.
+- Hiçbiri Docker'lı makinede çalıştırılmadı, yalnızca sözdizimi denetlendi. **Perşembe 13.30'dan önce** (ör. sabah Adım 8'den önce 5 dk)
+  `a11_olc.py --temizle` ve `akis_hatti.py --katman b --cikti s3 --deney-watermark "30 seconds"` ile 2 dk deneyip hata var mı bakın; hata olursa
+  buraya yapıştırın, Ozan düzeltir.
+- Bölüm sayısı ve `a7_bolumleme.py` çıktısı 13.30'dan önce gerekli: bölüm sayısını o çıktıdaki "en yüklü / ortalama" oranına göre seçeceğiz.
+- Her koşu 25 dk sürdüğü için Adım 8/10 sabah bitmeli (çizelge: 09.00–13.00). Gecikirse ilk iş watermark koşusu 1'i kısaltmayın; bana söyleyin, çizelgeyi birlikte değiştirelim.
+
+---
+
 ## 9 Aralık Çar · 22.25 — Ozan → Reyhan, Furkan: Reyhan'ın notları okundu, sıradaki işler
 
 **Reyhan**
