@@ -1,0 +1,38 @@
+# Z11 kırılma deneyi 2 — toplu iş S3'e yazarken docker compose stop s3 · biçim: delta
+# is/z11_s3_durdur.ps1 -Bicim delta -Kesinti 60 -Gorev 2 · ana makine (kanit/ortam.txt)
+
+## Zaman çizelgesi
+21:53:55 UTC  +  0,0 s  (1) önceki tam sürüm yazılıyor (surum=1), biçim delta
+21:54:11 UTC  + 16,4 s  HAZIR delta: s3a://tablolar/deney_kes/ · surum=1 yazıldı
+21:54:12 UTC  + 17,4 s  (2) üzerine yazma başladı (surum=2)
+21:54:29 UTC  + 33,9 s  S3 durdurulmadan hemen önce: aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:54:40 UTC  + 45,4 s  (3) docker compose stop s3 — S3 durdu
+21:54:50 UTC  + 55,4 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:55:00 UTC  + 65,4 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:55:10 UTC  + 75,4 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:55:20 UTC  + 85,4 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:55:30 UTC  + 95,5 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:55:40 UTC  +105,5 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:55:52 UTC  +116,8 s  (4) docker compose start s3 — S3 yeniden ayakta (healthy)
+21:56:12 UTC  +136,9 s    iş hâlâ çalışıyor · aşama 7: 7/16 bitti, 9 çalışıyor, 0 başarısız, yazılan 14,6 MiB
+21:56:32 UTC  +157,0 s    iş hâlâ çalışıyor · aşama 7: 7/16 bitti, 9 çalışıyor, 0 başarısız, yazılan 14,6 MiB
+21:56:52 UTC  +177,1 s    iş hâlâ çalışıyor · aşama 7: 12/16 bitti, 4 çalışıyor, 0 başarısız, yazılan 28,8 MiB
+21:57:12 UTC  +197,1 s    iş hâlâ çalışıyor · aşama 7: 15/16 bitti, 1 çalışıyor, 0 başarısız, yazılan 37,4 MiB
+21:57:22 UTC  +207,2 s  (5) yazma işi bitti · çıkış kodu ? (betik hatası, sonradan düzeltildi) · YAZMA_BITTI görüldü: YAZMA_BITTI 180.5 s
+21:57:22 UTC  +207,2 s  (6) tablo denetleniyor
+
+## Yazma işinin hata satırları (ilk 12, tekilleştirilmiş)
+(yok)
+
+## Denetim (is/a10_kes.py --adim denetle)
+# is/a10_kes.py · delta · s3-durdur
+tablo: s3a://tablolar/deney_kes/
+kesme: S3 60 s durduruldu (yazma aşamasında 2 görev bitince) · yazma işinin çıkış kodu (betik hatası: okunamadı; YAZMA_BITTI görüldüğü için 0)
+beklenen (yazma kesildiyse): bir önceki tam yazmanın 3.000.000 satırı, hepsi surum=1
+
+okundu: 3,000,000 satır · surum dağılımı {2: 3000000}
+klasör: 34 nesne · görünür Parquet 32 (80.5 MiB) · _temporary altında 0 · _SUCCESS yok
+Delta günlüğünde hiç geçmeyen (kesilen yazmanın bıraktığı) Parquet: 0 (0.0 MiB) — okuyucu bunları görmez
+Delta geçmişi: v0 WRITE, v1 WRITE
+SONUÇ: TAMAMLANDI: yeni sürüm eksiksiz okunuyor (yazma bitmiş)
+→ kanit/a10-kes-delta-s3-durdur.txt

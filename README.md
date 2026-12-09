@@ -255,6 +255,9 @@ docker compose exec spark spark-submit --driver-memory 2g is/a6_kirli.py
 # Adım 4 · Z1 ölçek hesabı (olcumler.csv + senaryo kartından) → kanit/z1-olcek.txt  (yerel Python, Docker gerekmez)
 python analiz/z1_olcek.py
 
+# Rapor 5.2 · Z4 küçük dosya hesabı (1095 gün, z1-olcek.txt'ten) → kanit/a6-kucuk-dosya.txt  (yerel Python)
+python analiz/a6_kucuk_dosya.py
+
 # Adım 8/13 · Z10 iki grafik → analiz/grafik_t1_bolge_saat.png, grafik_t2_anomali.png, grafik_bulgulari.md
 python analiz/grafikler.py
 
@@ -282,6 +285,13 @@ docker compose exec spark sh is/a10_kes.sh delta INT g2
 docker compose exec spark sh is/a10_kes.sh parquet INT g2
 docker compose exec spark sh is/a10_kes.sh delta KILL g2
 docker compose exec spark sh is/a10_kes.sh parquet KILL g2
+
+# Adım 14 · Z11 kırılma: toplu iş yazarken docker compose stop s3 → kanit/kirilma-deneyi-s3-<biçim>-<sn>.txt
+#           ANA MAKİNEDE (Windows PowerShell) çalışır, S3'ü kapsayıcı dışından durdurur; her koşu 3–7 dk
+powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim delta   -Kesinti 60
+powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim delta   -Kesinti 300
+powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim parquet -Kesinti 60
+powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim parquet -Kesinti 300
 ```
 
 ---

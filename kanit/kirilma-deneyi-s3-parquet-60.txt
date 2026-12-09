@@ -1,0 +1,33 @@
+# Z11 kırılma deneyi 2 — toplu iş S3'e yazarken docker compose stop s3 · biçim: parquet
+# is/z11_s3_durdur.ps1 -Bicim parquet -Kesinti 60 -Gorev 2 · ana makine (kanit/ortam.txt)
+
+## Zaman çizelgesi
+22:04:34 UTC  +  0,0 s  (1) önceki tam sürüm yazılıyor (surum=1), biçim parquet
+22:04:49 UTC  + 15,1 s  HAZIR parquet: s3a://islenmis/deney_kes_parquet/ · surum=1 yazıldı
+22:04:49 UTC  + 15,7 s  (2) üzerine yazma başladı (surum=2)
+22:05:03 UTC  + 29,5 s  S3 durdurulmadan hemen önce: aşama 0: 11/16 bitti, 5 çalışıyor, 0 başarısız, yazılan 26,0 MiB
+22:05:14 UTC  + 40,6 s  (3) docker compose stop s3 — S3 durdu
+22:05:24 UTC  + 50,6 s    kesinti sürüyor · iş çalışıyor · aşama 0: 11/16 bitti, 5 çalışıyor, 0 başarısız, yazılan 26,0 MiB
+22:05:34 UTC  + 60,6 s    kesinti sürüyor · iş çalışıyor · aşama 0: 11/16 bitti, 5 çalışıyor, 0 başarısız, yazılan 26,0 MiB
+22:05:44 UTC  + 70,6 s    kesinti sürüyor · iş çalışıyor · aşama 0: 11/16 bitti, 5 çalışıyor, 0 başarısız, yazılan 26,0 MiB
+22:05:54 UTC  + 80,6 s    kesinti sürüyor · iş çalışıyor · aşama 0: 11/16 bitti, 5 çalışıyor, 0 başarısız, yazılan 26,0 MiB
+22:06:04 UTC  + 90,6 s    kesinti sürüyor · iş çalışıyor · aşama 0: 11/16 bitti, 5 çalışıyor, 0 başarısız, yazılan 26,0 MiB
+22:06:14 UTC  +100,6 s    kesinti sürüyor · iş çalışıyor · aşama 0: 11/16 bitti, 5 çalışıyor, 0 başarısız, yazılan 26,0 MiB
+22:06:26 UTC  +112,0 s  (4) docker compose start s3 — S3 yeniden ayakta (healthy)
+22:06:46 UTC  +132,1 s    iş hâlâ çalışıyor · aşama 0: 13/16 bitti, 3 çalışıyor, 0 başarısız, yazılan 31,7 MiB
+22:06:52 UTC  +138,1 s  (5) yazma işi bitti · çıkış kodu 0 · YAZMA_BITTI görüldü: YAZMA_BITTI 113.6 s
+22:06:52 UTC  +138,1 s  (6) tablo denetleniyor
+
+## Yazma işinin hata satırları (ilk 12, tekilleştirilmiş)
+(yok)
+
+## Denetim (is/a10_kes.py --adim denetle)
+# is/a10_kes.py · parquet · s3-durdur-60
+tablo: s3a://islenmis/deney_kes_parquet/
+kesme: S3 60 s durduruldu (yazma aşamasında 2 görev bitince) · yazma işinin çıkış kodu 0
+beklenen (yazma kesildiyse): bir önceki tam yazmanın 3.000.000 satırı, hepsi surum=1
+
+okundu: 3,000,000 satır · surum dağılımı {2: 3000000}
+klasör: 17 nesne · görünür Parquet 16 (40.3 MiB) · _temporary altında 0 · _SUCCESS var
+SONUÇ: TAMAMLANDI: yeni sürüm eksiksiz okunuyor (yazma bitmiş)
+→ kanit/a10-kes-parquet-s3-durdur-60.txt

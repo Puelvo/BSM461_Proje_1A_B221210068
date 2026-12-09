@@ -1,0 +1,64 @@
+# Z11 kırılma deneyi 2 — toplu iş S3'e yazarken docker compose stop s3 · biçim: parquet
+# is/z11_s3_durdur.ps1 -Bicim parquet -Kesinti 300 -Gorev 2 · ana makine (kanit/ortam.txt)
+
+## Zaman çizelgesi
+22:07:03 UTC  +  0,0 s  (1) önceki tam sürüm yazılıyor (surum=1), biçim parquet
+22:07:19 UTC  + 15,9 s  HAZIR parquet: s3a://islenmis/deney_kes_parquet/ · surum=1 yazıldı
+22:07:19 UTC  + 16,5 s  (2) üzerine yazma başladı (surum=2)
+22:07:31 UTC  + 28,0 s  S3 durdurulmadan hemen önce: aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:07:42 UTC  + 39,0 s  (3) docker compose stop s3 — S3 durdu
+22:07:52 UTC  + 49,0 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:08:02 UTC  + 59,0 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:08:12 UTC  + 69,0 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:08:22 UTC  + 79,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:08:32 UTC  + 89,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:08:42 UTC  + 99,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:08:52 UTC  +109,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:09:02 UTC  +119,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:09:12 UTC  +129,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:09:22 UTC  +139,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:09:32 UTC  +149,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:09:42 UTC  +159,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:09:52 UTC  +169,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:10:02 UTC  +179,1 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:10:12 UTC  +189,2 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:10:22 UTC  +199,2 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:10:32 UTC  +209,2 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:10:42 UTC  +219,2 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:10:52 UTC  +229,2 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:11:02 UTC  +239,2 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:11:12 UTC  +249,2 s    kesinti sürüyor · iş çalışıyor · aşama 0: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:11:22 UTC  +259,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:11:32 UTC  +269,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:11:42 UTC  +279,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:11:52 UTC  +289,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:12:02 UTC  +299,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:12:12 UTC  +309,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:12:22 UTC  +319,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:12:32 UTC  +329,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:12:42 UTC  +339,3 s    kesinti sürüyor · iş çalışıyor · aşama : / bitti,  çalışıyor,  başarısız, yazılan 0,0 MiB
+22:12:53 UTC  +350,6 s  (4) docker compose start s3 — S3 yeniden ayakta (healthy)
+22:13:09 UTC  +366,7 s  (5) yazma işi bitti · çıkış kodu 1 · YAZMA_BITTI yok (iş hata ile bitti)
+22:13:09 UTC  +366,8 s  (6) tablo denetleniyor
+
+## Yazma işinin hata satırları (ilk 12, tekilleştirilmiş)
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 179, in deco
+py4j.protocol.Py4JJavaError: An error occurred while calling o59.save.
+: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 0.0 failed 1 times, most recent failure: Lost task 0.0 in stage 0.0 (TID 0) (0c79535b6e0e executor driver): org.apache.spark.SparkExcep
+Caused by: org.apache.hadoop.fs.s3a.AWSClientIOException: Writing Object on deney_kes_parquet/_temporary/0/_temporary/attempt_202612092207272283117481439058583_0000_m_000000_0/part-00000-dac8cae8-efcb-4fc5-b9c9-db0a666de
+Caused by: com.amazonaws.SdkClientException: Unable to execute HTTP request: s3: Name or service not known
+Caused by: java.net.UnknownHostException: s3: Name or service not known
+Caused by: org.apache.spark.SparkException: [TASK_WRITE_FAILED] Task failed while writing rows to s3a://islenmis/deney_kes_parquet.
+22:09:24 ERROR Utils: Aborting task
+org.apache.hadoop.fs.s3a.AWSClientIOException: Writing Object on deney_kes_parquet/_temporary/0/_temporary/attempt_202612092207272283117481439058583_0000_m_000004_4/part-00004-dac8cae8-efcb-4fc5-b9c9-db0a666dee91-c000.sn
+
+## Denetim (is/a10_kes.py --adim denetle)
+# is/a10_kes.py · parquet · s3-durdur-300
+tablo: s3a://islenmis/deney_kes_parquet/
+kesme: S3 300 s durduruldu (yazma aşamasında 2 görev bitince) · yazma işinin çıkış kodu 1
+beklenen (yazma kesildiyse): bir önceki tam yazmanın 3.000.000 satırı, hepsi surum=1
+
+OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.
+klasör: 0 nesne · görünür Parquet 0 (0.0 MiB) · _temporary altında 0 · _SUCCESS yok
+SONUÇ: BOZUK / VERİ KAYBI: ne eski ne yeni sürümün tamamı okunabiliyor
+→ kanit/a10-kes-parquet-s3-durdur-300.txt

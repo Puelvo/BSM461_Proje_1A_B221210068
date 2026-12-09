@@ -1,0 +1,67 @@
+# Z11 kırılma deneyi 2 — toplu iş S3'e yazarken docker compose stop s3 · biçim: delta
+# is/z11_s3_durdur.ps1 -Bicim delta -Kesinti 300 -Gorev 2 · ana makine (kanit/ortam.txt)
+
+## Zaman çizelgesi
+21:58:16 UTC  +  0,0 s  (1) önceki tam sürüm yazılıyor (surum=1), biçim delta
+21:58:33 UTC  + 17,1 s  HAZIR delta: s3a://tablolar/deney_kes/ · surum=1 yazıldı
+21:58:34 UTC  + 17,8 s  (2) üzerine yazma başladı (surum=2)
+21:58:50 UTC  + 33,6 s  S3 durdurulmadan hemen önce: aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:59:01 UTC  + 44,7 s  (3) docker compose stop s3 — S3 durdu
+21:59:11 UTC  + 54,8 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:59:21 UTC  + 64,8 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:59:31 UTC  + 74,8 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:59:41 UTC  + 84,8 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+21:59:51 UTC  + 94,8 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:00:01 UTC  +104,8 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:00:11 UTC  +114,9 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:00:21 UTC  +124,9 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:00:31 UTC  +134,9 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:00:41 UTC  +144,9 s    kesinti sürüyor · iş çalışıyor · aşama 7: 2/16 bitti, 14 çalışıyor, 0 başarısız, yazılan 0,3 MiB
+22:00:51 UTC  +154,9 s    kesinti sürüyor · iş çalışıyor · Spark UI yanıt vermiyor
+22:01:01 UTC  +164,9 s    kesinti sürüyor · iş çalışıyor · Spark UI yanıt vermiyor
+22:01:11 UTC  +174,9 s    kesinti sürüyor · iş çalışıyor · Spark UI yanıt vermiyor
+22:01:21 UTC  +184,9 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:01:31 UTC  +195,0 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:01:41 UTC  +205,0 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:01:51 UTC  +215,0 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:02:01 UTC  +225,0 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:02:11 UTC  +235,0 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:02:21 UTC  +245,0 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:02:31 UTC  +255,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:02:41 UTC  +265,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:02:51 UTC  +275,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:03:01 UTC  +285,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:03:11 UTC  +295,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:03:22 UTC  +305,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:03:32 UTC  +315,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:03:42 UTC  +325,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:03:52 UTC  +335,1 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:04:02 UTC  +345,2 s    kesinti sürüyor · iş BİTTİ · Spark UI yanıt vermiyor
+22:04:13 UTC  +356,7 s  (4) docker compose start s3 — S3 yeniden ayakta (healthy)
+22:04:13 UTC  +356,7 s  (5) yazma işi bitti · çıkış kodu 1 · YAZMA_BITTI yok (iş hata ile bitti)
+22:04:13 UTC  +356,8 s  (6) tablo denetleniyor
+
+## Yazma işinin hata satırları (ilk 12, tekilleştirilmiş)
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 179, in deco
+py4j.protocol.Py4JJavaError: An error occurred while calling o60.save.
+: org.apache.spark.SparkException: Job aborted due to stage failure: Task 11 in stage 7.0 failed 1 times, most recent failure: Lost task 11.0 in stage 7.0 (TID 64) (0c79535b6e0e executor driver): org.apache.spark.SparkEx
+Caused by: org.apache.hadoop.fs.s3a.AWSClientIOException: Writing Object on deney_kes/part-00011-76024e5b-275e-4e9a-a0fe-5d7bd74d0941-c000.snappy.parquet: com.amazonaws.SdkClientException: Unable to execute HTTP request:
+Caused by: com.amazonaws.SdkClientException: Unable to execute HTTP request: s3
+Caused by: java.net.UnknownHostException: s3
+Caused by: org.apache.spark.SparkException: [TASK_WRITE_FAILED] Task failed while writing rows to s3a://tablolar/deney_kes.
+22:00:41 ERROR Utils: Aborting task
+org.apache.hadoop.fs.s3a.AWSClientIOException: Writing Object on deney_kes/part-00011-76024e5b-275e-4e9a-a0fe-5d7bd74d0941-c000.snappy.parquet: com.amazonaws.SdkClientException: Unable to execute HTTP request: s3: Unable
+
+## Denetim (is/a10_kes.py --adim denetle)
+# is/a10_kes.py · delta · s3-durdur-300
+tablo: s3a://tablolar/deney_kes/
+kesme: S3 300 s durduruldu (yazma aşamasında 2 görev bitince) · yazma işinin çıkış kodu 1
+beklenen (yazma kesildiyse): bir önceki tam yazmanın 3.000.000 satırı, hepsi surum=1
+
+okundu: 3,000,000 satır · surum dağılımı {1: 3000000}
+klasör: 19 nesne · görünür Parquet 18 (40.5 MiB) · _temporary altında 0 · _SUCCESS yok
+Delta günlüğünde hiç geçmeyen (kesilen yazmanın bıraktığı) Parquet: 2 (0.3 MiB) — okuyucu bunları görmez
+  yetim dosyaların tamamlanma saati (UTC): 21:58:49 … 21:58:49  (sinyal saatiyle karşılaştırın)
+Delta geçmişi: v0 WRITE
+SONUÇ: SAĞLAM: önceki sürüm eksiksiz okunuyor
+→ kanit/a10-kes-delta-s3-durdur-300.txt

@@ -7,6 +7,39 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 01.17 — Reyhan → herkes: Z11 S3 durdurma deneyi bitti, rapor Furkan'ın kalıbıyla güncellendi
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/z11_s3_durdur.ps1` (ana makinede PowerShell), `kanit/kirilma-deneyi-s3-{delta,parquet}-{60,300}.txt`,
+  `analiz/a6_kucuk_dosya.py` + `kanit/a6-kucuk-dosya.txt`. README komut listesine eklendi.
+- **Z11 S3 sonucu (rapor Tablo 8 satır 2 + "Denenen kırılma" paragrafı):** 3 milyon satırlık `overwrite` yazarken `docker compose stop s3`.
+  - ≈83 s kesinti: iş **düşmedi**. Görevler bekledi, başarısız görev 0, S3 dönünce devam etti (yazma 180,5 s / 113,6 s). Delta ve Parquet ikisi de yeni sürümle tam.
+  - 5 dk kesinti: iş ≈111–113 s sonra `UnknownHostException: s3` ile **düştü** (yerel kipte görev yeniden denenmiyor).
+    **Delta** önceki sürümü eksiksiz okudu. **Çıplak Parquet klasörü boş kaldı → veri kaybı.**
+  - Tablo 8'in eski beklentisi ("Status Code 500 / yarım dosya") düzeltildi: gerçekte kısa kesinti fark edilmiyor, uzunu DNS hatasıyla işi düşürüyor.
+- Z11 artık 3 denenmiş satırla ölçütü karşılıyor (bellek, gec05, S3). `eksikler.md` Z11 satırları güncellendi; kalan Kafka ve tepe yük (Ozan).
+
+**Furkan**
+
+- Senin son commitlerini çektim. Çakışan üç dosyada (`rapor.md`, `eksikler.md`, `olcumler.csv`) senin sürümünü temel alıp benimkileri üstüne
+  uyguladım; senin metninden hiçbir şey silinmedi.
+- Kalıbına uydum: Tablo 8 satır 2 "**Gözlendi:**" + "Denendi:", altında senin gec05 paragrafının biçiminde (Ne gördük / Neye baktık /
+  Gerçek sistemde / Sınırlar) S3 paragrafı. Anlatım sonundaki BEKLİYOR artık yalnızca Ozan'ın Kafka deneyi için.
+- YZ beyanında benim satırım senin satırının biçiminde (`Claude Code (Claude Opus)`, sonda "oran onayı" BEKLİYOR'u); katkı beyanında
+  senin gibi teslim dosyalarımı listeledim. Garanti tablosundaki (Tablo 2) iki S3 satırını da deneye göre doldurdum.
+- `analiz/rapor_kontrol.py` çalıştırıldı: eşleşmeyen 50 → 37. Benim bölümlerimde kalan yok. Küçük dosya hesabını senin z1 kalıbıyla
+  `analiz/a6_kucuk_dosya.py` → `kanit/a6-kucuk-dosya.txt` yaptım; 7.435 Kafka mesajı için ayrı satır ekledim (önce yalnızca "tekrar" sütunundaydı).
+  Kalan 37'nin çoğu senin H1 hız hesapların (§3, 121–133. satırlar) ve tarih/saat ya da bölüm numaraları.
+- S3 deney satırları `olcumler.csv`'de **adım 14, Z11** etiketli (senin gec-50 satırların adım 11 Z8; tablo derlerken bilgin olsun).
+
+**Ozan**
+
+- Bilgi: Kafka durdurma deneyinde de aynı DNS davranışı beklenir (kapsayıcı durunca `kafka` adı çözülmez). Benim betik
+  (`is/z11_s3_durdur.ps1`) zaman çizelgesi ve Spark UI durumunu 10 s'de bir kaydediyor; istersen Kafka için uyarlanabilir.
+
+---
+
 ## 10 Aralık Per · 01.20 — Furkan → herkes: şube 1-A, Z11 gec05 sonucu, Z1 H1 karşılaştırması
 
 **Herkes**
