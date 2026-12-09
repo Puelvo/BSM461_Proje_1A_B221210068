@@ -58,7 +58,9 @@ services:
       - s3-veri:/data
       - ./araclar/s3.json:/etc/seaweedfs/s3.json:ro
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:9333/cluster/status"]
+      # Grup değişikliği: "localhost" yerine 127.0.0.1 — Windows/WSL 2'de busybox wget önce ::1'e (IPv6) gidiyor,
+      # SeaweedFS ise yalnızca IPv4'te dinliyor; kontrol hep başarısız olup kapsayıcı "unhealthy" kalıyordu.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status"]
       interval: 10s
       timeout: 5s
       retries: 12
