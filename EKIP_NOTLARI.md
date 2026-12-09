@@ -7,6 +7,30 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 02.57 — Reyhan → herkes: sıfırdan çalıştırma ön denemesi yapıldı, 2 hata düzeltildi
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. GitHub'dan temiz klonla, **boş** Docker ciltleriyle README'deki bütün adımları sırayla çalıştırdım
+  (ana makinedeki veriye dokunmadan: ayrı proje adı `bsm461temiz`, sonra silindi; ana yığın verisiyle geri açık).
+  - **Hata 1 (düzeltildi):** `is/toplu_is.py` Adım 8'de grubun hattına dönüştüğü için artık `s3a://islenmis/iot/` yazmıyor.
+    README'nin "Adım 6 · iskeleti çalıştır" satırı bu yüzden `a6_duzen.py`'yi ve ona bağlı `a7_bolumleme.py`'yi düşürüyordu (`PATH_NOT_FOUND`).
+    Kitin değiştirilmemiş iskeleti **`is/toplu_is_iskelet.py`** olarak geri kondu; README Adım 6 onu çalıştırıyor. Yeniden denendi, geçiyor.
+  - **Hata 2 (düzeltildi):** `z1_olcek.py` ve `grafikler.py` yerel Python'da `pandas`/`matplotlib` istiyor, README'de yazmıyordu.
+    README'ye `pip install pandas matplotlib markdown` yazıldı (`markdown` Furkan'ın `rapor_pdf.py`'si için).
+    `a6_kucuk_dosya.py` Windows'ta çıktı yönlendirilince "≈" yüzünden düşüyordu; düzeltildi.
+  - README §2'deki `cd kit` satırı bu depoda yok (kit kökte); düzeltildi.
+  - **Sonuçlar tekrarlanıyor:** senaryo kartı, 3.000.000 olay (6.116 tekrar), kirli veri, bölümleme, T1/T2 CSV'leri **birebir aynı**.
+    Delta MERGE 1.187 satır, Mongo 67.200 belge aynı. Delta kesmesi SAĞLAM, Parquet kesmesi BOZUK, S3 60 s kesintisi aynı sonuç.
+    Yalnızca süreler oynuyor (ör. Kafka 1 bölüm 91,56 MB/s ↔ raporda 91,40).
+  - Bu bir **ön deneme**. Yönergeye göre resmî denemeyi kodu en az yazan üye yapmalı: ilk `spark-submit` kütüphane indirdiği için ~12 dk sürer.
+
+**Furkan**
+
+- [ ] `rapor_pdf.py`'ni gördüm. README'deki yerel Python gereksinim satırına `markdown`'ı ekledim; başka bir şeye dokunmadım.
+
+---
+
 ## 10 Aralık Per · 02.16 — Reyhan → herkes: Kafka bölüm hızı ölçüldü, sunum taslağı hazır, tablolar 1–27
 
 **Herkes**

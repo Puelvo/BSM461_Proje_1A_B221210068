@@ -6,7 +6,10 @@
 Girdi: kanit/z1-olcek.txt'teki "Toplam Parquet zstd … TiB" (1×, 1095 gün). Varsayımlar aşağıda yazılı; sonuçlar hesaptır.
 """
 import re
+import sys
 from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")  # Windows'ta çıktı yönlendirilince cp1254 "≈" yazamıyor
 
 KOK = Path(__file__).resolve().parent.parent
 z1 = (KOK / "kanit/z1-olcek.txt").read_text(encoding="utf-8")
