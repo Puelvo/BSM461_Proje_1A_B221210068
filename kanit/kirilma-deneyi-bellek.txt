@@ -1,0 +1,9 @@
+# Z11 kırılma: Spark sürücü belleği — a6_kirli.py, spark.driver.memory=1g (spark-defaults.conf)
+# Makine: Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · 2026-12-09 23:39
+# Komut: docker compose exec spark spark-submit is/a6_kirli.py   (çözüm: --driver-memory 2g → başarılı, kanit/a6-kirli.txt)
+
+20:40:02 ERROR Executor: Exception in task 12.0 in stage 0.0 (TID 12)
+java.lang.OutOfMemoryError: Java heap space
+java.lang.OutOfMemoryError: Java heap space
+20:40:03 ERROR TaskSetManager: Task 12 in stage 0.0 failed 1 times; aborting job
+çıkış kodu: 52
