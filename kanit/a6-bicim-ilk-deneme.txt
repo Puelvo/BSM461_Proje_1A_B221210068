@@ -1,0 +1,16 @@
+# İLK DENEME — GEÇERSİZ (sıra/ısınma etkisi). Yazma süreleri ilk yazılan kodeki (snappy) cezalandırıyor:
+# JVM ısınması ve JSON'un ilk okunması snappy'ye yüklendi. Düzeltilmiş ölçüm: a6-bicim.txt
+
+şema çıkarımı: 7.5 s   ↔   şema elle: 0.21 s
+
+biçim             dosya   boyut MiB  JSON ÷ biçim   yazma s
+JSON (ham)           14       410.7          1.00         —
+Parquet snappy       16        40.3         10.20       8.9
+Parquet zstd         16        35.0         11.75       6.6
+Parquet gzip         16        34.9         11.78       5.6
+
+sorgu: sensör başına ortalama sıcaklık · 3 kez, ortanca (tüm süreler)
+  JSON                1.92 s   (2.32, 1.64, 1.92)
+  Parquet snappy      0.42 s   (0.92, 0.39, 0.42)   JSON'dan 4.6 kat hızlı
+  Parquet zstd        0.34 s   (0.34, 0.34, 0.33)   JSON'dan 5.7 kat hızlı
+  Parquet gzip        0.36 s   (0.34, 0.36, 0.36)   JSON'dan 5.4 kat hızlı

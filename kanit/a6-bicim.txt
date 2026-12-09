@@ -1,0 +1,13 @@
+şema çıkarımı: 2.6 s   ↔   şema elle: 0.12 s
+
+biçim             dosya   boyut MiB  JSON ÷ biçim          yazma s (ortanca; 3 tur)
+JSON (ham)           14       410.7          1.00                                 —
+Parquet snappy       16        40.3         10.20         6.7   (6.2, 7.5, 6.7)
+Parquet zstd         16        35.0         11.75         6.4   (6.4, 6.4, 5.5)
+Parquet gzip         16        34.9         11.78         6.5   (6.5, 5.5, 6.6)
+
+sorgu: sensör başına ortalama sıcaklık · 3 kez dönüşümlü, ortanca (tüm süreler)
+  JSON                1.60 s   (1.61, 1.60, 1.56)
+  Parquet snappy      0.30 s   (0.35, 0.30, 0.28)   JSON'dan 5.4 kat hızlı
+  Parquet zstd        0.28 s   (0.32, 0.28, 0.28)   JSON'dan 5.7 kat hızlı
+  Parquet gzip        0.33 s   (0.34, 0.33, 0.29)   JSON'dan 4.8 kat hızlı

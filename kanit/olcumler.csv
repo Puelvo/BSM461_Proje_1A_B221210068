@@ -1,0 +1,46 @@
+zaman,adim,bilesen,olcum,deger,birim,tekrar,tum_degerler,makine,betik,not
+2026-12-09 21:59:31,6,Z2,JSON şema çıkarımı süresi,2.6473,s,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,spark.read.json(HAM).schema — bütün JSON bir kez okunur
+2026-12-09 21:59:31,6,Z2,JSON elle şema süresi,0.1187,s,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,spark.read.schema(HAM_SEMA).json(HAM).schema — veri okunmaz
+2026-12-09 21:59:32,6,Z2,ham olay sayısı (JSON satırı),3000000,satır,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,tekrarlar dahil
+2026-12-09 21:59:32,6,Z2,JSON toplam boyut,410.6671,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,14 dosya · s3://ham/iot/
+2026-12-09 21:59:32,6,Z2,JSON olay başına bayt,143.5385,bayt/olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,Z1 hacim hesabı için (Furkan)
+2026-12-09 22:00:41,6,Z2,Parquet snappy toplam boyut,40.2583,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,16 dosya · s3a://islenmis/iot_bicim/kodek=snappy/
+2026-12-09 22:00:41,6,Z2,Parquet snappy sıkıştırma oranı (JSON ÷ Parquet),10.2008,kat,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,
+2026-12-09 22:00:41,6,Z2,Parquet snappy yazma süresi,6.7263,s,3,6.207;7.507;6.726,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,ortanca · JSON okuma + dönüştürme + S3'e yazma · kodekler dönüşümlü sırayla
+2026-12-09 22:00:41,6,Z2,Parquet zstd toplam boyut,34.9556,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,16 dosya · s3a://islenmis/iot_bicim/kodek=zstd/
+2026-12-09 22:00:41,6,Z2,Parquet zstd sıkıştırma oranı (JSON ÷ Parquet),11.7482,kat,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,
+2026-12-09 22:00:41,6,Z2,Parquet zstd yazma süresi,6.3791,s,3,6.379;6.403;5.544,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,ortanca · JSON okuma + dönüştürme + S3'e yazma · kodekler dönüşümlü sırayla
+2026-12-09 22:00:41,6,Z2,Parquet gzip toplam boyut,34.866,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,16 dosya · s3a://islenmis/iot_bicim/kodek=gzip/
+2026-12-09 22:00:41,6,Z2,Parquet gzip sıkıştırma oranı (JSON ÷ Parquet),11.7784,kat,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,
+2026-12-09 22:00:41,6,Z2,Parquet gzip yazma süresi,6.5308,s,3,6.531;5.509;6.618,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,ortanca · JSON okuma + dönüştürme + S3'e yazma · kodekler dönüşümlü sırayla
+2026-12-09 22:00:48,6,Z2,sorgu süresi JSON (sensör başına ort. sıcaklık),1.596,s,3,1.607;1.596;1.563,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,ortanca · dönüşümlü sıra
+2026-12-09 22:00:48,6,Z2,sorgu süresi Parquet snappy (sensör başına ort. sıcaklık),0.2965,s,3,0.353;0.297;0.281,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,ortanca · dönüşümlü sıra
+2026-12-09 22:00:48,6,Z2,sorgu hızlanması JSON ÷ Parquet snappy,5.3823,kat,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,
+2026-12-09 22:00:48,6,Z2,sorgu süresi Parquet zstd (sensör başına ort. sıcaklık),0.2824,s,3,0.323;0.282;0.276,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,ortanca · dönüşümlü sıra
+2026-12-09 22:00:49,6,Z2,sorgu hızlanması JSON ÷ Parquet zstd,5.6524,kat,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,
+2026-12-09 22:00:49,6,Z2,sorgu süresi Parquet gzip (sensör başına ort. sıcaklık),0.3335,s,3,0.339;0.334;0.294,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,ortanca · dönüşümlü sıra
+2026-12-09 22:00:49,6,Z2,sorgu hızlanması JSON ÷ Parquet gzip,4.7855,kat,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_bicim.py,
+2026-12-09 22:01:19,6,Z4,küçük dosya birleştirme süresi (repartition tarih),8.8904,s,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,islenmis/iot/ → islenmis/iot_gunluk/
+2026-12-09 22:01:19,6,Z4,(a) dosya sayısı,16,dosya,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(a) bölümsüz · s3a://islenmis/iot_bicim/kodek=snappy/
+2026-12-09 22:01:19,6,Z4,(a) toplam boyut,40.2583,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(a) bölümsüz
+2026-12-09 22:01:19,6,Z4,(a) ortalama dosya boyutu,2.5161,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(a) bölümsüz
+2026-12-09 22:01:19,6,Z4,(a) S3 listeleme süresi,0.032,s,3,0.037;0.032;0.032,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(a) bölümsüz · listFiles(recursive) · ortanca
+2026-12-09 22:01:23,6,Z4,(a) tek gün sorgusu süresi,0.4657,s,3,1.176;0.466;0.412,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(a) bölümsüz · ortanca
+2026-12-09 22:01:23,6,Z4,(a) tek gün sorgusu okunan dosya,16,dosya,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,PartitionFilters: yok
+2026-12-09 22:01:23,6,Z4,(a) tek gün sorgusu okunan boyut,40.3,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(a) bölümsüz
+2026-12-09 22:01:24,6,Z4,(b) dosya sayısı,112,dosya,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(b) tarih=…/ (iskelet) · s3a://islenmis/iot/
+2026-12-09 22:01:24,6,Z4,(b) toplam boyut,43.0824,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(b) tarih=…/ (iskelet)
+2026-12-09 22:01:24,6,Z4,(b) ortalama dosya boyutu,0.3847,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(b) tarih=…/ (iskelet)
+2026-12-09 22:01:24,6,Z4,(b) S3 listeleme süresi,0.0611,s,3,0.061;0.064;0.056,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(b) tarih=…/ (iskelet) · listFiles(recursive) · ortanca
+2026-12-09 22:01:26,6,Z4,(b) tek gün sorgusu süresi,0.445,s,3,0.505;0.376;0.445,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(b) tarih=…/ (iskelet) · ortanca
+2026-12-09 22:01:26,6,Z4,(b) tek gün sorgusu okunan dosya,8,dosya,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,"PartitionFilters: isnotnull(tarih), (tarih = 2026-12-01)"
+2026-12-09 22:01:26,6,Z4,(b) tek gün sorgusu okunan boyut,3.1,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(b) tarih=…/ (iskelet)
+2026-12-09 22:01:26,6,Z4,(c) dosya sayısı,14,dosya,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(c) tarih=…/ + birleştirme · s3a://islenmis/iot_gunluk/
+2026-12-09 22:01:26,6,Z4,(c) toplam boyut,38.5125,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(c) tarih=…/ + birleştirme
+2026-12-09 22:01:26,6,Z4,(c) ortalama dosya boyutu,2.7509,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(c) tarih=…/ + birleştirme
+2026-12-09 22:01:26,6,Z4,(c) S3 listeleme süresi,0.0211,s,3,0.021;0.023;0.021,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(c) tarih=…/ + birleştirme · listFiles(recursive) · ortanca
+2026-12-09 22:01:28,6,Z4,(c) tek gün sorgusu süresi,0.276,s,3,0.240;0.276;0.289,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(c) tarih=…/ + birleştirme · ortanca
+2026-12-09 22:01:28,6,Z4,(c) tek gün sorgusu okunan dosya,1,dosya,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,"PartitionFilters: isnotnull(tarih), (tarih = 2026-12-01)"
+2026-12-09 22:01:28,6,Z4,(c) tek gün sorgusu okunan boyut,2.7,MiB,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_duzen.py,(c) tarih=…/ + birleştirme
+2026-12-09 22:02:02,6,Z4,"toplu veri üretim süresi (3M olay, 14 gün → S3)",72.9,s,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",docker compose exec araclar python araclar/uretici.py --grup B221210068 --sablon iot --toplu 3000000 --gun 14,"PowerShell ile duvar saati; 14 JSONL dosyası, gün başına 1"
+2026-12-09 22:02:02,6,Z10,üreticinin bildirdiği tekrar sayısı,6116,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",docker compose exec araclar python araclar/uretici.py --grup B221210068 --sablon iot --toplu 3000000 --gun 14,"ÜRETİCİNİN ÇIKTISI, bizim ölçümümüz değil — Furkan Adım 6.5 sayımıyla karşılaştıracak"
