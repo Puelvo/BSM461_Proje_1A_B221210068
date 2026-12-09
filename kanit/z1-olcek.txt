@@ -1,0 +1,52 @@
+Z1 — ÖLÇEK HESABI (grup B221210068, şablon iot)
+Ölçülen girdi: olcumler.csv; hesaplar bu betikten (analiz/z1_olcek.py) gelir, olcumler.csv'ye EKLENMEZ.
+Not: 'satır' = başlıktan sonraki kayıt sırası (1 tabanlı). GB=10^9, GiB=2^30 bayt.
+Not: toplam ham boyut JSON bayt/olay (S3) ile, Kafka alım hızı Kafka mesaj boyutu ile hesaplanır.
+
+Büyüklük                                  Değer  Birim      Kaynak
+---------------------------------------------------------------------------------------------
+Ortalama olay hızı                       60.000  olay/sn    senaryo kartı
+Tepe çarpanı                                  8  kat        senaryo kartı
+Saklama süresi                            1.095  gün        senaryo kartı
+Kafka mesajı ortalama boyut               142,5  bayt/olay  ölçüm: olcumler.csv satırı 46
+JSON olay başına bayt (S3 ham)         143,5385  bayt/olay  ölçüm: olcumler.csv satırı 5
+Parquet zstd sıkıştırma oranı           11,7482  kat        ölçüm: olcumler.csv satırı 10
+[1× — senaryo kartı]                                        
+Olay hızı (ortalama)                     60.000  olay/sn    hesap
+Olay/gün                          5.184.000.000  olay/gün   hesap
+Ham JSON/gün                             744,10  GB/gün     hesap
+Ham JSON/gün                             693,00  GiB/gün    hesap
+Toplam ham JSON (1095 gün)               814,79  TB         hesap
+Toplam ham JSON (1095 gün)               741,05  TiB        hesap
+Toplam Parquet zstd                       69,35  TB         hesap
+Toplam Parquet zstd                       63,08  TiB        hesap
+Kafka alım hızı (ortalama)                 8,55  MB/sn      hesap
+Kafka alım hızı (tepe)                    68,40  MB/sn      hesap
+Kafka alım hızı (tepe)                    65,23  MiB/sn     hesap
+Tepe olay hızı                          480.000  olay/sn    hesap
+[10× veri]                                                  
+Olay hızı (ortalama)                    600.000  olay/sn    hesap
+Olay/gün                         51.840.000.000  olay/gün   hesap
+Ham JSON/gün                           7.441,04  GB/gün     hesap
+Ham JSON/gün                           6.930,00  GiB/gün    hesap
+Toplam ham JSON (1095 gün)             8.147,93  TB         hesap
+Toplam ham JSON (1095 gün)             7.410,50  TiB        hesap
+Toplam Parquet zstd                      693,55  TB         hesap
+Toplam Parquet zstd                      630,78  TiB        hesap
+Kafka alım hızı (ortalama)                85,50  MB/sn      hesap
+Kafka alım hızı (tepe)                   684,00  MB/sn      hesap
+Kafka alım hızı (tepe)                   652,31  MiB/sn     hesap
+Tepe olay hızı                        4.800.000  olay/sn    hesap
+[100× veri]                                                 
+Olay hızı (ortalama)                  6.000.000  olay/sn    hesap
+Olay/gün                        518.400.000.000  olay/gün   hesap
+Ham JSON/gün                          74.410,36  GB/gün     hesap
+Ham JSON/gün                          69.300,05  GiB/gün    hesap
+Toplam ham JSON (1095 gün)            81.479,34  TB         hesap
+Toplam ham JSON (1095 gün)            74.105,03  TiB        hesap
+Toplam Parquet zstd                    6.935,47  TB         hesap
+Toplam Parquet zstd                    6.307,78  TiB        hesap
+Kafka alım hızı (ortalama)               855,00  MB/sn      hesap
+Kafka alım hızı (tepe)                 6.840,00  MB/sn      hesap
+Kafka alım hızı (tepe)                 6.523,13  MiB/sn     hesap
+Tepe olay hızı                       48.000.000  olay/sn    hesap
