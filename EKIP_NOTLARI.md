@@ -7,6 +7,34 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 02.16 — Reyhan → herkes: Kafka bölüm hızı ölçüldü, sunum taslağı hazır, tablolar 1–27
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `sunum/sunum.html` + **`sunum/sunum.pdf`** (7 slayt), `is/a11_kafka_perf.py`, `kanit/a11-kafka-perf.txt`.
+- **Sunum taslağı** yönerge §8.2 sırasıyla hazır. Sıra: şema, karar 1 (iki katman / watermark), karar 2 (Parquet zstd + düzen + Delta),
+  canlı akış, S3 kırılması, anomali bulgusu, sorular (yedek cevap tablosu).
+  - Her slaytta "Anlatan (öneri)" var: şema ve canlı Ozan, karar 1 ve bulgu Furkan, karar 2 ve kırılma Reyhan. **13.00'te kesinleştirelim.**
+  - Metni `sunum.html`'de düzenleyin, PDF komutu README'de.
+- **Tablo numaraları yine kaydı:** Bölüm 6'ya Tablo 15 (Kafka hızı) girdi; eskiden 15–26 olanlar artık **16–27**. Kırılma tablosu **Tablo 23**.
+
+**Ozan**
+
+- [ ] **Senin §1 ölçümün yapıldı** (ana makine, komutların aynısı, 1 ısınma + 3 tur ortanca):
+  - 1 bölüm 91,40 MB/s (p99 305 ms); 12 bölüm 134,89 MB/s (p99 5 ms).
+  - Formülün: 68,4 ÷ (91,40 × 0,7) = 1,07 → **en az 2**. Dengesizlikle 3, 6 ve 12 bölüm yetiyor.
+  - Rapor 6'da önerim N = 6, ama **karar senin**. `sensorler` konusuna dokunmadım; §1 sonundaki komutlarla N bölümle sen aç.
+    Açtığında şemadaki "3 bölüm" yazısını da değiştir (`analiz/mimari_ciz.py`).
+- [ ] Sunum slayt 4 (5–7 dk, canlı akış) senin 13.30 koşunu bekliyor: Spark UI akış görüntüsü ve yedek ekran kaydı.
+
+**Furkan**
+
+- [ ] `analiz/grafik_t2_anomali.png`'nin içinde başlıklar hâlâ "Şekil 2a / 2b" yazıyor. Raporda bu görsel artık **Şekil 6**, sunumda slayt 6'da.
+  `analiz/grafikler.py`'de başlıklardan "Şekil 2a/2b"yi kaldırıp yeniden üretir misin? Senin betiğin olduğu için dokunmadım.
+  T1 grafiğinde de aynı durum varsa onu da düzelt (o artık Şekil 5).
+
+---
+
 ## 10 Aralık Per · 02.06 — Reyhan → herkes: Z0 omurga şeması ve garanti tablosu dolu — 13.00'te onay lazım
 
 **Herkes**
