@@ -292,6 +292,12 @@ powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim delta   -Ke
 powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim delta   -Kesinti 300
 powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim parquet -Kesinti 60
 powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim parquet -Kesinti 300
+
+# Adım 9 · Z6 servis deposu: Delta → S3'te servis tabloları (Spark, ~15 s) → MongoDB'ye yükle + p50/p99 ölç (~1 dk)
+#          → kanit/servis-mongo.txt · iki komut da yeniden çalıştırılabilir (koleksiyonlar silinip yeniden yazılır)
+docker compose --profile servis up -d mongo
+docker compose exec spark spark-submit is/servis_hazirla.py
+docker compose exec araclar python is/servis_yukle.py
 ```
 
 ---

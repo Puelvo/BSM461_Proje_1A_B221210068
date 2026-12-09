@@ -1,0 +1,31 @@
+# is/servis_yukle.py · Adım 9 · Z6 servis deposu: MongoDB 7.0 (kit, --profile servis)
+# makine: Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB) · istemci: araclar kapsayıcısı (Docker ağı içinde) · sınır: p99 ≤ 50 ms (kanit/senaryo.txt)
+girdi (s3://islenmis/servis/): sensorler 200 · sensor_saat 67,200 · bolge_saat 168 satır
+
+## Yükleme (insert_many, sıralı değil)
+  sensorler        200 belge ·   0.02 s · ort. belge 190 bayt · veri 0.04 MiB
+  sensor_saat   67,200 belge ·   0.46 s · ort. belge 184 bayt · veri 11.79 MiB
+  bolge_saat       168 belge ·   0.02 s · ort. belge 111 bayt · veri 0.02 MiB
+  sensor_gun     2,800 belge ·   0.15 s · ort. belge 3,151 bayt · veri 8.41 MiB
+  dizinler: sensorler{anomali.oran:-1}, sensorler{son.zaman:1}, sensor_saat{sensor_id:1, saat:-1}, sensor_gun{sensor_id:1, gun:-1}, bolge_saat{bolge:1, saat:1}
+
+## Gecikme (ms) · 200 ısınma, 3 tur; tur başına çağrı sütunda · p99 = 3 turun p99 ortancası
+  kod           çağrı     p50     p95     p99  en çok  p99 (3 tur)            sınır  soru
+  S1             2000    0.22    0.30    0.36    0.48  0.36/0.33/0.38         ✓      sensör kartı (tek sensör) [T2 + A2] (son çağrı 1 belge)
+  S2             2000    0.37    0.48    0.53    2.03  0.52/0.57/0.53         ✓      sensörün son 24 saati (A: saat başına belge) [sensor_saat] (son çağrı 24 belge)
+  S2-kova        2000    0.41    0.57    0.65    0.86  0.70/0.65/0.56         ✓      sensörün son 24 saati (B: sensör-gün kovası) [sensor_gun] (son çağrı 24 belge)
+  S2-dizinsiz     200   17.89   20.73   22.77   27.50  21.48/24.24/22.77      ✓      S2, dizin kullanmadan (tam tarama) [sensor_saat] (son çağrı 24 belge)
+  S3             2000    0.29    0.36    0.46    0.66  0.45/0.46/0.49         ✓      bölgenin günlük deseni (24 saat) [T1] (son çağrı 24 belge)
+  S4             2000    0.26    0.32    0.41    0.54  0.39/0.41/0.41         ✓      en çok anomali veren 10 sensör [T2] (son çağrı 10 belge)
+  S5             2000    0.23    0.27    0.37    0.48  0.37/0.35/0.37         ✓      susan sensörler (son görülme > 15 dk önce) [A2] (son çağrı 0 belge)
+
+## S2 sorgu planı (explain executionStats, aynı sensör ve saat)
+  dizinli   plan IXSCAN   · dönen 24 · incelenen belge 24 · incelenen dizin anahtarı 24
+  dizinsiz  plan COLLSCAN · dönen 24 · incelenen belge 67,200 · incelenen dizin anahtarı 0
+  hesap: tam tarama belge sayısıyla doğrusal → 1095 günde 78.2 kat belge, S2-dizinsiz p99 ≈ 78.2 × 22.77 ms ≈ 1.8 s (ölçülmedi)
+
+## Shard anahtarı hesabı (4 shard varsayımı; MongoDB'nin hashed dizini gibi MD5 tabanlı dağıtım)
+  son saatin yazımları (2026-12-08 23:00 UTC): 200 belge
+  anahtar {saat: 1} (aralık, monoton): {'son aralık (en büyük saat)': 200} → 4 shard'ın 1'i yazımların %100'ünü alır
+  anahtar {sensor_id: 'hashed'}: shard başına [48, 52, 41, 59] → en yüklü ÷ ortalama 1.18
+  bütün sensor_saat belgeleri hashed sensor_id ile: [16128, 17472, 13776, 19824]
