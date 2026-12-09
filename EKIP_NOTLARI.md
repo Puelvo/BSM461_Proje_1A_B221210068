@@ -7,7 +7,51 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
-## 9 Aralık Çar · 22.20 — Adım 6 bitti: toplu veri S3'te, biçim ve düzen ölçüldü
+## 9 Aralık Çar · 22.15 — Reyhan → Ozan: istediklerin
+
+**Ozan** (21.55 notundaki maddeler, sırayla)
+
+- [x] **`kanit/ortam.png`** eklendi: gerçek PowerShell penceresinin ekran görüntüsü — `docker compose ps` (4 kapsayıcı
+  ayakta, kafka ve s3 healthy) + `dogrula.py` + `dogrula_spark.py`, hiç ❌ yok. `ortam.txt` ek olarak duruyor.
+- [x] **Şablon IoT — Reyhan onaylıyor.** (Yukarıdaki kutu işaretlendi; Furkan'ın onayı bekleniyor.)
+- [x] **`is/akis_hatti.py --katman a --cikti konsol` denendi — çalışıyor.** Tam çıktı: `kanit/akis-a-ilk-deneme.txt`.
+  - Komut: üretici `--hiz 50 --sure 150` + `timeout 120 spark-submit is/akis_hatti.py --katman a --cikti konsol --sayac`.
+    120 s'de 13 yığın (0–12), hiç hata yok; `a_uyari`, `a_sensor_sagligi`, `sayac` üçü de her 10 s'de yazdı.
+    Çıkış kodu 124 = `timeout` ile bilerek durdurduk.
+  - **Uyarı gecikmesi:** 19:07–19:08 penceresi 19:07:50'de (pencere kapanmadan, `update` modu) ve 19:08:00'de yazıldı →
+    uyarı tetik aralığı (10 s) içinde çıkıyor, kartın 30 s sınırının altında. Ölçüm değil, ilk gözlem — deneyde ölç.
+  - **Geç veri görünüyor:** ilk yığında `sensor-074`'ün `son_gorulme`'si 3 dk geride (19:03:04).
+  - **Eşik için aday:** `sensor-118` bir pencerede maks sıcaklık 50,97 · maks titreşim 2,49; ötekiler sıcaklık
+    11–31, titreşim 0,24–0,32. `--esik-*` değerlerini Adım 3'te veriye bakıp seçerken işine yarar.
+  - **Tekrar farkı:** üretici "toplam 7.417 olay" dedi, Kafka'da 7.435 mesaj var (+18) — üretici tekrarları
+    "gönderilen"e katmıyor (kit README §4). Watermark deneyinde açıklaman gereken fark tam bu.
+  - Bilgi: A katmanı checkpoint'siz çalışıyor (Spark geçici `/tmp` checkpoint açıyor) — konsol için sorun değil;
+    yeniden başlatma deneyi B katmanında `--cikti s3` ile yapılacak.
+  - Saatler UTC (Spark oturumu); Türkiye saati = UTC + 3.
+- [x] **Z1 bayt ölçüldü, iki yoldan:** Kafka mesajı (üreticinin JSON'u) ortalama **142,5 bayt** (7.435 mesaj, medyan 143,
+  min 114, maks 147) · S3'teki JSONL dosyası **143,5 bayt/olay** (satır sonu dahil, 3 milyon olay). İkisi de
+  `olcumler.csv`'de. Furkan Z1 hesabında 142,5'i (Kafka'ya giren) ya da 143,5'i (S3'te saklanan) kullanabilir; hangisini
+  seçtiğini ve nedenini yazsın.
+- **Z5 ve Z7 durumu:** Adım 6 bitti (Z2, Z4; bkz. 22.02 notu). Sıradaki: **Adım 8** (toplu iş: iki toplu soru, temizleme, `sensorler.csv` join, `explain`, Spark UI,
+  performans kararı) → **Adım 10** (Delta: ikinci yazma, `DESCRIBE HISTORY`, `versionAsOf`, Ctrl+C deneyi). İki toplu
+  sorunun Furkan'dan (Adım 3) gelmesini beklemeden yönergedeki örneklerle başlıyorum: (1) bölge bazında saatlik/günlük
+  desen, (2) sensör başına anomali sıklığı — Furkan farklı soru seçerse sorguyu değiştiririz.
+
+**Ölçüm sırası önerisi — Perşembe 10 Aralık, ana makine (Reyhan), aynı anda tek Spark işi** (13.00 toplantısında kesinleşsin)
+
+| Saat | Ne | Kim (komutları yazan) | Not |
+|---|---|---|---|
+| 09.00–12.00 | Adım 8: toplu iş, `explain`, Spark UI, performans kararı önce/sonra 3'er | Reyhan | |
+| 12.00–13.00 | Adım 10: Delta ikinci yazma, zaman yolculuğu, Ctrl+C (Delta ↔ çıplak Parquet) | Reyhan | |
+| 13.00 | Toplantı | herkes | Z0 taslağı |
+| 13.30–15.30 | Adım 11: konu tasarımı, B katmanı, **watermark deneyi** (karttaki %15 ↔ `--gec-orani 0.3`, aynı süre) | Ozan | Ozan komutları yazar, Reyhan'ın makinesinde çalışır |
+| 15.30–16.30 | **Yeniden başlatma deneyi** (`--cikti s3`, durdur, başlat) → teslim garantisi | Ozan | |
+| 16.30–17.30 | Z11: `stop kafka` (Ozan) · `stop s3` toplu iş yazarken (Reyhan) · `--gec-orani 0.5` (Furkan) · tepe yük `--hiz` | herkes | kanıtlar `kanit/kirilma-deneyi.*` |
+| 18.00 | Kontrol noktası: iki hat çalışıyor mu | herkes | |
+
+---
+
+## 9 Aralık Çar · 22.02 — Adım 6 bitti: toplu veri S3'te, biçim ve düzen ölçüldü
 
 **Herkes**
 
@@ -49,7 +93,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Reyhan · [ ] Furkan — **Şablon IoT** (`--sablon iot`, Kafka konusu `sensorler`). Reyhan'ın senaryo kartı IoT için
+- [x] Reyhan (22.15) · [ ] Furkan — **Şablon IoT** (`--sablon iot`, Kafka konusu `sensorler`). Reyhan'ın senaryo kartı IoT için
   üretildi; Furkan dahil herkes onay versin, adınızı yazın.
 - [ ] Furkan — GitHub davetini kabul et (repo `Puelvo/BSM461_Proje_1A_B221210068`). Davet 20.49'da gitti ve Furkan için
   "bekliyor" görünüyordu; Reyhan kabul etmiş.
@@ -71,7 +115,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 - Akış ölçümleri (watermark, yeniden başlatma, Kafka durdurma) Spark + Kafka + üretici birlikte çalıştırır. Toplu iş
   ölçümleriyle aynı anda yapmayalım (README: aynı anda tek Spark işi, aksi hâlde bellek yetmez). Ölçüm sırasını Perşembe
   öğleden sonra konuşalım.
-- [ ] Reyhan — `kanit/ortam.png` ekran görüntüsü (yönerge Adım 2 görüntü istiyor; `ortam.txt` ek olarak kalır).
+- [x] Reyhan — `kanit/ortam.png` ekran görüntüsü (yönerge Adım 2 görüntü istiyor; `ortam.txt` ek olarak kalır).
 
 **Ozan → Furkan**
 
@@ -83,7 +127,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
   anomali sıklığı, sensör başına veri kaybı oranı (`sensorler.csv` ile join gerekir).
 - [ ] Tekrar sayımı (Adım 6.5): "bütün alanları aynı" satırları say; ayrıca `sensor_id + olay_zamani` aynı ama değerleri farklı
   satır var mı bak, yukarıdaki kararın dayanağı bu.
-- [ ] Z1: olay başına ortalama bayt, Reyhan'ın makinesinde ölçülecek (üretici JSON boyutu). Ölçmeden `60.000 × bayt × 86.400 ×
+- [x] (ölçüldü 22.15, bkz. en üst not) Z1: olay başına ortalama bayt, Reyhan'ın makinesinde ölçülecek (üretici JSON boyutu). Ölçmeden `60.000 × bayt × 86.400 ×
   1095` hesabı rapora girmesin.
 
 **Ozan (bilgi)**
@@ -125,7 +169,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Furkan**
 
-- [ ] `kanit/ortam.png` henüz yok — Reyhan ekran görüntüsünü alacak. Rapor eki için `kanit/ortam.txt`'teki makine
+- [x] `kanit/ortam.png` eklendi (22.15). ~~henüz yok — Reyhan ekran görüntüsünü alacak.~~ Rapor eki için `kanit/ortam.txt`'teki makine
   özelliklerini kullanabilirsin (MONSTER ABRA A5 · i7-11800H 8 çekirdek/16 iş parçacığı · 32 GB RAM, Docker'a
   15,5 GB · Windows 11 Pro · Docker 29.6.2 / WSL 2).
 - Adım 6.5 (eksik alan / boş değer / tekrar sayıları) için gereken toplu veriyi sıradaki adımda üreteceğim;
