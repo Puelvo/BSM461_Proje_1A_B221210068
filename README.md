@@ -258,6 +258,9 @@ python analiz/z1_olcek.py
 # Rapor 5.2 · Z4 küçük dosya hesabı (1095 gün, z1-olcek.txt'ten) → kanit/a6-kucuk-dosya.txt  (yerel Python)
 python analiz/a6_kucuk_dosya.py
 
+# Z0 omurga şeması → kanit/mimari.svg (yerel Python); PNG: SVG'yi tarayıcıda açıp 1600×900 ekran görüntüsü → kanit/mimari.png
+python analiz/mimari_ciz.py
+
 # Adım 8/13 · Z10 iki grafik → analiz/grafik_t1_bolge_saat.png, grafik_t2_anomali.png, grafik_bulgulari.md
 python analiz/grafikler.py
 

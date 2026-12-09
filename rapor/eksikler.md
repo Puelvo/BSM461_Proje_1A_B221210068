@@ -11,7 +11,7 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | 2 Kit, doğrulama | ortam.png'de ❌ yok, ≥1 üyede çalışıyor | ✅ | Reyhan | `kanit/ortam.png`, `ortam.txt`. Ozan'da Docker yok; Furkan'ın makinesinde Docker çalışıyor (gec-50, bellek ve `a6-kirli-furkan.txt` koşuları oradan; ölçüt yalnız ≥1 üye) |
 | 3 Veri tanıma | 4 soru yazılı, 4 kusura örnek | ⏳ | Furkan | Rapor taslağında (Bölüm 2, 10.2, Ek B). `a6_kirli.py` kesin kusur sayımı yapıldı ✅ (`kanit/a6-kirli.txt`, ana makinede; Furkan makinesi kopyası `kanit/a6-kirli-furkan.txt` ile birebir aynı: eksik/null ayrımı, tekrar (a) 6.116 ve (b) 15 anahtar / 30 satır). 20 mesaj örneği ✅ (`kanit/adim3-ornek-olaylar.txt`, rapora işlendi). Eksik: A1 eşik değerleri |
 | 4 Ölçek (Z1) | her sayının birimi ve kaynağı | ✅ | Furkan | `kanit/z1-olcek.txt` sayıları rapora işlendi. H1 eşik tablosu karşılaştırması rapora işlendi ✅ (hesap); kalan BEKLİYOR: ölçek çarpanı (Ozan tepe yük deneyi) |
-| 5 Mimari taslağı | taslak depoda, üç üye anlaştı | ❌ | Ozan | Şema görseli yok (`kanit/mimari.png`); garanti tablosu yalnız kısmen rapor taslağında |
+| 5 Mimari taslağı | taslak depoda, üç üye anlaştı | ⏳ | Reyhan (Ozan'ın taslağıyla karşılaştırılacak) | Şema depoda: `kanit/mimari.png` + `mimari.svg` (`analiz/mimari_ciz.py`), rapor Şekil 1. Eksik: üç üyenin onayı (13.00 toplantısı) |
 | 6 Toplu veri + Parquet | her biçim/kodek kararının yanında sayı | ✅ | Reyhan | `a6-bicim.txt`, `a6-duzen.txt`, `olcumler.csv`. Adım 6.5 kirli sayım ✅: toplu işin sayıları olcumler.csv'de, Furkan'ın ham veri sayımı `a6-kirli.txt` + olcumler.csv adım 6 Z10 (40 satır, ana makinede; Furkan'ın koşusu `a6-kirli-furkan.txt` ile aynı) |
 | 7 Bölümleme | anahtar dengesi sayısı + tekrar sayısı | ✅ / ⏳ | Ozan | `a7-bolumleme.txt` (1,02; crc32 1,09/1,22/1,35), tekrar 6.116 / +18. Eksik: PACELC ve C/A kararı, bölüm sayısı N (perf testi) |
 | 8 Toplu iş | explain yorumu, Spark UI, önce/sonra, 2 grafik | ✅ | Reyhan, Furkan | explain, UI (3 png), önce/sonra, iki grafik (`analiz/grafik_t1_bolge_saat.png`, `grafik_t2_anomali.png`) ve T1/T2 CSV'leri hazır |
@@ -21,7 +21,7 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | 12 Pano (şablon 3) | bir pano / ekran görüntüsü | ✅ | Reyhan (sahipsizdi) | Python HTML pano, MongoDB'den: `is/pano.py` → `analiz/pano.html`, `kanit/pano-1.png` (Şekil 4), 10 s yenileme, üretim 11,82 ms; rapor 9.2 |
 | 13 Veri kalitesi (Z10) | KVKK notu, kirli veri tablosu, iki grafik | ✅ / ⏳ | Furkan | KVKK, tablo (eksik/null ayrımlı, ham 5.949 kusurlu satır), iki grafik ve sensör bulguları (6 sessiz + 4 kayıplı sensör, anomali ilk 10 sensör %29,4) raporda. KVKK hükmü 20 mesaj örneğiyle doğrulandı ✅ |
 | 14 Kırılma (Z11, %20) | ≥3 nokta tabloda, ≥1 denendi + `kanit/kirilma-deneyi.*` | ✅ / ⏳ | Herkes | Ölçüt karşılandı: tabloda 8 satır, 3'ü denendi: bellek OOM (Furkan, `kirilma-deneyi-bellek.txt`), geç veri %50 (Furkan, `kirilma-deneyi-gec05.txt`), S3 durdurma (Reyhan, 4 koşu, `kirilma-deneyi-s3-*.txt`). Tablo 22'de denenmeyen satırlar "Denenmedi — beklenen" diye işaretli. Kalan: Kafka durdurma, tepe yük, yeniden başlatma (Ozan, Perşembe 13.30 çizelgesi) |
-| 15 Mimari son hâli | "?" yok, tablo dolu, sürümler | ❌ | Ozan | Adım 5'e bağlı |
+| 15 Mimari son hâli | "?" yok, tablo dolu, sürümler | ✅ / ⏳ | Reyhan + Ozan | Kutular dolu, sürümler yazılı (`kanit/surumler.txt`), Tablo 4 8 ok × 3 soru, boş hücre yok. Kafka okları (2, 3) "Denenmedi — beklenen": Ozan'ın Kafka durdurma ve yeniden başlatma deneyleri gelince güncellenir. A katmanı → MongoDB kesik ok (tasarım) |
 | 16 Rapor | ≤25 sayfa (ek hariç), her bileşen başlığı, sayılar ölçümle eşleşmiş | ⏳ | Furkan | `rapor/rapor.md` 13 başlık + ekler; tablolar 1-26, şekiller 1-6 sıralı numaralı (Şekil 2-3 Spark UI, Şekil 4 pano: Reyhan) ve başlıklı ✅; Ek D kaynakça yalnız atıf yapılanlar ✅; Özet 3 bulgu (kaynaklı) ✅. Açık: BEKLİYOR etiketleri (Ozan/Reyhan/Furkan bölümleri), sayı çapraz kontrolü, YZ ve katkı beyanı |
 | 17 Son kontrol | sıfırdan çalıştırma, teslim etiketi, SABIS yükleme | ❌ | Herkes (kodu en az yazan üye çalıştırsın) | Test edilmedi; `git tag teslim` + commit kimliği kapağa; dosya adları `BSM461_Proje_<şube>_B221210068.pdf` ve `…_sunum.pdf`; README'nin yeni betikleri (a6_kirli.py, z1_olcek.py, grafik betiği) içermesi |
 | 18 Sunum | 10 dk'da biter, her üye her kararı açıklar | ❌ | Herkes | Sunum PDF'i teslimde SABIS'e yüklenecek (ilk slayt: doldurulmuş şema); ekran kaydı yedeği önerilir |
@@ -44,7 +44,7 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 |---|---|
 | Z11 (20) | Denendi: bellek (Furkan), geç veri %50 (Furkan), S3 durdurma (Reyhan). Kalan: Kafka durdurma, tepe yük (Ozan) |
 | Z8 (10) | Watermark deneyi gerçek koşuları, yeniden başlatma, konu bölüm sayısı, teslim garantisi |
-| Z0 (8) | Şema görseli + garanti tablosu |
+| Z0 (8) | Şema ✅ ve garanti tablosu ✅ (Reyhan); Kafka ③ hücreleri Ozan'ın deneyini bekliyor, üç üye onayı toplantıda |
 | Z10 (7) | `a6_kirli.py` ✅ (grafikler ✅); 20 mesaj KVKK örneği ✅ |
 | — | Z6 servis deposu ✅, Z9 pano ✅ (Reyhan), Z7 Delta deneyleri ✅. Z11 not: `a6_kirli.py` `--driver-memory 2g` ister (1 GB'de OutOfMemory), Tablo 22 satır 5'e işlendi; günlük `kanit/kirilma-deneyi-bellek.txt` ✅ |
 | Z12 + rapor/kod (5) | YZ beyanının üç üye için doldurulması, README sıfırdan testi |
@@ -52,4 +52,4 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 ## Kapanış sırası önerisi (Perşembe–Cuma)
 1. Perşembe 09.00–13.00: Reyhan Adım 8 (bitti), Adım 10 (Delta). Furkan: grafikler, `a6_kirli.py`, bu rapordaki Z10/Z1 boşlukları.
 2. Perşembe 13.30–17.30: Adım 11 koşuları ve Z11 deneyleri (`analiz/adim11-komutlar.md`, `analiz/z11-gec05-komutlar.md`).
-3. Cuma sabah: Z0 şema (Z6, Z9 ✅), rapor birleştirme; öğleden sonra sıfırdan çalıştırma testi; akşam etiket + SABIS.
+3. Cuma sabah: (Z0, Z6, Z9 ✅) rapor birleştirme; öğleden sonra sıfırdan çalıştırma testi; akşam etiket + SABIS.
