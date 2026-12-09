@@ -16,7 +16,7 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | 7 Bölümleme | anahtar dengesi sayısı + tekrar sayısı | ✅ / ⏳ | Ozan | `a7-bolumleme.txt` (1,02; crc32 1,09/1,22/1,35), tekrar 6.116 / +18. Eksik: PACELC ve C/A kararı, bölüm sayısı N (perf testi) |
 | 8 Toplu iş | explain yorumu, Spark UI, önce/sonra, 2 grafik | ✅ | Reyhan, Furkan | explain, UI (3 png), önce/sonra, iki grafik (`analiz/grafik_t1_bolge_saat.png`, `grafik_t2_anomali.png`) ve T1/T2 CSV'leri hazır |
 | 9 Servis deposu | erişim deseni tablosu + gerekçe | ❌ | Ozan | Depo seçilmedi, MongoDB'ye yazılmadı, p99 ölçümü yok |
-| 10 Delta (Z7) | iki sürüm, zaman yolculuğu, yarıda kesme sonucu | ❌ | Reyhan | Delta tablosu yazıldı ama ikinci yazma, `DESCRIBE HISTORY`, `versionAsOf`, Ctrl+C deneyi yok. Perşembe 12.00 |
+| 10 Delta (Z7) | iki sürüm, zaman yolculuğu, yarıda kesme sonucu | ✅ | Reyhan | `a10_delta.py` (MERGE düzeltmesi, 3 sürüm, versionAsOf/timestampAsOf), `a10_kes.sh` (Ctrl+C ve kill -9, Delta ↔ Parquet). Rapor 5.2 ve 5.3 (Tablo 6a, 6b) yazıldı; `kanit/a10-*.txt` |
 | 11 Akış hattı | iki geç-veri oranı ölçümü + yeniden başlatma sonucu | ⏳ | Ozan (+Reyhan makine) | `akis_hatti.py` ve `a11_olc.py` 2 dk'da çalıştı (hata yok), A katmanı ilk deneme ✅. Gerçek koşular (kart %15, %30 25'er dk; yeniden başlatma; konu tasarımı) Perşembe 13.30'da. Teslim garantisi cümlesi deneye bağlı |
 | 12 Pano (şablon 3) | bir pano / ekran görüntüsü | ❌ | Ozan | Pano seçilmedi (Kibana ⇒ Elasticsearch'e yazma da gerekir) |
 | 13 Veri kalitesi (Z10) | KVKK notu, kirli veri tablosu, iki grafik | ✅ / ⏳ | Furkan | KVKK, tablo (eksik/null ayrımlı, ham 5.949 kusurlu satır), iki grafik ve sensör bulguları (6 sessiz + 4 kayıplı sensör, anomali ilk 10 sensör %29,4) raporda. Eksik: KVKK hükmünün 20 mesaj örneğiyle doğrulanması |
@@ -46,7 +46,7 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | Z8 (10) | Watermark deneyi gerçek koşuları, yeniden başlatma, konu bölüm sayısı, teslim garantisi |
 | Z0 (8) | Şema görseli + garanti tablosu |
 | Z10 (7) | `a6_kirli.py` ✅ (grafikler ✅); kalan: 20 mesaj KVKK örneği |
-| Z6 (4), Z9 (3), Z7 (5) | Servis deposu, pano, Delta deneyleri. Z11 not: `a6_kirli.py` `--driver-memory 2g` ister (1 GB'de OutOfMemory), Tablo 8 satır 5'e işlendi; günlük `kanit/kirilma-deneyi-bellek.txt` ✅
+| Z6 (4), Z9 (3) | Servis deposu, pano (Z7 Delta deneyleri ✅). Z11 not: `a6_kirli.py` `--driver-memory 2g` ister (1 GB'de OutOfMemory), Tablo 8 satır 5'e işlendi; günlük `kanit/kirilma-deneyi-bellek.txt` ✅ |
 | Z12 + rapor/kod (5) | YZ beyanının üç üye için doldurulması, README sıfırdan testi |
 
 ## Kapanış sırası önerisi (Perşembe–Cuma)
