@@ -7,7 +7,48 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
-## 9 Aralık Çar · 23.05 — Reyhan: Adım 8 bitti (toplu iş, explain, Spark UI, performans kararı)
+## 9 Aralık Çar · 22.40 — Reyhan → Ozan: a7_bolumleme.py çalıştı, Adım 11 betikleri 2 dk denendi
+
+**Ozan**
+
+- [ ] **`a7_bolumleme.py` hatasız çalıştı (19 s), çıktı `kanit/a7-bolumleme.txt`**, satırlar `olcumler.csv`'de (adım 7, Z3).
+  - `sensor_id`: 201 anahtar (200 sensör + boş), en büyük/medyan **1,02**: sıcak anahtar yok.
+    `bolge`: 8 anahtar (7 + boş), bölümleme anahtarı olarak kötü: 6 bölümde 5'i, 12 bölümde 7'si dolu, en yüklü/ortalama 2,60 / 3,47.
+  - **Ekleme yaptım (senin kısmına dokunmadan):** Spark'ın `hash()`'i murmur3, Kafka ise başka bir işlev kullanıyor. Bu yüzden
+    Kafka'nın **gerçek** bölümleyicileriyle aynı hesabı ekledim:
+    - `uretici.py` (confluent_kafka/librdkafka, ayar yok) → varsayılan `consistent_random` = **crc32**.
+    - Java / `kafka-producer-perf-test` → **murmur2**. Kafka'nın kendi test değerleriyle doğruladım.
+
+    | `sensor_id` → N bölüm, en yüklü / ortalama | 3 | 6 | 12 |
+    |---|---|---|---|
+    | Spark hash (murmur3), senin satırların | 1,11 | 1,16 | 1,38 |
+    | **Kafka crc32: bizim üreticinin gerçekte kullandığı** | **1,09** | **1,22** | **1,35** |
+    | Kafka murmur2 (Java istemcisi) | 1,05 | 1,36 | 1,44 |
+
+    Bölüm sayısı arttıkça dengesizlik büyüyor. Sebep sıcak anahtar değil: 200 anahtar az, bölüm başına düşen anahtar
+    sayısı azaldıkça karma çarpışmaları öne çıkıyor. Bölüm sayısı kararında crc32 satırını kullan.
+  - Zaman: en yoğun saat / ortalama 1,03. Toplu veride zamansal tepe yok, kartın 8× tepesini üreticinin `--hiz`'i ile vermemiz gerekiyor.
+- [ ] **Adım 11 betikleri 2 dk denendi.** Kayıt: `kanit/a11-deneme-2dk.txt`. Sıra senin `analiz/adim11-komutlar.md`'deki gibiydi:
+  konu sil/oluştur (3 bölüm), `a11_olc.py --temizle`, `akis_hatti.py --katman b --cikti s3 --deney-watermark "30 seconds"`,
+  `uretici.py --hiz 100 --sure 120`, akış işini durdur, `a11_olc.py --etiket deneme-2dk --gonderilen 11807`.
+  - `akis_hatti.py` hatasız çalıştı, iki Delta tablosuna 5'er sürüm yazdı. Aynı pencere iki kez yazılmamış.
+  - Sayılar tutarlı: gönderilen 11.807, Kafka'da 11.825 (+18 tekrar), kirli 7, tekil geçerli 11.800.
+  - **`a11_olc.py`'de bir hata vardı, düzelttim:** Delta tablosu var ama boşsa (12 dk watermark 2 dk'da hiç pencere
+    kapatmıyor) `sinir`/`gecikme` `None` kalıp `TypeError` veriyordu. Artık "tablo boş — kapanmış pencere yok" yazıp
+    geçiyor (satır 86 civarı). Perşembe'de Kafka durdurma deneyinde de bu durum oluşabilirdi.
+  - **Rapora girmeyecek:** wm30'daki "%84 eksik" ve "yazım gecikmesi ortanca 272 s". 2 dk'lık koşuda kapanan pencereler
+    koşu öncesine düşen geç olaylardan oluşuyor; 30 sn watermark onları zaten atıyor, pencere sonu da çok geride kalıyor.
+    Bu yüzden deneme satırlarını `olcumler.csv`'ye yazmadım. Gerçek koşuda (25 dk) etkisi küçük olur ama ölçüm aynı
+    şekilde çarpık: **öneri:** `a11_olc.py`'de yalnızca üreticinin çalıştığı dakikalara düşen pencereleri karşılaştır
+    (en erken pencereyi de sınırla). İstersen ben eklerim.
+  - wm12 tablosunda ilk kapanan pencere ancak ~13. dakikada çıkar. 25 dk'lık koşuda verinin yaklaşık son 12 dakikası
+    hiç karşılaştırılmaz; bunu rapora yaz.
+- Bilgi: `sensorler` konusu silinip 3 bölümle yeniden açıldı. Önceki A katmanı testinin 7.435 mesajı silindi; sayıları
+  zaten 22.15 notunda ve `olcumler.csv`'de.
+
+---
+
+## 9 Aralık Çar · 22.27 — Reyhan: Adım 8 bitti (toplu iş, explain, Spark UI, performans kararı)
 
 **Herkes**
 

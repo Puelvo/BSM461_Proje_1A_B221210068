@@ -1,0 +1,24 @@
+# DENEME (9 Ara, Reyhan) — yalnızca betiklerin hatasız çalıştığını gösterir, RAPORDA SONUÇ OLARAK KULLANILMAZ.
+# 2 dk koşu: kapanan pencereler koşu öncesine düşen geç olaylardan oluşuyor, %84 'eksik' bundan. Satırlar olcumler.csv'ye yazılmadı.
+# Komutlar: konu silindi/3 bölümle açıldı · a11_olc.py --temizle · akis_hatti.py --katman b --cikti s3 --deney-watermark "30 seconds"
+#           uretici.py --hiz 100 --sure 120 · akış işi durduruldu · a11_olc.py --etiket deneme-2dk --gonderilen 11807
+
+# is/a11_olc.py · deneme-2dk
+üreticinin 'gönderilen' sayısı : 11807
+Kafka'daki mesaj               : 11825
+  kirli (anahtar/zaman boş)    : 7
+  tekrar (bütün alanları aynı) : 18
+  tekil geçerli olay           : 11800
+
+[wm12] s3a://islenmis/akis/iot_dogruluk/
+  tablo boş — henüz kapanmış pencere yok (watermark koşudan uzun mu?), karşılaştırma yapılmadı
+
+[wm30] s3a://islenmis/akis/iot_deney_wm/
+  kapanmış pencere (≤ 2026-12-09 19:31:00)  : 10
+  olması gereken               : 1637
+  sayılan                      : 256
+  eksik (sayıma girmeyen)      : 1381  (%84.36)
+  fazla (ayıklanamayan tekrar) : 0
+  Delta satırı / ayrık anahtar : 242 / 242  → aynı pencere iki kez yazılmış: 0
+  yazım gecikmesi (pencere sonu → yazım): ortanca 272 s · %95 572 s
+  Delta sürüm sayısı           : 5
