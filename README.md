@@ -53,8 +53,8 @@ aynı anda **tek** Spark işi çalıştırın ve kullanmadığınız Kibana'yı 
 ## 2. Kurulum — beş adım
 
 ```bash
-# 1) Kit klasörüne girin
-cd kit
+# 1) Kit klasörüne girin (bu depoda kit dosyaları kök klasörde: git clone sonrası depo klasörüne girmeniz yeterli)
+cd BSM461_Proje_1A_B221210068
 
 # 2) Çekirdeği başlatın (ilk seferde imajlar indirilir: 5–15 dakika)
 docker compose up -d
@@ -231,6 +231,11 @@ Kit kurulup doğrulandıktan sonra (§2) aşağıdaki komutlar sırayla çalış
 `kanit/olcumler.csv`'ye ekler ve özetini `kanit/` altına yazar. Ham veri depoda tutulmaz; bu komutla yeniden üretilir
 (aynı grup kodu her seferinde aynı veriyi üretir).
 
+**Yerel (bilgisayarınızdaki) Python:** "yerel Python" yazan betikler için Python 3.12 ve
+`pip install pandas matplotlib markdown` gerekir (`z1_olcek.py`, `grafikler.py`; `markdown`: `rapor_pdf.py`);
+diğerleri yalnızca standart kütüphaneyi kullanır. İlk `spark-submit` kütüphaneleri indirir (temiz kurulumda ölçülen: ~12 dk).
+Windows'ta komut çıktısını bir dosyaya ya da boruya yönlendirecekseniz önce `$env:PYTHONIOENCODING="utf-8"` (PowerShell).
+
 ```bash
 # Adım 3 · senaryo kartı → kanit/senaryo.txt
 docker compose exec araclar python araclar/senaryo.py --grup B221210068 --sablon iot
@@ -238,8 +243,9 @@ docker compose exec araclar python araclar/senaryo.py --grup B221210068 --sablon
 # Adım 6 · 3 milyon olay, 14 gün → s3://ham/iot/tarih=…/ (~75 s)
 docker compose exec araclar python araclar/uretici.py --grup B221210068 --sablon iot --toplu 3000000 --gun 14
 
-# Adım 6 · iskeleti bir kez çalıştır → s3://islenmis/iot/, s3://tablolar/iot (~55 s)
-docker compose exec spark spark-submit is/toplu_is.py --sablon iot
+# Adım 6 · kitin değiştirilmemiş iskeletini bir kez çalıştır → s3://islenmis/iot/ (a6_duzen.py ve a7_bolumleme.py girdisi) (~55 s)
+#          (is/toplu_is.py Adım 8'de grubun hattına dönüştü, islenmis/iot/ yazmaz; iskelet is/toplu_is_iskelet.py'de korunuyor)
+docker compose exec spark spark-submit is/toplu_is_iskelet.py --sablon iot
 
 # Adım 6 · Z2 JSON ↔ Parquet, snappy/zstd/gzip → kanit/a6-bicim.txt (~1,5 dk)
 docker compose exec spark spark-submit is/a6_bicim.py
@@ -268,6 +274,7 @@ python -I is/a11_kafka_perf.py
 # "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf=sunum\sunum.pdf sunum\sunum.html
 
 # Adım 8/13 · Z10 iki grafik → analiz/grafik_t1_bolge_saat.png, grafik_t2_anomali.png, grafik_bulgulari.md
+#   (yerel Python, pandas + matplotlib; girdisi analiz/sonuc_t1_*.csv ve sonuc_t2_*.csv: depoda var, aşağıdaki Adım 8 toplu_is.py yeniden üretir)
 python analiz/grafikler.py
 
 # Adım 7 · Z3 anahtar dağılımı, bölüm sayısı adayları (Spark hash + Kafka crc32/murmur2) → kanit/a7-bolumleme.txt (~20 s)

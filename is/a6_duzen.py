@@ -3,7 +3,7 @@
 
     docker compose exec spark spark-submit is/a6_duzen.py            # ~2-3 dk
 
-Önkoşul: is/toplu_is.py bir kez çalışmış (s3a://islenmis/iot/ yazılmış) ve is/a6_bicim.py çalışmış
+Önkoşul: is/toplu_is_iskelet.py bir kez çalışmış (s3a://islenmis/iot/ yazılmış) ve is/a6_bicim.py çalışmış
 (s3a://islenmis/iot_bicim/kodek=snappy/ yazılmış).
 
 Aynı 3 milyon olayın üç düzeni karşılaştırılır (hepsi Parquet snappy):
