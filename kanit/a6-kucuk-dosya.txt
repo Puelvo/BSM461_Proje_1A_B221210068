@@ -1,0 +1,8 @@
+# analiz/a6_kucuk_dosya.py · küçük dosya hesabı (hesap, ölçüm değil)
+girdi: 1095 günde Parquet zstd 63,08 TiB (kanit/z1-olcek.txt)
+günlük Parquet                         : 58,99 GiB
+(1) 128 MiB'a birleştirilmiş: günde 471,9 ≈ 472 dosya · 1095 günde 516.751 ≈ 517 bin dosya
+(2) akış işi her 10 s'lik yığında bölüm başına 1 dosya, 12 bölüm: günde 8.640 × 12 = 103.680 dosya · ortalama 0,58 MiB · 1095 günde 113.529.600 ≈ 113,5 milyon dosya
+(2) ÷ (1) = 219,7 ≈ 220 kat
+tabloyu listelemek: (1) 517 · (2) 113.530 ≈ 113.500 istek (istek başına 1.000 anahtar)
+tek günlük sorgunun açtığı dosya: (1) 472 · (2) 103.680

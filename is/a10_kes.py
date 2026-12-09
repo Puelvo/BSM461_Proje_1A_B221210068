@@ -99,13 +99,14 @@ else:
         g = spark.sql(f"DESCRIBE HISTORY delta.`{YOL}`").orderBy("version").select("version", "operation").collect()
         s.append("Delta geçmişi: " + ", ".join(f"v{r['version']} {r['operation']}" for r in g))
     durum = ("SAĞLAM: önceki sürüm eksiksiz okunuyor" if n == 3_000_000 and set(dag) == {1}
-             else "TAMAMLANDI: yazma kesilmeden bitmiş (deney geçersiz)" if n == 3_000_000 and set(dag) == {2}
+             else "TAMAMLANDI: yeni sürüm eksiksiz okunuyor (yazma bitmiş)" if n == 3_000_000 and set(dag) == {2}
              else "BOZUK / VERİ KAYBI: ne eski ne yeni sürümün tamamı okunabiliyor")
     s.append("SONUÇ: " + durum)
     p = f"[{a.bicim}/{a.etiket}]"
-    olcum_yaz("10", "Z7", f"{p} kesilen yazmadan sonra okunan satır", n, "satır", betik=BETIK,
+    ADIM, BIL = ("14", "Z11") if a.etiket.startswith("s3-durdur") else ("10", "Z7")   # S3 durdurma = Z11 kırılma deneyi
+    olcum_yaz(ADIM, BIL, f"{p} kesilen yazmadan sonra okunan satır", n, "satır", betik=BETIK,
               not_=f"beklenen 3000000 (surum=1) · {okuma[:120]} · {a.not_}")
-    olcum_yaz("10", "Z7", f"{p} sonuç", 1 if durum.startswith("SAĞLAM") else 0, "1=sağlam", betik=BETIK, not_=durum)
+    olcum_yaz(ADIM, BIL, f"{p} sonuç", 1 if durum.startswith("SAĞLAM") else 0, "1=sağlam", betik=BETIK, not_=durum)
     metin = "\n".join(s)
     print(metin)
     print("→ " + kanit_yaz(f"a10-kes-{a.bicim}-{a.etiket}.txt", metin + "\n"))
