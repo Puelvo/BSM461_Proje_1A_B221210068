@@ -348,8 +348,20 @@ Bütün desenler sınırın çok altında: en kötü p99 0,65 ms (S2'nin kova bi
 **Sınırlar:** (1) Servis deposu şimdi toplu sonuçlarla dolu. Akış hattının (A katmanı) son ölçümü ve uyarıları `sensorler.son` alanına `_id` ile `upsert` etmesi tasarımdır, kodlanmadı. (2) Ölçüm tek istemci, tek iş parçacığı, eşzamanlı yük yok; gerçek pano yükünde p99 artar. (3) Veri belleğe sığıyor (toplam ≈ 20 MiB), disk okuması ölçülmedi.
 
 ## 9.2 Pano (Z9)
-Şablon 3 → pano (Kibana ya da Grafana ya da Python/R grafikleri). **[BEKLİYOR: pano seçimi, ne gösteriyor, güncelleme sıklığı, veri kaynağı, ekran görüntüsü — Ozan — `kanit/pano-*.png`]** (Kibana seçilirse sonuçlar Elasticsearch'e de yazılmalı.)
 
+**Seçim: Python ile üretilen HTML pano** (`is/pano.py` → `analiz/pano.html`, ekran görüntüsü `kanit/pano-1.png`). Şablon 3 için yönerge Kibana, Grafana ya da Python/R ile güncellenen grafiklerden birini istiyor.
+
+![Sensör izleme panosu](../kanit/pano-1.png)
+
+**Şekil 4 — Sensör izleme panosu** (`analiz/pano.html`, 10.12.2026 02.00'de üretildi). Üstte dört gösterge: sensör sayısı, genel anomali oranı (%0,40), susan sensör sayısı (0) ve en yüksek anomali oranı (`sensor-069`, %2,51). Altta en çok anomali veren 10 sensör (T2), bölge × Türkiye saati ortalama sıcaklık ısı haritası (T1) ve en yüksek oranlı sensörün son 24 saati; kırmızı nokta o saatte en az bir anomali olduğunu gösterir.
+
+- **Ne gösteriyor:** iki toplu sorunun (T1, T2) cevabı ve A2'nin ("hangi sensör sustu?") servis tarafı. Grafiklerin üzerine gelince değerler görünür; çubuk grafiğin altında bir tablo görünümü var.
+- **Verisini nereden alıyor:** doğrudan servis deposundan (MongoDB, Bölüm 9.1). Her üretimde 9.1'deki S2–S5 sorgularıyla okunur; pano için ayrı bir veri kopyası yok.
+- **Ne sıklıkla güncelleniyor:** betik `--aralik 10 --tur 0` ile 10 s'de bir yeniden üretir, sayfa da kendini 10 s'de bir yeniler. Seçilen aralık, akış işinin tetik aralığıyla aynı (Bölüm 8). Bir üretim (MongoDB sorguları + HTML) 3 üretimin ortancasıyla 11,82 ms sürüyor (`olcumler.csv` adım 12 Z9), yani aralığın binde birinden az. Dosya önce geçici adla yazılıp tek adımda değiştirilir; tarayıcı yarım sayfa görmez. Bugün MongoDB'deki veri yalnızca toplu yüklemeyle değiştiği için pano yeni toplu yüklemeden sonra değişir. Akış katmanı `sensorler.son`'a yazınca (9.1, Sınırlar 1) "susan sensör" göstergesi 10 s gecikmeyle canlı olur.
+
+**Alternatifler:** Kibana yalnızca Elasticsearch'teki veriyi gösterir; sonuçları MongoDB'ye ek olarak Elasticsearch'e de yazmak ikinci bir kopya ve ikinci bir senkron sorunu demek, yönergeye göre Docker'a da daha çok bellek ister (en az 5 GB yerine 7 GB; yönerge [1] Bölüm 12). Arama sorgumuz olmadığı için reddedildi. Grafana kitte yok: ayrı bir kapsayıcı ve MongoDB veri kaynağı kurulumu gerekirdi. Python panosu ek kapsayıcı gerektirmiyor; zaten var olan `araclar` kapsayıcısında çalışıyor.
+
+**Sınırlar:** (1) Pano statik HTML'dir; kullanıcı filtresi yok, seçili sensör en yüksek anomali oranlı sensördür. (2) Kimlik doğrulama yok, dosya yerelde açılıyor; gerçek sistemde bir web sunucusunun arkasında olurdu. (3) Ekran görüntüsü tek bir üretimin anıdır.
 ---
 
 # 10. Veri kalitesi ve bulgular (Z10)
@@ -390,7 +402,7 @@ En az bir alanı kusurlu satır **5.949** (%0,198); geçersiz zaman damgası 0, 
 
 **Sensör başına olay sayısı (tekilleştirilmiş, 14 gün).** 200 sensör, en az 9.484, medyan 15.162,5, en çok 15.481; en az/medyan 0,6255, en çok/medyan 1,02 (15.481 / 15.162,5 = 1,021). Hacim çarpıklığı yok ama iki kümelenme var: **6 sensör medyanın ≈%63'ünde** (sensor-062: 9.484, 0,625; sensor-124, -186, -093, -031, -155: 9.523-9.618, 0,628-0,634), **sonraki 4 sensör ≈%91'inde** (sensor-029, -174, -145, -058: 13.781-13.861, 0,909-0,914). Yorum (hipotez, ayrıca doğrulanmadı): ilk altısı sessiz sensör (üçte biri kadar olay eksik), sonraki dördü kayıplı sensör (yaklaşık %9 eksik) kalıbına uyuyor. Bu, "sıfır kayıp" sınırıyla ilgili bir veri-kaybı adayıdır: kayıp kaynakta mı (üretici) bizim hattımızda mı ayırmak için üreticinin sensör başına gönderdiği sayı gerekir; bizde yok.
 
-**Anomali yoğunlaşması (çarpık veri).** Anomali = sensörün kendi ortalamasından 3σ'dan uzak sıcaklık ya da titreşim. 2.992.700 olayın 11.975'i (%0,400) anomali. En çok anomali üreten 10 sensör anomalilerin **%29,4**'ünü üretiyor (eşit dağılsaydı %5,00); bu 10 sensör sensor-060…069 ve hepsi TX-200 (oranları %2,33-2,51; en yüksek sensor-069 383/15.259, %2,51). Yani çarpıklık sensör hacminde değil anomali payında; Bölüm 10.2 tablosundaki dört kusur satırı ve Şekil 3 ile tutarlı.
+**Anomali yoğunlaşması (çarpık veri).** Anomali = sensörün kendi ortalamasından 3σ'dan uzak sıcaklık ya da titreşim. 2.992.700 olayın 11.975'i (%0,400) anomali. En çok anomali üreten 10 sensör anomalilerin **%29,4**'ünü üretiyor (eşit dağılsaydı %5,00); bu 10 sensör sensor-060…069 ve hepsi TX-200 (oranları %2,33-2,51; en yüksek sensor-069 383/15.259, %2,51). Yani çarpıklık sensör hacminde değil anomali payında; Bölüm 10.2 tablosundaki dört kusur satırı ve Şekil 6 ile tutarlı.
 
 ## 10.3 Kirli veri tablosu (Adım 6 ve 8)
 
@@ -410,11 +422,11 @@ Akışta kirli kayıt şimdilik filtreleniyor (`akis_hatti.py` içinde TODO: atm
 
 ![Bölge × Türkiye saati: ortalama sıcaklık ve titreşim (T1)](../analiz/grafik_t1_bolge_saat.png)
 
-**Şekil 4 — T1, bölge × günün saati.** Bulgu: tüm 7 bölgede günlük sıcaklık tepesi Türkiye saatiyle 15:00'te ve günlük genlik 8,05–8,17 °C; titreşim ortalaması en yüksek 20:00'de (0,2217), en düşük 11:00'de (0,2068) (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t1_bolge_saat.csv`).
+**Şekil 5 — T1, bölge × günün saati.** Bulgu: tüm 7 bölgede günlük sıcaklık tepesi Türkiye saatiyle 15:00'te ve günlük genlik 8,05–8,17 °C; titreşim ortalaması en yüksek 20:00'de (0,2217), en düşük 11:00'de (0,2068) (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t1_bolge_saat.csv`).
 
 ![Sensör ve model başına anomali oranı (T2)](../analiz/grafik_t2_anomali.png)
 
-**Şekil 5 — T2, anomali sıklığı.** Bulgu: TX-200'ün model düzeyindeki %1,17 oranı (diğer dört model %0,29–0,30) modelin tamamından değil `sensor-060…069` aralığındaki 10 sensörden geliyor (%2,40; tek tek %2,33–2,51); TX-200'ün kalan 14 sensörü %0,29 ile diğer modellerle aynı düzeyde, yüksek grup dışındaki en yüksek sensör %0,42 (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t2_sensor_anomali.csv`).
+**Şekil 6 — T2, anomali sıklığı.** Bulgu: TX-200'ün model düzeyindeki %1,17 oranı (diğer dört model %0,29–0,30) modelin tamamından değil `sensor-060…069` aralığındaki 10 sensörden geliyor (%2,40; tek tek %2,33–2,51); TX-200'ün kalan 14 sensörü %0,29 ile diğer modellerle aynı düzeyde, yüksek grup dışındaki en yüksek sensör %0,42 (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t2_sensor_anomali.csv`).
 - İsteğe bağlı: akış çıktısından dakika başına olay sayısı. **[BEKLİYOR: Ozan, opsiyonel]**
 
 ---
@@ -453,7 +465,7 @@ Kural: proje kodu serbest, beyan zorunlu (hangi araç, hangi adımda, ne kadarı
 | Araç | Adım / iş | Ne kadarı | Kim |
 |---|---|---|---|
 | Claude Code (Claude Opus yönetici; kod ve metni yazan Claude Sonnet alt-ajanları) | `is/a6_kirli.py`, `analiz/z1_olcek.py`, `analiz/grafikler.py`, rapor iskeleti ve derleme (`rapor/rapor.md`, `rapor/eksikler.md`), `analiz/z11-gec05-komutlar.md`, Docker Desktop arıza giderme, `a6_kirli` bellek hatası teşhisi | kodun ve rapor iskeletinin büyük kısmı YZ taslağı; sayılar betik çıktılarından alındı, kararlar ve bulgular Furkan tarafından kontrol edildi (ör. T2 bulgusu düzeltildi). **[BEKLİYOR: Furkan oran onayı (yüzde)]** | Furkan |
-| Claude Code (Claude Opus) | Kit kurulumu ve Windows düzeltmeleri (s3 sağlık denetimi), `is/ortak.py`, Adım 6 (`a6_bicim.py`, `a6_duzen.py`), Adım 8 (`toplu_is.py`, `a8_performans.py`, explain yorumu, Spark UI görüntüleri), Adım 10 (`a10_delta.py`, `a10_kes.py`, `a10_kes.sh`), Z11 S3 deneyi (`z11_s3_durdur.ps1`), Adım 9 servis deposu (`servis_hazirla.py`, `servis_yukle.py`), ölçümlerin ana makinede çalıştırılması, rapor 5.2–5.3, 9.1, Şekil 2–3 ve Z11 S3 satırı, `EKIP_NOTLARI.md` | kodun ve bu bölümlerin metninin tamamına yakını YZ ile yazıldı ve çalıştırıldı; iş sırası ve kararlar Reyhan'ın yönlendirmesiyle; sayılar betik çıktılarından alındı. **[BEKLİYOR: Reyhan oran onayı (yüzde) ve neyi kendisinin doğruladığı]** | Reyhan |
+| Claude Code (Claude Opus) | Kit kurulumu ve Windows düzeltmeleri (s3 sağlık denetimi), `is/ortak.py`, Adım 6 (`a6_bicim.py`, `a6_duzen.py`), Adım 8 (`toplu_is.py`, `a8_performans.py`, explain yorumu, Spark UI görüntüleri), Adım 10 (`a10_delta.py`, `a10_kes.py`, `a10_kes.sh`), Z11 S3 deneyi (`z11_s3_durdur.ps1`), Adım 9 servis deposu (`servis_hazirla.py`, `servis_yukle.py`), Adım 12 pano (`pano.py`), ölçümlerin ana makinede çalıştırılması, rapor 5.2–5.3, 9.1–9.2, Şekil 2–4 ve Z11 S3 satırı, `EKIP_NOTLARI.md` | kodun ve bu bölümlerin metninin tamamına yakını YZ ile yazıldı ve çalıştırıldı; iş sırası ve kararlar Reyhan'ın yönlendirmesiyle; sayılar betik çıktılarından alındı. **[BEKLİYOR: Reyhan oran onayı (yüzde) ve neyi kendisinin doğruladığı]** | Reyhan |
 | **[BEKLİYOR: araç adı — Ozan]** | `akis_hatti.py`, `a7_bolumleme.py`, `a11_olc.py`, `adim11-komutlar.md` | **[BEKLİYOR: Ozan]** | Ozan |
 
 Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştır; YZ çıktısı olduğu gibi benimsenmemiştir. **[BEKLİYOR: bütün sayıların `kanit/olcumler.csv` ve `kanit/*.txt` ile son karşılaştırması (Adım 16.5) — Furkan]**
@@ -466,7 +478,7 @@ Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştı
 
 | Üye | Yaptığı işler | Onay (imza / tarih) |
 |---|---|---|
-| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB; Ozan'ın payından üstlenildi). Teslimler: `is/ortak.py`, `is/a6_bicim.py` + `kanit/a6-bicim.txt`, `is/a6_duzen.py` + `kanit/a6-duzen.txt`, `is/toplu_is.py` + `kanit/explain-*.txt`, `kanit/explain-yorum.md`, `kanit/spark-ui-*.png`, `is/a8_performans.py` + `kanit/a8-performans.txt`, `is/a10_delta.py` + `kanit/a10-delta.txt`, `is/a10_kes.py`, `is/a10_kes.sh` + `kanit/a10-kes-*.txt`, `is/z11_s3_durdur.ps1` + `kanit/kirilma-deneyi-s3-*.txt`, `is/servis_hazirla.py` + `is/servis_yukle.py` + `kanit/servis-mongo.txt`, `kanit/ortam.png`, `kanit/olcumler.csv` (ana makine satırları), rapor 5, 7 ve 9.1 | **[BEKLİYOR: Reyhan onayı]** |
+| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB) ve Z9 pano (sahipsiz kalemlerden üstlenildi). Teslimler: `is/ortak.py`, `is/a6_bicim.py` + `kanit/a6-bicim.txt`, `is/a6_duzen.py` + `kanit/a6-duzen.txt`, `is/toplu_is.py` + `kanit/explain-*.txt`, `kanit/explain-yorum.md`, `kanit/spark-ui-*.png`, `is/a8_performans.py` + `kanit/a8-performans.txt`, `is/a10_delta.py` + `kanit/a10-delta.txt`, `is/a10_kes.py`, `is/a10_kes.sh` + `kanit/a10-kes-*.txt`, `is/z11_s3_durdur.ps1` + `kanit/kirilma-deneyi-s3-*.txt`, `is/servis_hazirla.py` + `is/servis_yukle.py` + `kanit/servis-mongo.txt`, `is/pano.py` + `analiz/pano.html` + `kanit/pano-1.png`, `kanit/ortam.png`, `kanit/olcumler.csv` (ana makine satırları), rapor 5, 7 ve 9 | **[BEKLİYOR: Reyhan onayı]** |
 | Ozan | Akış ve servis: Z3, Z6, Z8, Z9; Kafka, `akis_hatti.py`, bölümleme, servis deposu/pano | **[BEKLİYOR: Ozan onayı]** |
 | Furkan | Veri kalitesi ve bulgular, rapor: Z1, Z10; Adım 3 (veri sözlüğü, dört soru, KVKK); Z11 `--gec-orani 0.5` deneyi (`analiz/z11-gec05-komutlar.md`; sonuç `kanit/kirilma-deneyi-gec05.txt`) ve bellek hatası (`kanit/kirilma-deneyi-bellek.txt`); Z11 tablosunun derlenmesi. Teslimler: `is/a6_kirli.py` + `kanit/a6-kirli.txt` (ana makine) ve `kanit/a6-kirli-furkan.txt` (kendi makinesinde doğrulama), `analiz/z1_olcek.py` + `kanit/z1-olcek.txt`, `analiz/grafikler.py` + grafik PNG'leri (`analiz/grafik_*.png`), `kanit/kirilma-deneyi-bellek.txt`, `kanit/adim3-ornek-olaylar.txt`, `rapor/rapor.md`, `rapor/eksikler.md` | **[BEKLİYOR: Furkan onayı]** |
 

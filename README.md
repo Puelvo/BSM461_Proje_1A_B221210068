@@ -298,6 +298,10 @@ powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim parquet -Ke
 docker compose --profile servis up -d mongo
 docker compose exec spark spark-submit is/servis_hazirla.py
 docker compose exec araclar python is/servis_yukle.py
+
+# Adım 12 · Z9 pano: MongoDB'den → analiz/pano.html (tarayıcıda açın; sayfa 10 s'de bir yenilenir)
+#          --tur 0: durdurulana kadar 10 s'de bir yeniden üretir (Ctrl+C) · --tur 1: bir kez
+docker compose exec araclar python is/pano.py --aralik 10 --tur 0
 ```
 
 ---
