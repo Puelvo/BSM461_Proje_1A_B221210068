@@ -7,6 +7,44 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 9 Aralık Çar · 22.20 — Adım 6 bitti: toplu veri S3'te, biçim ve düzen ölçüldü
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/ortak.py` (ölçüm yardımcıları), `is/a6_bicim.py`, `is/a6_duzen.py`,
+  `kanit/olcumler.csv`. README'ye "Grubumuzun hattı — çalıştırma sırası" bölümü eklendi; yeni bir betik yazarsanız
+  komutunu oraya ekleyin (Adım 17'deki sıfırdan çalıştırma testi bu bölümü izleyecek).
+- **Ölçüm defteri:** `kanit/olcumler.csv` sütunları: `zaman, adim, bilesen, olcum, deger, birim, tekrar, tum_degerler,
+  makine, betik, not`. Spark betiklerinden `from ortak import olcum_yaz` ile yazın; ölçümü tek elle girmeyin.
+  Ölçümler ana makinede (Reyhan) alınır — sizin makinenizde aldığınız sayıyı rapora koymayın.
+- Toplu veri hazır: `s3://ham/iot/tarih=2026-11-25 … 2026-12-08/` (14 gün, 3.000.000 satır, 410,7 MiB JSON) ve
+  `s3://ham/boyut/iot/sensorler.csv` (200 satır). Komut README'de.
+- Adım 6 sonuçları (hepsi `olcumler.csv`'de):
+
+  | Ölçüm | Sonuç |
+  |---|---|
+  | JSON olay başına | **143,5 bayt/olay** |
+  | Parquet sıkıştırma oranı (JSON ÷ Parquet) | snappy 10,2 · **zstd 11,7** · gzip 11,8 kat |
+  | Aynı sorgu JSON ↔ Parquet zstd | 1,60 s ↔ 0,28 s (5,7 kat) |
+  | Karar | **Parquet + zstd** (gzip kadar küçük, sorguda en hızlı, yazması snappy'den yavaş değil) |
+  | Dosya düzeni | `tarih=…/`; iskeletin çıktısı 112 küçük dosya (ort. 0,38 MiB) → gün başına 1 dosyaya birleştirildi (14 dosya, ort. 2,75 MiB); tek gün sorgusu 8 → 1 dosya okur |
+
+**Furkan**
+
+- [ ] **Z1 hacim hesabı için** (Ozan'ın 21.55 notundaki "Reyhan'ın makinesinde ölçülecek" maddesi — ölçüldü): olay başına **143,5 bayt** (JSON) ve Parquet zstd oranı **11,7 kat** → `olcumler.csv`
+  satırları "JSON olay başına bayt" ve "Parquet zstd sıkıştırma oranı". Karttaki hız (60.000/s) ve saklama (1095 gün) ile çarp.
+- [ ] **Adım 6.5 kirli veri sayımı** senin: veri S3'te hazır. Üretici "içinde 6.116 tekrar" dedi — bu ÜRETİCİNİN
+  sayısı, ölçüm değil (`olcumler.csv`'de öyle işaretli); senin sayımın bununla karşılaştırılmalı. Eksik alan ve boş
+  değer sayıları da gerekiyor. `is/ortak.py`'deki `HAM_SEMA` ve `olcum_yaz` işini kolaylaştırır.
+
+**Ozan**
+
+- Bilgi: iskeletin örnek sorgusu (`toplu_is.py` 5. adım) son 3 günde en büyük sensörün payını %0,1 buldu
+  (`kanit/toplu-iskelet-ilk.txt`) — `sensor_id` ilk bakışta çarpık görünmüyor. Adım 7'de 14 günün tamamında ve
+  `bolge` için ölçmen gerekiyor; bu sayı yalnızca iskeletin çıktısı.
+
+---
+
 ## 9 Aralık Çar · 21.55 — Ozan: akış tasarımı, kararlar ve herkesten beklenenler
 
 **Herkes**

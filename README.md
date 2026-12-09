@@ -225,6 +225,31 @@ boyutu burada görünür (H7). İş bitince arayüz de kapanır.
 
 ---
 
+## Grubumuzun hattı (B221210068 · şablon iot) — çalıştırma sırası
+
+Kit kurulup doğrulandıktan sonra (§2) aşağıdaki komutlar sırayla çalıştırılır. Her betik ölçümlerini
+`kanit/olcumler.csv`'ye ekler ve özetini `kanit/` altına yazar. Ham veri depoda tutulmaz; bu komutla yeniden üretilir
+(aynı grup kodu her seferinde aynı veriyi üretir).
+
+```bash
+# Adım 3 · senaryo kartı → kanit/senaryo.txt
+docker compose exec araclar python araclar/senaryo.py --grup B221210068 --sablon iot
+
+# Adım 6 · 3 milyon olay, 14 gün → s3://ham/iot/tarih=…/ (~75 s)
+docker compose exec araclar python araclar/uretici.py --grup B221210068 --sablon iot --toplu 3000000 --gun 14
+
+# Adım 6 · iskeleti bir kez çalıştır → s3://islenmis/iot/, s3://tablolar/iot (~55 s)
+docker compose exec spark spark-submit is/toplu_is.py --sablon iot
+
+# Adım 6 · Z2 JSON ↔ Parquet, snappy/zstd/gzip → kanit/a6-bicim.txt (~1,5 dk)
+docker compose exec spark spark-submit is/a6_bicim.py
+
+# Adım 6 · Z4 dosya düzeni, küçük dosya birleştirme → s3://islenmis/iot_gunluk/, kanit/a6-duzen.txt (~30 s)
+docker compose exec spark spark-submit is/a6_duzen.py
+```
+
+---
+
 ## 6. Durdurmak ve temizlemek
 
 ```bash
