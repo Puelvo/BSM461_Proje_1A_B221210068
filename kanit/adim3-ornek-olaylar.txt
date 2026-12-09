@@ -1,0 +1,26 @@
+# Adım 3 · üreticiden 20 örnek olay (Kafka konusu sensorler) — Furkan'ın makinesi, 2026-12-09 23:57
+# docker compose exec araclar python araclar/uretici.py --grup B221210068 --sablon iot --hiz 5 --sure 10
+→ Kafka 'sensorler' konusuna saniyede ~5 olay · geç oranı 0.15 (en fazla 10 dk) · Ctrl+C ile dur
+✓ toplam 50 olay
+# kafka-console-consumer.sh --topic sensorler --from-beginning --max-messages 20 (anahtar = sensor_id)
+sensor-183	{"olay_zamani": "2026-12-09T20:55:02.858Z", "sensor_id": "sensor-183", "bolge": "Ege", "sicaklik": 24.91, "nem": 45.6, "titresim": 0.213}
+sensor-161	{"olay_zamani": "2026-12-09T20:55:02.858Z", "sensor_id": "sensor-161", "bolge": "Marmara", "sicaklik": 15.4, "nem": 48.8, "titresim": 0.108}
+sensor-012	{"olay_zamani": "2026-12-09T20:55:02.858Z", "sensor_id": "sensor-012", "bolge": "Doğu Anadolu", "sicaklik": 10.12, "nem": 66.0, "titresim": 0.281}
+sensor-044	{"olay_zamani": "2026-12-09T20:51:22.609Z", "sensor_id": "sensor-044", "bolge": "Akdeniz", "sicaklik": 26.05, "nem": 46.4, "titresim": 0.233}
+sensor-108	{"olay_zamani": "2026-12-09T20:46:29.596Z", "sensor_id": "sensor-108", "bolge": "İç Anadolu", "sicaklik": 18.22, "nem": 56.2, "titresim": 0.173}
+sensor-189	{"olay_zamani": "2026-12-09T20:47:43.710Z", "sensor_id": "sensor-189", "bolge": "Marmara", "sicaklik": 17.54, "nem": 52.3, "titresim": 0.223}
+sensor-122	{"olay_zamani": "2026-12-09T20:55:02.858Z", "sensor_id": "sensor-122", "bolge": "İç Anadolu", "sicaklik": 15.12, "nem": 57.7, "titresim": 0.275}
+sensor-007	{"olay_zamani": "2026-12-09T20:55:02.858Z", "sensor_id": "sensor-007", "bolge": "Marmara", "sicaklik": 17.96, "nem": 51.2, "titresim": 0.199}
+sensor-174	{"olay_zamani": "2026-12-09T20:55:02.858Z", "sensor_id": "sensor-174", "bolge": "Güneydoğu", "sicaklik": 26.95, "nem": 51.4, "titresim": 0.216}
+sensor-117	{"olay_zamani": "2026-12-09T20:55:02.859Z", "sensor_id": "sensor-117", "bolge": "Doğu Anadolu", "sicaklik": 8.86, "nem": 67.7, "titresim": 0.108}
+sensor-079	{"olay_zamani": "2026-12-09T20:55:02.859Z", "sensor_id": "sensor-079", "bolge": "Akdeniz", "sicaklik": 26.2, "nem": 44.1, "titresim": 0.221}
+sensor-189	{"olay_zamani": "2026-12-09T20:55:02.859Z", "sensor_id": "sensor-189", "bolge": "Marmara", "sicaklik": 19.28, "nem": 52.2, "titresim": 0.182}
+sensor-047	{"olay_zamani": "2026-12-09T20:55:02.859Z", "sensor_id": "sensor-047", "bolge": "Doğu Anadolu", "sicaklik": 9.98, "nem": 67.9, "titresim": 0.155}
+sensor-140	{"olay_zamani": "2026-12-09T20:48:04.000Z", "sensor_id": "sensor-140", "bolge": "Marmara", "sicaklik": 16.26, "nem": 47.5, "titresim": 0.18}
+sensor-013	{"olay_zamani": "2026-12-09T20:55:02.859Z", "sensor_id": "sensor-013", "bolge": "Güneydoğu", "sicaklik": 29.39, "nem": 52.1, "titresim": 0.263}
+sensor-072	{"olay_zamani": "2026-12-09T20:55:02.859Z", "sensor_id": "sensor-072", "bolge": "Akdeniz", "sicaklik": 25.05, "nem": 44.9, "titresim": 0.288}
+sensor-163	{"olay_zamani": "2026-12-09T20:55:02.859Z", "sensor_id": "sensor-163", "bolge": "Akdeniz", "sicaklik": 26.13, "nem": 47.4, "titresim": 0.139}
+sensor-122	{"olay_zamani": "2026-12-09T20:47:22.133Z", "sensor_id": "sensor-122", "bolge": "İç Anadolu", "sicaklik": 15.76, "nem": 56.8, "titresim": 0.171}
+sensor-072	{"olay_zamani": "2026-12-09T20:55:02.859Z", "sensor_id": "sensor-072", "bolge": "Akdeniz", "sicaklik": 25.98, "nem": 51.7, "titresim": 0.221}
+sensor-117	{"olay_zamani": "2026-12-09T20:46:43.278Z", "sensor_id": "sensor-117", "bolge": "Doğu Anadolu", "sicaklik": 10.3, "nem": 63.8, "titresim": 0.228}
+Processed a total of 20 messages

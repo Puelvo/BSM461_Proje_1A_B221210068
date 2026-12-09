@@ -143,3 +143,21 @@ zaman,adim,bilesen,olcum,deger,birim,tekrar,tum_degerler,makine,betik,not
 2026-12-09 23:35:50,6,Z10,anomali oranı (genel),0.4001,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
 2026-12-09 23:35:50,6,Z10,anomalinin en çok anomali üreten 10 sensörde payı,29.3528,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"eşit dağılsaydı %5.00; sensörler: sensor-060,sensor-061,sensor-062,sensor-063,sensor-064,sensor-065,sensor-066,sensor-067,sensor-068,sensor-069"
 2026-12-09 23:35:50,6,Z10,en çok anomali üreten 10 sensörde anomali oranı,2.4048,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
+2026-12-10 00:57:43,11,Z8,[gec-50] üreticinin bildirdiği gönderilen,147958,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:57:43,11,Z8,[gec-50] Kafka'daki mesaj,148289,mesaj,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:57:43,11,Z8,[gec-50] Kafka'da kirli kayıt,48,mesaj,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:57:43,11,Z8,[gec-50] Kafka'da tekrar,331,mesaj,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,bütün alanları aynı olan satırlar
+2026-12-10 00:57:57,11,Z8,[gec-50/wm12] kapanmış pencerelerde olması gereken olay,90837,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,23 pencere
+2026-12-10 00:57:57,11,Z8,[gec-50/wm12] sayılan olay,90837,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:57:57,11,Z8,[gec-50/wm12] sayıma girmeyen olay,0,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:57:57,11,Z8,[gec-50/wm12] sayıma girmeyen pay,0.0,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:57:57,11,Z8,[gec-50/wm12] ayıklanamayan tekrar (fazla sayım),0,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:57:57,11,Z8,[gec-50/wm12] aynı pencere iki kez yazılmış,0,satır,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:57:57,11,Z8,[gec-50/wm12] yazım gecikmesi ortanca,780.004,s,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:58:02,11,Z8,[gec-50/wm30] kapanmış pencerelerde olması gereken olay,144000,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,34 pencere
+2026-12-10 00:58:02,11,Z8,[gec-50/wm30] sayılan olay,77608,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:58:02,11,Z8,[gec-50/wm30] sayıma girmeyen olay,66392,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:58:02,11,Z8,[gec-50/wm30] sayıma girmeyen pay,46.1056,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:58:02,11,Z8,[gec-50/wm30] ayıklanamayan tekrar (fazla sayım),0,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:58:02,11,Z8,[gec-50/wm30] aynı pencere iki kez yazılmış,0,satır,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
+2026-12-10 00:58:02,11,Z8,[gec-50/wm30] yazım gecikmesi ortanca,90.004,s,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,

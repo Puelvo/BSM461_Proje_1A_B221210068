@@ -1,0 +1,26 @@
+# is/a11_olc.py · gec-50
+üreticinin 'gönderilen' sayısı : 147958
+Kafka'daki mesaj               : 148289
+  kirli (anahtar/zaman boş)    : 48
+  tekrar (bütün alanları aynı) : 331
+  tekil geçerli olay           : 147910
+
+[wm12] s3a://islenmis/akis/iot_dogruluk/
+  kapanmış pencere (≤ 2026-12-09 21:43:00)  : 23
+  olması gereken               : 90837
+  sayılan                      : 90837
+  eksik (sayıma girmeyen)      : 0  (%0.00)
+  fazla (ayıklanamayan tekrar) : 0
+  Delta satırı / ayrık anahtar : 4433 / 4433  → aynı pencere iki kez yazılmış: 0
+  yazım gecikmesi (pencere sonu → yazım): ortanca 780 s · %95 780 s
+  Delta sürüm sayısı           : 53
+
+[wm30] s3a://islenmis/akis/iot_deney_wm/
+  kapanmış pencere (≤ 2026-12-09 21:54:00)  : 34
+  olması gereken               : 144000
+  sayılan                      : 77608
+  eksik (sayıma girmeyen)      : 66392  (%46.11)
+  fazla (ayıklanamayan tekrar) : 0
+  Delta satırı / ayrık anahtar : 6110 / 6110  → aynı pencere iki kez yazılmış: 0
+  yazım gecikmesi (pencere sonu → yazım): ortanca 90 s · %95 480 s
+  Delta sürüm sayısı           : 53
