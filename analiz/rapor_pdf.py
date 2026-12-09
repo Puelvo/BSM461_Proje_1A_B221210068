@@ -19,18 +19,19 @@ ADAYLAR = [
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
 ]
 CSS = """
-@page { size: A4; margin: 2cm; }
-body { font-family: 'Times New Roman', Georgia, serif; font-size: 11pt; line-height: 1.35; }
-h1 { font-size: 16pt; margin: 1.1em 0 .4em; page-break-after: avoid; }
-h2 { font-size: 13pt; margin: 1em 0 .3em; page-break-after: avoid; }
+@page { size: A4; margin: 1.8cm 2cm; }
+body { font-family: 'Times New Roman', Georgia, serif; font-size: 11pt; line-height: 1.2; }
+h1 { font-size: 16pt; margin: .8em 0 .3em; page-break-after: avoid; }
+h2 { font-size: 13pt; margin: .7em 0 .25em; page-break-after: avoid; }
 h3 { font-size: 11.5pt; page-break-after: avoid; }
-table { border-collapse: collapse; width: 100%; margin: .5em 0 .8em; font-size: 11pt; page-break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: .4em 0 .6em; font-size: 11pt; }
+tr { page-break-inside: avoid; } thead { display: table-header-group; }
 th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; }
 th { background: #e8e8e8; }
-img { max-width: 100%; display: block; margin: .4em auto; }
+img { max-width: 100%; max-height: 10cm; display: block; margin: .3em auto; }
 p:has(> img) { page-break-inside: avoid; text-align: center; }
-pre { font-family: Consolas, monospace; font-size: 9.5pt; background: #f4f4f4; padding: 6px; white-space: pre-wrap; word-break: break-all; page-break-inside: avoid; }
-code { font-family: Consolas, monospace; font-size: 10pt; word-break: break-all; }
+pre { font-family: Consolas, monospace; font-size: 11pt; background: #f4f4f4; padding: 6px; white-space: pre-wrap; word-break: break-all; page-break-inside: avoid; }
+code { font-family: Consolas, monospace; font-size: 11pt; word-break: break-all; }
 hr { border: 0; border-top: 1px solid #aaa; }
 """
 
