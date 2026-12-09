@@ -1,0 +1,17 @@
+# is/a7_bolumleme.py · Z3 anahtar dağılımı
+toplam olay: 2993884
+sensor_id: 201 anahtar · en büyük sensor-066 = %0.52 · en büyük/medyan 1.02
+  sensor_id → 3 bölüm: en yüklü/ortalama 1.11 (3/3 bölüm dolu)
+  sensor_id → 6 bölüm: en yüklü/ortalama 1.16 (6/6 bölüm dolu)
+  sensor_id → 12 bölüm: en yüklü/ortalama 1.38 (12/12 bölüm dolu)
+bolge: 8 anahtar · en büyük Akdeniz = %14.48 · en büyük/medyan 1.02
+  bolge → 3 bölüm: en yüklü/ortalama 1.30 (3/3 bölüm dolu)
+  bolge → 6 bölüm: en yüklü/ortalama 2.60 (5/6 bölüm dolu)
+  bolge → 12 bölüm: en yüklü/ortalama 3.47 (7/12 bölüm dolu)
+  sensor_id → Kafka crc32 (librdkafka, uretici.py) · 3 bölüm: en yüklü/ortalama 1.09
+  sensor_id → Kafka crc32 (librdkafka, uretici.py) · 6 bölüm: en yüklü/ortalama 1.22
+  sensor_id → Kafka crc32 (librdkafka, uretici.py) · 12 bölüm: en yüklü/ortalama 1.35
+  sensor_id → Kafka murmur2 (Java istemcisi) · 3 bölüm: en yüklü/ortalama 1.05
+  sensor_id → Kafka murmur2 (Java istemcisi) · 6 bölüm: en yüklü/ortalama 1.36
+  sensor_id → Kafka murmur2 (Java istemcisi) · 12 bölüm: en yüklü/ortalama 1.44
+zaman: en yoğun saat 2026-12-07 10:00:00 · en yoğun/ortalama 1.03

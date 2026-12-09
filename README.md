@@ -247,6 +247,11 @@ docker compose exec spark spark-submit is/a6_bicim.py
 # Adım 6 · Z4 dosya düzeni, küçük dosya birleştirme → s3://islenmis/iot_gunluk/, kanit/a6-duzen.txt (~30 s)
 docker compose exec spark spark-submit is/a6_duzen.py
 
+# Adım 7 · Z3 anahtar dağılımı, bölüm sayısı adayları (Spark hash + Kafka crc32/murmur2) → kanit/a7-bolumleme.txt (~20 s)
+docker compose exec spark spark-submit is/a7_bolumleme.py
+
+# Adım 11 · Z8 akış deneyleri: komut sırası analiz/adim11-komutlar.md (a11_olc.py, akis_hatti.py --deney-watermark)
+
 # Adım 8 · Z5 toplu hat: temizle → Delta (s3://tablolar/iot) → T1, T2 → kanit/explain-1.txt, explain-2.txt,
 #          analiz/sonuc_t1_bolge_saat.csv, analiz/sonuc_t2_sensor_anomali.csv (~30 s)
 #          (Spark UI için: ... --bekle 300, sonra http://localhost:4040)

@@ -57,6 +57,47 @@ bolum_yuku("sensor_id", sensor, "sensor_id")
 bolge = dagilim("bolge", "bolge")
 bolum_yuku("bolge", bolge, "bolge")
 
+# --- Reyhan ekledi: Kafka'nın gerçek bölümleyicileriyle aynı hesap -------------------------------------------
+# Spark'ın hash()'i murmur3; Kafka'da anahtar → bölüm başka işlevle seçilir:
+#   - araclar/uretici.py (confluent_kafka / librdkafka, bölümleyici ayarı yok) → varsayılan "consistent_random":
+#     crc32(anahtar) % N  (boş anahtar rastgele). Not: üretici boş sensor_id'yi "None" metniyle gönderir.
+#   - Java istemcisi / kafka-producer-perf-test → murmur2: (murmur2(anahtar) & 0x7fffffff) % N
+import zlib
+
+
+def murmur2(veri):
+    m, h = 0x5bd1e995, (0x9747b28c ^ len(veri)) & 0xffffffff
+    n4 = len(veri) // 4
+    for i in range(n4):
+        k = int.from_bytes(veri[4 * i:4 * i + 4], "little")
+        k = (k * m) & 0xffffffff
+        k ^= k >> 24
+        k = (k * m) & 0xffffffff
+        h = ((h * m) & 0xffffffff) ^ k
+    kalan = veri[4 * n4:]
+    if len(kalan) >= 3: h ^= kalan[2] << 16
+    if len(kalan) >= 2: h ^= kalan[1] << 8
+    if len(kalan) >= 1:
+        h ^= kalan[0]
+        h = (h * m) & 0xffffffff
+    h ^= h >> 13
+    h = (h * m) & 0xffffffff
+    h ^= h >> 15
+    return h
+
+
+sayimlar = [(str(r["sensor_id"]).encode("utf-8"), r["count"]) for r in sensor.collect()]
+for ad, islev in (("crc32 (librdkafka, uretici.py)", zlib.crc32),
+                  ("murmur2 (Java istemcisi)", lambda b: murmur2(b) & 0x7fffffff)):
+    for n in BOLUM_ADAYLARI:
+        olaylar = [0] * n
+        for anah, c in sayimlar:
+            olaylar[islev(anah) % n] += c
+        oran = max(olaylar) / (sum(olaylar) / n)
+        olcum_yaz("7", "Z3", f"sensor_id: Kafka {ad} · {n} bölümde en yüklü / ortalama", oran, "kat", betik=BETIK,
+                  not_=f"bölüm başına olay: {sorted(olaylar)}")
+        s.append(f"  sensor_id → Kafka {ad} · {n} bölüm: en yüklü/ortalama {oran:.2f}")
+
 saat = (df.withColumn("saat", F.date_trunc("hour", F.to_timestamp("olay_zamani")))
           .groupBy("saat").count())
 ort = saat.agg(F.avg("count")).first()[0]

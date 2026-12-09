@@ -86,9 +86,13 @@ olcum_yaz("11", BIL, f"[{a.etiket}] Kafka'da tekrar", kafka_gecerli - kafka_teki
 for ad, yol in tablolar.items():
     try:
         d = spark.read.format("delta").load(yol)
-        d.limit(1).count()
+        bos = d.limit(1).count() == 0
     except Exception as e:
         s.append(f"\n[{ad}] {yol} okunamadı: {str(e)[:120]}")
+        continue
+    if bos:      # (Reyhan ekledi) tablo var ama boş: watermark henüz hiçbir pencereyi kapatmadı
+        s.append(f"\n[{ad}] {yol}\n  tablo boş — henüz kapanmış pencere yok (watermark koşudan uzun mu?), karşılaştırma yapılmadı")
+        olcum_yaz("11", BIL, f"[{a.etiket}/{ad}] kapanmış pencere", 0, "pencere", betik=BETIK, not_="Delta tablosu boş")
         continue
     gozlenen = d.groupBy(F.col("window.end").alias("bitis")).agg(F.sum("olay_sayisi").alias("sayilan"))
     sinir = gozlenen.agg(F.max("bitis")).first()[0]
