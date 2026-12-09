@@ -1,0 +1,26 @@
+BSM 461 · grup B221210068 · şube 1A · ortam doğrulaması
+Tarih: 2026-12-09 21:45:28 (Türkiye saati)
+Makine (ana ölçüm makinesi): MONSTER ABRA A5 V17.4
+  CPU : 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz · 8 çekirdek / 16 iş parçacığı
+  RAM : 31.8 GB · Docker'a görünen: 15.5 GB, 16 CPU
+  OS  : Microsoft Windows 11 Pro 10.0.26300 · Docker 29.6.2 (WSL 2)
+
+PowerShell eşdeğeri (dogrula.sh --tam):
+  docker compose exec araclar python araclar/dogrula.py
+  docker compose exec spark spark-submit is/dogrula_spark.py
+────────────────────────────────────────────────────────────────
+
+  ✅  Kafka  · yaz → oku                             yazılan mesaj geri okundu
+  ✅  S3     · kovalar ve yaz → oku                  kovalar: ham, islenmis, tablolar · yaz/oku çalışıyor
+  ✅  DuckDB · s3:// üzerinden Parquet               DuckDB s3:// üzerinden Parquet yazdı ve okudu (1 satır)
+  ➖  Elasticsearch (yalnızca --profile arama ile)   kapalı — açmak için: docker compose --profile arama up -d
+  ➖  MongoDB (yalnızca --profile servis ile)        kapalı — açmak için: docker compose --profile servis up -d
+
+  🎉 Çekirdek kit çalışıyor.
+────────────────────────────────────────────────────────────────
+✅ Spark → S3 Parquet yazdı ve okudu (1000 satır)
+✅ Delta Lake: 4 sürüm · zaman yolculuğu (sürüm 0) 1000 satır
+✅ Spark → Kafka okudu ('kit-dogrulama' konusunda 2 mesaj)
+🎉 Spark tarafı çalışıyor.
+────────────────────────────────────────────────────────────────
+İki komutun toplam süresi: 62.9 s

@@ -249,6 +249,12 @@ docker compose --profile arama --profile pano --profile servis down -v   # kapsa
 | Akış işi hiçbir şey yazmıyor | Üretici çalışmıyor ya da konu adı yanlış | Üreticinin çalıştığı terminale bakın; `--sablon` iki tarafta aynı olmalı |
 | Pencere sonuçları "eksik" | Watermark geç olayları atıyor | Bu bir hata değil, **sizin karar vermeniz gereken** ödünleşim (H11) |
 
+### Grubumuzun kitte yaptığı değişiklikler (B221210068)
+
+| Dosya | Değişiklik | Neden |
+|---|---|---|
+| `docker-compose.yml` → `s3` sağlık kontrolü | `http://localhost:9333` yerine `http://127.0.0.1:9333` | Windows 11 + WSL 2'de kapsayıcıdaki busybox `wget`, `localhost`'u önce `::1`'e (IPv6) çözüyor; SeaweedFS yalnızca IPv4'te dinlediği için kontrol hep "bağlantı reddedildi" veriyor, `s3` kapsayıcısı `unhealthy` kalıyor ve `docker compose up -d` "dependency s3 failed to start" ile duruyordu. Değişiklikten sonra `s3` 10 saniyede `healthy` oldu. |
+
 
 ---
 
