@@ -62,27 +62,22 @@ Akış soruları farklı türde (eşik aşımı ↔ sessizlik), toplu sorular fa
 
 # 3. Mimari (Z0)
 
-**Şekil 1 — Omurga şeması.** **[BEKLİYOR: doldurulmuş omurga şeması görseli (`kanit/mimari.png`); sunumun ilk slaydı da bu — Ozan]**
+![Omurga şeması: kurulan sistem, bileşenler ve sürümleri](../kanit/mimari.png)
 
-Metin olarak mevcut taslak (kaynak: `README.md`, `is/akis_hatti.py`, `is/toplu_is.py`):
+**Şekil 1 — Omurga şeması (kurulan sistem).** Her kutuda rol, ürün ve sürüm, bizim ayarımız; oktaki numara Tablo 4'ün satırıdır. Mavi oklar akış hattı, turuncu oklar toplu hat. Kesik ok (A katmanından MongoDB'ye) tasarımdır, kodlanmadı: A katmanının uyarısı bugün konsola yazılıyor. Kaynak dosya `kanit/mimari.svg`, üreten betik `analiz/mimari_ciz.py`; sürümler çalışan kapsayıcılardan ve `spark-defaults.conf`'tan okundu. Sunumun ilk slaydı bu şemadır.
 
-```
-Üretici (uretici.py, confluent_kafka, acks=all, idempotent)
-   → Kafka, konu "sensorler" (tek düğüm, RF=1) → Spark Structured Streaming (local[*])
-        ├─ A katmanı (uyarı): watermark 30 s, update modu, tetik 10 s → konsol / [BEKLİYOR: servis deposu — Ozan]
-        └─ B katmanı (doğruluk): watermark 12 dk, append → Delta s3a://islenmis/akis/iot_dogruluk/
-Toplu: s3://ham/iot/tarih=…/ (JSON) → Spark → Delta s3a://tablolar/iot → T1, T2 → [BEKLİYOR: servis deposu / pano — Ozan]
-```
+**Tablo 4 — Garanti tablosu (Z0).** Satır numarası Şekil 1'deki ok numarasıdır. Denenmeyen hücreler Tablo 22'deki gibi "Denenmedi — beklenen" diye işaretli; beklenti ölçüm gibi sunulmaz.
 
-**Tablo 4 — Garanti tablosu (Z0).** Adım 15'te tamamlanacak; şimdilik bilinenler.
-
-| Ok | ① Kaç kopya? | ② Sıra garantisi | ③ Ağ bölünürse |
-|---|---|---|---|
-| Üretici → Kafka | kitte 1 (RF=1); üretimde 3, `min.insync.replicas=2` | bölüm içinde `sensor_id` anahtarıyla sıralı; bölümler arası yok | **[BEKLİYOR: Kafka durdurma deneyi, `kanit/kirilma-deneyi-kafka.txt` — Ozan]** |
-| Kafka → Spark (akış) | 1 (tek düğüm) | bölüm içi sıra | **[BEKLİYOR: Ozan]** |
-| Spark → S3/Delta (B) | 1 (tek düğüm S3) | Delta commit sırası (sürüm numarası) | S3'e ulaşılamazsa yazma görevleri bekler; ≈83 s'lik kesintide iş kendini toparladı, ≈111 s'de düştü. Her iki durumda Delta son commit'te tutarlı kaldı (Tablo 22 satır 2, `kanit/kirilma-deneyi-s3-*.txt`) |
-| Ham JSON → Spark (toplu) | 1 | yok (toplu iş) | Okuma da aynı S3 istemcisinden geçer (deneyde okuma ve yazma aynı aşamadaydı; hata yazmada görüldü). İş düşerse yeniden çalıştırılır: girdi değişmez, çıktı Delta'ya `overwrite` olduğu için yeniden çalıştırmak güvenlidir (idempotent) |
-| Sonuç → servis deposu (MongoDB) | kitte 1 (tek `mongod`); üretimde 3 üyeli replika kümesi, yazma `w: "majority"` | gerekmez: her belgenin doğal `_id`'si var (`sensor-148\|2026-12-06T07`), aynı saat yeniden yazılırsa üzerine yazılır | Denenmedi. Kitte tek düğüm: bağlantı kopunca yükleme hata verir, yeniden çalıştırmak güvenli (koleksiyon silinip yeniden yazılır, idempotent; Bölüm 9.1) |
+| # | Ok | ① Kaç kopya? | ② Sıra garantisi | ③ Ağ bölünürse |
+|---|---|---|---|---|
+| 1 | Olay kaynağı → toplama (`uretici.py` içinde) | yok: kaynak ve üretici istemcisi aynı süreç | sensör başına üretim sırası | Kitte ağ yok (aynı süreç). Gerçek sistemde sensör ya da ağ geçidi yerel tampon tutmalı; yoksa bölünme süresince olay kaybolur ve kartın "hiçbir olay kaybolmamalı" koşulu bozulur |
+| 2 | Toplama → Kafka | kitte 1 (RF=1); üretimde 3, `min.insync.replicas=2` | bölüm içinde `sensor_id` anahtarıyla sıralı; bölümler arası yok; idempotent üretici yeniden denemede bölüm içi sırayı korur ve çift yazmaz | **Denenmedi — beklenen:** librdkafka mesajları bellekte tutup yeniden dener; `message.timeout.ms` ayarlanmadığı için varsayılan süre dolunca teslim hatası verir ve olay kaybolur. Deney: Tablo 22 satır 1 (Kafka durdurma, Ozan) |
+| 3 | Kafka → akış işleme (Spark) | 1 (tek düğüm, RF=1) | bölüm içi sıra; bölümler arası yok. Sırasız gelen olayı watermark tolere eder (A 30 s, B 12 dk) | **Denenmedi — beklenen:** Spark tüketicisi Kafka'ya ulaşamaz, mikro yığın başlayamaz ya da hata verir. Yeniden başlatınca checkpoint'teki ofsetten devam eder (`s3a://islenmis/_checkpoint/iot_dogruluk/`); Kafka saklama süresi içinde kayıp yok. Deney: Tablo 22 satır 1 ve 7 (Ozan) |
+| 4 | Akış (B katmanı) → S3/Delta | 1 (tek düğüm S3) | Delta commit sırası (sürüm numarası); her mikro yığın tek commit, checkpoint'teki ofsetle eşleşir | Toplu yazmayla denendi: S3'e ulaşılamazsa yazma görevleri bekler; ≈83 s'lik kesintide iş kendini toparladı, ≈111 s'de düştü. Her iki durumda Delta son commit'te tutarlı kaldı (Tablo 22 satır 2, `kanit/kirilma-deneyi-s3-*.txt`) |
+| 5 | Olay kaynağı → S3 ham (toplu üretim, `uretici.py --toplu`) | 1 (tek düğüm S3) | gerekmez: gün başına dosya (`tarih=…/`), toplu olarak okunur | **Denenmedi — beklenen:** yükleme hata verir. Üretici önce o şablonun eski nesnelerini siler, sonra yazar; yarıda kalan üretim eksik ham veri bırakır. Komut yeniden çalıştırılır: aynı grup kodu aynı veriyi üretir (idempotent) |
+| 6 | S3 ham → toplu işleme (Spark) | 1 | yok (toplu iş) | Okuma da aynı S3 istemcisinden geçer (deneyde okuma ve yazma aynı aşamadaydı; hata yazmada görüldü). İş düşerse yeniden çalıştırılır: girdi değişmez, çıktı Delta'ya `overwrite` olduğu için yeniden çalıştırmak güvenlidir (idempotent) |
+| 7 | Toplu işleme → servis deposu (MongoDB) | kitte 1 (tek `mongod`); üretimde 3 üyeli replika kümesi, yazma `w: "majority"` | gerekmez: her belgenin doğal `_id`'si var (`sensor-148\|2026-12-06T07`), aynı saat yeniden yazılırsa üzerine yazılır | Denenmedi. Kitte tek düğüm: bağlantı kopunca yükleme hata verir, yeniden çalıştırmak güvenli (koleksiyon silinip yeniden yazılır, idempotent; Bölüm 9.1) |
+| 8 | Servis deposu → sunum (pano) | 1 (`analiz/pano.html`) | her üretim tam bir anlık görüntü; dosya tek adımda değiştirilir, yarım sayfa okunmaz | **Denenmedi — beklenen:** MongoDB'ye ulaşılamazsa `pano.py` hata ile durur, tarayıcı son başarılı panoyu göstermeye devam eder (sayfadaki "pano üretildi" saati eskir) |
 
 **Tablo 5 — Kitin tek bilgisayar sadeleştirmeleri ve üretimde olması gereken** (kit [2], `README.md` §8)
 
@@ -92,9 +87,10 @@ Toplu: s3://ham/iot/tarih=…/ (JSON) → Spark → Delta s3a://tablolar/iot →
 | S3 tek düğüm, çoğaltma yok | çoğaltmalı / silme kodlamalı nesne deposu |
 | Spark `local[*]`: sürücü ve yürütücü aynı süreçte | kümede ayrı yürütücüler |
 | Elasticsearch tek düğüm, replika 0 (şablon 3'te kullanılmıyor) | — |
+| MongoDB tek `mongod` (replika kümesi yok) | 3 üyeli replika kümesi, `w: "majority"`; büyürse `{sensor_id: "hashed"}` ile shard (Bölüm 9.1) |
 | Güvenlik kapalı (şifre/TLS yok) | kimlik doğrulama + TLS + ağ ayrımı |
 
-**Sürümler.** **[BEKLİYOR: Kafka, Spark, Delta, SeaweedFS, Python sürümleri — Ozan — `docker compose images` çıktısı]**
+**Sürümler** (`kanit/surumler.txt`: çalışan kapsayıcılardan ve `spark-defaults.conf`'tan, 10.12.2026): Apache Kafka 4.0.0 (KRaft) · SeaweedFS 4.48 · Apache Spark 3.5.3 (Scala 2.12, Java 17) · Delta Lake 3.2.1 (`delta-spark_2.12`) · hadoop-aws 3.3.4 · spark-sql-kafka 3.5.3 · MongoDB 7.0.50 · confluent-kafka / librdkafka 2.6.1 · pymongo 4.10.1 · Python 3.12.16 (`araclar`). Docker Desktop ve makine: Tablo 1.
 
 ---
 
@@ -465,7 +461,7 @@ Kural: proje kodu serbest, beyan zorunlu (hangi araç, hangi adımda, ne kadarı
 | Araç | Adım / iş | Ne kadarı | Kim |
 |---|---|---|---|
 | Claude Code (Claude Opus yönetici; kod ve metni yazan Claude Sonnet alt-ajanları) | `is/a6_kirli.py`, `analiz/z1_olcek.py`, `analiz/grafikler.py`, rapor iskeleti ve derleme (`rapor/rapor.md`, `rapor/eksikler.md`), `analiz/z11-gec05-komutlar.md`, Docker Desktop arıza giderme, `a6_kirli` bellek hatası teşhisi | kodun ve rapor iskeletinin büyük kısmı YZ taslağı; sayılar betik çıktılarından alındı, kararlar ve bulgular Furkan tarafından kontrol edildi (ör. T2 bulgusu düzeltildi). **[BEKLİYOR: Furkan oran onayı (yüzde)]** | Furkan |
-| Claude Code (Claude Opus) | Kit kurulumu ve Windows düzeltmeleri (s3 sağlık denetimi), `is/ortak.py`, Adım 6 (`a6_bicim.py`, `a6_duzen.py`), Adım 8 (`toplu_is.py`, `a8_performans.py`, explain yorumu, Spark UI görüntüleri), Adım 10 (`a10_delta.py`, `a10_kes.py`, `a10_kes.sh`), Z11 S3 deneyi (`z11_s3_durdur.ps1`), Adım 9 servis deposu (`servis_hazirla.py`, `servis_yukle.py`), Adım 12 pano (`pano.py`), ölçümlerin ana makinede çalıştırılması, rapor 5.2–5.3, 9.1–9.2, Şekil 2–4 ve Z11 S3 satırı, `EKIP_NOTLARI.md` | kodun ve bu bölümlerin metninin tamamına yakını YZ ile yazıldı ve çalıştırıldı; iş sırası ve kararlar Reyhan'ın yönlendirmesiyle; sayılar betik çıktılarından alındı. **[BEKLİYOR: Reyhan oran onayı (yüzde) ve neyi kendisinin doğruladığı]** | Reyhan |
+| Claude Code (Claude Opus) | Kit kurulumu ve Windows düzeltmeleri (s3 sağlık denetimi), `is/ortak.py`, Adım 6 (`a6_bicim.py`, `a6_duzen.py`), Adım 8 (`toplu_is.py`, `a8_performans.py`, explain yorumu, Spark UI görüntüleri), Adım 10 (`a10_delta.py`, `a10_kes.py`, `a10_kes.sh`), Z11 S3 deneyi (`z11_s3_durdur.ps1`), Adım 9 servis deposu (`servis_hazirla.py`, `servis_yukle.py`), Adım 12 pano (`pano.py`), Z0 omurga şeması (`mimari_ciz.py`) ve garanti tablosu, ölçümlerin ana makinede çalıştırılması, rapor 3 (Şekil 1, Tablo 4), 5.2–5.3, 9.1–9.2, Şekil 1–4 ve Z11 S3 satırı, `EKIP_NOTLARI.md` | kodun ve bu bölümlerin metninin tamamına yakını YZ ile yazıldı ve çalıştırıldı; iş sırası ve kararlar Reyhan'ın yönlendirmesiyle; sayılar betik çıktılarından alındı. **[BEKLİYOR: Reyhan oran onayı (yüzde) ve neyi kendisinin doğruladığı]** | Reyhan |
 | **[BEKLİYOR: araç adı — Ozan]** | `akis_hatti.py`, `a7_bolumleme.py`, `a11_olc.py`, `adim11-komutlar.md` | **[BEKLİYOR: Ozan]** | Ozan |
 
 Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştır; YZ çıktısı olduğu gibi benimsenmemiştir. **[BEKLİYOR: bütün sayıların `kanit/olcumler.csv` ve `kanit/*.txt` ile son karşılaştırması (Adım 16.5) — Furkan]**
@@ -478,7 +474,7 @@ Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştı
 
 | Üye | Yaptığı işler | Onay (imza / tarih) |
 |---|---|---|
-| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB) ve Z9 pano (sahipsiz kalemlerden üstlenildi). Teslimler: `is/ortak.py`, `is/a6_bicim.py` + `kanit/a6-bicim.txt`, `is/a6_duzen.py` + `kanit/a6-duzen.txt`, `is/toplu_is.py` + `kanit/explain-*.txt`, `kanit/explain-yorum.md`, `kanit/spark-ui-*.png`, `is/a8_performans.py` + `kanit/a8-performans.txt`, `is/a10_delta.py` + `kanit/a10-delta.txt`, `is/a10_kes.py`, `is/a10_kes.sh` + `kanit/a10-kes-*.txt`, `is/z11_s3_durdur.ps1` + `kanit/kirilma-deneyi-s3-*.txt`, `is/servis_hazirla.py` + `is/servis_yukle.py` + `kanit/servis-mongo.txt`, `is/pano.py` + `analiz/pano.html` + `kanit/pano-1.png`, `kanit/ortam.png`, `kanit/olcumler.csv` (ana makine satırları), rapor 5, 7 ve 9 | **[BEKLİYOR: Reyhan onayı]** |
+| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB), Z9 pano ve Z0 şema + garanti tablosu (sahipsiz kalemlerden üstlenildi). Teslimler: `is/ortak.py`, `is/a6_bicim.py` + `kanit/a6-bicim.txt`, `is/a6_duzen.py` + `kanit/a6-duzen.txt`, `is/toplu_is.py` + `kanit/explain-*.txt`, `kanit/explain-yorum.md`, `kanit/spark-ui-*.png`, `is/a8_performans.py` + `kanit/a8-performans.txt`, `is/a10_delta.py` + `kanit/a10-delta.txt`, `is/a10_kes.py`, `is/a10_kes.sh` + `kanit/a10-kes-*.txt`, `is/z11_s3_durdur.ps1` + `kanit/kirilma-deneyi-s3-*.txt`, `is/servis_hazirla.py` + `is/servis_yukle.py` + `kanit/servis-mongo.txt`, `is/pano.py` + `analiz/pano.html` + `kanit/pano-1.png`, `analiz/mimari_ciz.py` + `kanit/mimari.svg` + `kanit/mimari.png` + `kanit/surumler.txt`, `kanit/ortam.png`, `kanit/olcumler.csv` (ana makine satırları), rapor 3, 5, 7 ve 9 | **[BEKLİYOR: Reyhan onayı]** |
 | Ozan | Akış ve servis: Z3, Z6, Z8, Z9; Kafka, `akis_hatti.py`, bölümleme, servis deposu/pano | **[BEKLİYOR: Ozan onayı]** |
 | Furkan | Veri kalitesi ve bulgular, rapor: Z1, Z10; Adım 3 (veri sözlüğü, dört soru, KVKK); Z11 `--gec-orani 0.5` deneyi (`analiz/z11-gec05-komutlar.md`; sonuç `kanit/kirilma-deneyi-gec05.txt`) ve bellek hatası (`kanit/kirilma-deneyi-bellek.txt`); Z11 tablosunun derlenmesi. Teslimler: `is/a6_kirli.py` + `kanit/a6-kirli.txt` (ana makine) ve `kanit/a6-kirli-furkan.txt` (kendi makinesinde doğrulama), `analiz/z1_olcek.py` + `kanit/z1-olcek.txt`, `analiz/grafikler.py` + grafik PNG'leri (`analiz/grafik_*.png`), `kanit/kirilma-deneyi-bellek.txt`, `kanit/adim3-ornek-olaylar.txt`, `rapor/rapor.md`, `rapor/eksikler.md` | **[BEKLİYOR: Furkan onayı]** |
 

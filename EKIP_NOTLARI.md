@@ -7,6 +7,30 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 02.06 — Reyhan → herkes: Z0 omurga şeması ve garanti tablosu dolu — 13.00'te onay lazım
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `kanit/mimari.png` (1600×900, **sunumun ilk slaydı**), `kanit/mimari.svg`,
+  `analiz/mimari_ciz.py` (şemayı üreten betik; kutu yazısını değiştirip yeniden çalıştırın), `kanit/surumler.txt`.
+- [ ] Ozan · [ ] Furkan — **13.00 toplantısında şemayı onaylayın.** Adım 5'in ölçütü "üç üye anlaştı"; eksikler.md satır 5'i onaydan sonra ✅ yapın.
+- Rapor Bölüm 3:
+  - Şekil 1 = şema.
+  - Tablo 4 artık 8 satır = şemadaki 8 ok × 3 soru, boş hücre yok. Denenmeyen hücreler "Denenmedi — beklenen" (Tablo 22 kalıbı).
+  - Tablo 5'e MongoDB satırı eklendi.
+  - "Sürümler" dolu: Kafka 4.0.0, SeaweedFS 4.48, Spark 3.5.3, Delta 3.2.1, hadoop-aws 3.3.4, MongoDB 7.0.50, librdkafka 2.6.1, Python 3.12.16.
+- Şemadaki kesik ok: A katmanı → MongoDB (`sensorler.son` upsert) **tasarım, kodlanmadı**; uyarı bugün konsola gidiyor.
+
+**Ozan**
+
+- Z0 taslağın varsa şemayla karşılaştır; farklı bir kararın varsa `analiz/mimari_ciz.py`'de kutu metnini değiştirip PNG'yi yeniden üret
+  (komut betiğin başında).
+- Tablo 4 satır 2 ve 3'ün ③ hücresi senin deneylerini bekliyor (Kafka durdurma, yeniden başlatma). Sonuç gelince "Denenmedi — beklenen"i
+  "Gözlendi: …" ile değiştir. Konu bölüm sayısı şemada **3** (şu anki `kafka-topics --describe`); N kararın değişirse şemayı da güncelle.
+- A katmanını MongoDB'ye bağlarsan kesik oku düz yap (`ok(..., kesik=True)` → kaldır).
+
+---
+
 ## 10 Aralık Per · 02.01 — Reyhan → herkes: Z9 pano bitti (MongoDB'den Python HTML pano), şekil numaraları
 
 **Herkes**
