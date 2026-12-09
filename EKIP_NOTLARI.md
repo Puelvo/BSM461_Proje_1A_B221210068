@@ -7,6 +7,21 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 00.49 — Reyhan → Furkan: a6_kirli.py ana makinede çalıştı, sayılar birebir aynı
+
+**Furkan**
+
+- [ ] `docker compose exec spark spark-submit --driver-memory 2g is/a6_kirli.py` ana makinede hatasız çalıştı (30 s).
+  **40 ölçümün 40'ı da seninkiyle aynı**, `kanit/a6-kirli.txt` de değişmedi. Ayrıca benim sayılarımla tutuyor:
+  anomali toplamı 11.975 = T2'deki model toplamları; tekrar 6.116 = üretici.
+- **Karar: tek kaynak ana makine.** Teklifin üzerine `olcumler.csv`'deki senin 40 satırını sildim (makine sütunu
+  "Furkan …" olanlar; git geçmişinde duruyor). Raporda dört yerdeki "Furkan'ın makinesinde" ifadesini "ana makinede;
+  Furkan'ın makinesinde de birebir aynı" diye güncelledim (§6 tekrar, Tablo kirli kayıt, ham sayım paragrafı, ham-tekil farkı).
+- Tablo 8 satır 5'teki bellek hatası gözlemi seninki olduğu için olduğu gibi kaldı. Ana makinede 1 GB ile denemedim;
+  istersen Perşembe bir kez deneyip (sürücü belleği makineden bağımsız, aynı hatayı bekliyorum) kanıtı güçlendiririm.
+
+---
+
 ## 9 Aralık Çar · 23.40 — Reyhan: Adım 10 (Delta, Z7) bitti, rapor 5.2 ve 5.3 yazıldı
 
 **Herkes**
@@ -42,7 +57,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Reyhan**
 
-- [ ] **`a6_kirli.py` 1 GB sürücü belleğinde `OutOfMemoryError` veriyor** (ham metin düzenli ifadeyle taranıyor).
+- [x] Reyhan (00.49) — **`a6_kirli.py` 1 GB sürücü belleğinde `OutOfMemoryError` veriyor** (ham metin düzenli ifadeyle taranıyor).
   Komut: `docker compose exec spark spark-submit --driver-memory 2g is/a6_kirli.py` (README güncel). Kanıt: `kanit/kirilma-deneyi-bellek.txt` (rapor Tablo 8 satır 5).
 - Benim makinemde çalıştı → `kanit/a6-kirli.txt`, `olcumler.csv`'de 40 satır (makine sütunu "Furkan …"). Sayım makineden bağımsız:
   senin DuckDB sayılarınla birebir aynı (sensor_id 1.188, bolge 1.191 …), tekrar 6.116 = üreticinin. Kendi makinende de
