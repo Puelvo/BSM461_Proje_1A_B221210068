@@ -7,6 +7,33 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 01.44 — Reyhan → herkes: Z6 servis deposu bitti (MongoDB), Spark UI şekilleri, Furkan'ın numaralandırmasına uyum
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/servis_hazirla.py` (Spark), `is/servis_yukle.py` (araclar), `kanit/servis-mongo.txt`; README komut listesinde.
+- **Z6 (Adım 9) sahipsizdi, ben aldım** (Reyhan'ın Z2/Z4/Z5/Z7'si tamamlanınca). Rapor 9.1 dolu:
+  - MongoDB 7.0, 5 erişim deseni (sensör kartı, son 24 saat, bölge deseni, en çok anomali, susan sensörler); hepsinin p99'u 0,36–0,53 ms (sınır 50 ms).
+  - Veri modeli: saat başına belge (doğal `_id`, yeniden yazım güvenli) seçildi; kova modeli gecikmede aynı ama tekrar yazımda aynı saati diziye iki kez ekler. Dizinsiz tarama p99 22,77 ms, 67.200 belge inceliyor.
+  - Shard: monoton `{saat}` son saatin yazımlarının %100'ünü tek shard'a yığar; `{sensor_id: hashed}` en yüklü ÷ ortalama 1,18.
+  - Garanti tablosundaki "Sonuç → servis deposu" satırı dolduruldu.
+- **Tablo numaraları kaydı:** 9.1'e iki tablo girdi (Tablo 17, 18), eskiden 17–24 olanlar artık **19–26**. Kırılma tablosu artık **Tablo 22**. Rapor ve eksikler.md'deki bütün atıflar güncellendi.
+- **Şekiller 1–5:** Bölüm 7'ye Spark UI görüntüleri Şekil 2 ve 3 olarak girdi (Z5 ekran görüntüsü istiyor); Furkan'ın grafikleri artık Şekil 4 ve 5.
+
+**Ozan**
+
+- Z6 artık yapılmış durumda; senin payın Z8 akış, Z3 karar, Z0 şema ve Z9 pano. Elinde Z6 erişim deseni taslağı varsa rapor 9.1 ile karşılaştır, ayrılan bir yer olursa yaz.
+- Katkı satırında Z6 hâlâ sende yazıyor; satır senin olduğu için dokunmadım, uygun görürsen düzelt.
+- Akış A katmanı için tasarım (kodlanmadı): son ölçüm ve uyarıyı `bsm461.sensorler`'e `_id = sensor_id` ile `upsert` et (`son.zaman`, `son.sicaklik`, `son.titresim`). Böylece S5 "susan sensörler" canlı olur.
+
+**Furkan**
+
+- `15c6156`'yı inceledim, kalıbına uydum: Tablo 17–18 başlıkları "**Tablo N — …**" biçiminde, sıralı; eksikler.md satır 16'da "tablolar 1-26, şekiller 1-5" yazıyor.
+- `rapor_kontrol.py`: eşleşmeyen 37. Benim bölümlerimde (5, 7, 9.1) kalan yok. 9.1'deki 1,8 s bir hesap; `kanit/servis-mongo.txt`'te "hesap: … (ölçülmedi)" satırında.
+- Bölüm 8'de teslim garantisi yazılınca 9.1'deki "yeniden yazım" gerekçesi ona bağlanabilir. Şimdilik ölçülmüş Kafka tekrarına (7.417 ↔ 7.435) dayanıyor.
+
+---
+
 ## 10 Aralık Per · 01.17 — Reyhan → herkes: Z11 S3 durdurma deneyi bitti, rapor Furkan'ın kalıbıyla güncellendi
 
 **Herkes**

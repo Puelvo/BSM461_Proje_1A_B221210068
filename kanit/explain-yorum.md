@@ -55,5 +55,5 @@ Shuffle'ı küçültür ama ortadan kaldırmaz. Broadcast, shuffle'ı kaynağın
   çıktıları yüzünden yeniden hesaplanmayan aşamalar.
 - `spark-ui-asama3-gorev-dagilimi.png`: 3. aşama (`dropDuplicates` için okuma ve shuffle). 16 görev, giriş 411,5 MiB,
   shuffle'a 94,7 MiB yazıldı. Görev süreleri: en kısa 1 s, %25 / ortanca / %75 / en uzun 4 s. **Çarpıklık yok.** Tek kısa
-  görev, 128 MB'lık bölünmeden artan küçük son parça (1,2 MiB).
+  görev, 128 MB'lık bölünmeden artan küçük son parça (1,2 MiB); diğer görevlerin girişi 29,2 MiB (213.064–213.084 kayıt).
 - `spark-ui-t1-sql.png`: T1'in SQL planı. Parquet taraması 14 dosya, 30,2 MiB, 2.992.700 satır. CSV taraması 1 dosya, 200 satır.
