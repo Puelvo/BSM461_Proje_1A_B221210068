@@ -261,6 +261,12 @@ python analiz/a6_kucuk_dosya.py
 # Adım 8/13 · Z10 iki grafik → analiz/grafik_t1_bolge_saat.png, grafik_t2_anomali.png, grafik_bulgulari.md
 python analiz/grafikler.py
 
+# Adım 16 · rapor denetimi: rapordaki her sayı olcumler.csv / kanit/ içinde var mı (yerel Python)
+python analiz/rapor_kontrol.py
+
+# Adım 16 · rapor PDF'i + sayfa sayısı (yerel Python + Chrome/Edge; markdown paketi gerekir) → rapor/BSM461_Proje_1-A_B221210068.pdf
+python analiz/rapor_pdf.py
+
 # Adım 7 · Z3 anahtar dağılımı, bölüm sayısı adayları (Spark hash + Kafka crc32/murmur2) → kanit/a7-bolumleme.txt (~20 s)
 docker compose exec spark spark-submit is/a7_bolumleme.py
 
