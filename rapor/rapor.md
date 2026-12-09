@@ -168,12 +168,37 @@ Kıyas: (a) bölümsüz, (b) `tarih=…/` iskelet çıktısı, (c) `tarih=…/` 
 | **(c) `tarih=…/` + birleştirme (seçilen)** | **14** | 38,5 | 2,75 | 0,021 | **1 · 2,7 · 0,28** |
 
 Birleştirme süresi 8,89 s (`repartition(tarih)`). **Ne yaptık / Neden:** tarih bölümleme, çünkü soruların çoğu zaman aralığına göre. (b) bölümlüdür ama 112 küçük dosya (ort. 0,38 MiB) bırakır; (c) gün başına 1 dosya yapar, tek gün sorgusu 8 yerine 1 dosya okur ve 0,45 s → 0,28 s olur. Bu veri boyunda listeleme süreleri milisaniye düzeyinde; küçük dosyanın asıl bedeli ölçekle (günde dosya sayısı × 1095 gün) büyür: **[BEKLİYOR: ölçeklenmiş dosya sayısı hesabı ve sözel yorum — Reyhan]**.
-**Nesne deposunun bedeli / atomik yeniden adlandırma yokluğu / yarım kalan çıktı:** **[BEKLİYOR: Reyhan — Adım 10 çıplak Parquet Ctrl+C deneyinin sonucuyla birlikte yazılacak]**
+**Nesne deposunun bedeli / atomik yeniden adlandırma yokluğu / yarım kalan çıktı:** S3'te klasör yoktur, yalnızca anahtar önekleri vardır. Bu yüzden "klasörü yeniden adlandırarak yayımla" işlemi atomik değildir: dosya dosya kopyalama ve silmedir. Spark'ın çıplak Parquet `overwrite`'ı önce eski dosyaları siler, sonra yeni dosyaları `_temporary/` altına yazıp iş sonunda taşır. Adım 10'da bu yazma yarıda kesildiğinde eski 3.000.000 satır silinmiş, yenisi yayımlanmamış, klasör okunamaz hâle gelmiştir (Tablo 6b). Yarım kalan çıktının çaresi tablo biçimidir (5.3).
 
 ## 5.3 Tablo biçimi (Z7)
 
 Temiz tablo Delta olarak `s3a://tablolar/iot`'a yazıldı (tarih=…/, gün başına 1 dosya, zstd; 2.992.700 olay; temizle + yaz 14,21 s — olcumler.csv Z5).
-**[BEKLİYOR: ikinci yazma, `DESCRIBE HISTORY`, `versionAsOf` ile eski sürüm, Ctrl+C ile yarıda kesme (Delta ↔ çıplak Parquet), "tablo biçimi olmasaydı hangi hata" cevabı — Reyhan — Adım 10 betiği, `kanit/delta-*.txt`]**
+**İkinci yazma: hatalı kayıt düzeltmesi.** Toplu iş bölgesi boş 1.187 olayı tabloda boş bırakıp yalnızca T1 sorgusunda dolduruyordu. `MERGE` ile bu olaylar tabloda kalıcı olarak `sensorler.csv`'den düzeltildi (`is/a10_delta.py`, `kanit/a10-delta.txt`). Satırlar 14 günün hepsine dağıldığı için `MERGE` 1.187 satır için 14 dosyanın 14'ünü de yeniden yazdı (11,5 s). Delta dosya içinde güncelleme yapmaz, dosyayı bütünüyle yeniden yazar.
+
+**Tablo 6a — `DESCRIBE HISTORY delta.`s3a://tablolar/iot`` ve zaman yolculuğu**
+
+| Sürüm | İşlem | Ne | Olay | Bölgesi boş |
+|---|---|---|---|---|
+| 0 | WRITE | iskeletin ilk çıktısı (tekrarlar dahil, 112 dosya) | 2.993.884 | — |
+| 1 | WRITE | Adım 8 temiz tablo (14 dosya) | 2.992.700 | 1.187 |
+| 2 | MERGE | bölge düzeltmesi (`numTargetRowsUpdated=1187`) | 2.992.700 | **0** |
+
+`versionAsOf=1` ve `timestampAsOf='2026-12-09 19:19:03'` ile eski sürüm okunuyor: 1.187 boş bölge hâlâ orada. Örnek: `sensor-148`'in 2026-12-06 07:22:32 olayı sürüm 1'de `bolge=None`, sürüm 2'de `Ege`. Eski sürümlerin dosyaları silinmez: güncel sürüm 14 dosya okurken klasörde 140 dosya (111,7 MiB) vardır. `VACUUM` saklama süresinden eski dosyaları siler. Bu yüzden zaman yolculuğu penceresi bir depolama maliyetidir, 1095 günlük saklamada ayrıca karar verilmelidir.
+
+**Atomik yazma deneyi** (`is/a10_kes.sh`, `kanit/a10-kes-*.txt`, olcumler.csv adım 10, Z7). Önce 3.000.000 ham olay `surum=1` olarak yazıldı. Sonra aynı veri `surum=2` olarak `overwrite` ile üzerine yazılırken iş kesildi. Kesme iki türlü yapıldı: Ctrl+C (SIGINT, terminaldeki gibi bütün süreç grubuna) ve `kill -9` (elektrik kesilmesi gibi, temizlik şansı yok). Kesme anı Spark UI'dan izlendi: 16 yazma görevinin 2–3'ü bitmişken. Tam yazma bu makinede 13–18 s sürüyor.
+
+**Tablo 6b — Yarıda kesilen yazma: Delta ↔ çıplak Parquet**
+
+| | Delta | Çıplak Parquet |
+|---|---|---|
+| Ctrl+C sonrası okunan | **3.000.000 satır, hepsi `surum=1`** | **okunamıyor** (`UNABLE_TO_INFER_SCHEMA`) |
+| `kill -9` sonrası okunan | **3.000.000 satır, hepsi `surum=1`** | **okunamıyor** |
+| Klasörde kalan | kesilen yazmanın 2 (Ctrl+C) / 16 (`kill -9`, 40,3 MiB) dosyası; Delta günlüğünde yok, okuyucu görmez | görünür Parquet 0; `_temporary/` altında 11 / 16 yarım dosya |
+| Geçmiş | yalnızca v0; yarım yazma sürüm oluşturmadı | — |
+
+Delta'da bir yazma, `_delta_log/`'a bir JSON dosyasının yazılmasıyla görünür olur. Bu tek nesnenin yazılması atomiktir: ya vardır ya yoktur. Veri dosyaları önce yazılır, günlük kaydı en son. Kesilen yazmanın dosyaları klasörde kalsa da günlükte olmadıkları için okunmaz. `kill -9` deneyinde 16 dosyanın hepsi tamamlanmış (20:37:11–13), sinyal ise commit'ten önce gelmişti (20:37:13,6). Yani "veri yazıldı ama tabloya girmedi" durumu da görüldü. Yetim dosyaları `VACUUM` temizler.
+
+**Tablo biçimi olmasaydı hangi hatayı yaşardık?** Gece çalışan toplu iş, temiz tabloyu `overwrite` ederken kesilirse (bellek hatası, makine kapanması, S3 kesintisi) dünkü tablo da yok olurdu. Servis ve panolar boş ya da okunamaz bir klasör görürdü, 1095 günlük geçmiş yeniden hesaplanmak zorunda kalırdı. Delta'da aynı kesinti, okuyucuya hiç yansımaz: son başarılı sürüm okunmaya devam eder. Ek olarak, yanlış bir düzeltmeyi (`MERGE`) `versionAsOf` / `RESTORE` ile geri alabiliyoruz.
 
 ---
 
