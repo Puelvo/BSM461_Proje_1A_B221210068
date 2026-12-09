@@ -103,46 +103,46 @@ zaman,adim,bilesen,olcum,deger,birim,tekrar,tum_degerler,makine,betik,not
 2026-12-09 23:37:28,10,Z7,[delta/kill-9] sonuç,1,1=sağlam,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a10_kes.py,SAĞLAM: önceki sürüm eksiksiz okunuyor
 2026-12-09 23:38:02,10,Z7,[parquet/kill-9] kesilen yazmadan sonra okunan satır,-1,satır,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a10_kes.py,"beklenen 3000000 (surum=1) · OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. · sinyal 20:37:56.074 UTC · yazma sürerken SIGKILL · son Spark UI görüntüsü (yük altında birkaç saniye gecikebilir): aşama 0: 3/16 görev bitti, 13 çalışıyor, okunan 32 MiB, yazılan 3.1 MiB · çıkış kodu 137"
 2026-12-09 23:38:02,10,Z7,[parquet/kill-9] sonuç,0,1=sağlam,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a10_kes.py,BOZUK / VERİ KAYBI: ne eski ne yeni sürümün tamamı okunabiliyor
-2026-12-09 23:35:35,6,Z10,ham satır sayısı,3000000,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:35,6,Z10,olay_zamani: anahtar eksik satır,0,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,JSON'da anahtar yok
-2026-12-09 23:35:35,6,Z10,olay_zamani: değer null satır,0,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"anahtar var, değer null"
-2026-12-09 23:35:35,6,Z10,sensor_id: anahtar eksik satır,600,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,JSON'da anahtar yok
-2026-12-09 23:35:35,6,Z10,sensor_id: değer null satır,588,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"anahtar var, değer null"
-2026-12-09 23:35:35,6,Z10,bolge: anahtar eksik satır,589,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,JSON'da anahtar yok
-2026-12-09 23:35:35,6,Z10,bolge: değer null satır,602,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"anahtar var, değer null"
-2026-12-09 23:35:36,6,Z10,sicaklik: anahtar eksik satır,582,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,JSON'da anahtar yok
-2026-12-09 23:35:36,6,Z10,sicaklik: değer null satır,575,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"anahtar var, değer null"
-2026-12-09 23:35:36,6,Z10,nem: anahtar eksik satır,607,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,JSON'da anahtar yok
-2026-12-09 23:35:36,6,Z10,nem: değer null satır,636,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"anahtar var, değer null"
-2026-12-09 23:35:36,6,Z10,titresim: anahtar eksik satır,591,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,JSON'da anahtar yok
-2026-12-09 23:35:36,6,Z10,titresim: değer null satır,579,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"anahtar var, değer null"
-2026-12-09 23:35:36,6,Z10,en az 1 kusurlu satır,5949,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,toplamın %0.198'i
-2026-12-09 23:35:36,6,Z10,en az 1 kusurlu satır oranı,0.1983,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:36,6,Z10,"geçersiz zaman damgası (anahtar var, ayrıştırılamıyor)",0,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:36,6,Z10,ayrıştırılamayan JSON satırı,0,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:42,6,Z10,bütün alanları aynı fazla kopya (toplam − tekil),6116,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"üretici raporu: 6116 (olcumler.csv, Adım 6 üretici ölçümü); null=null eşit sayıldı"
-2026-12-09 23:35:42,6,Z10,bütün alanları aynı fazla kopya oranı,0.2039,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:45,6,Z10,"aynı sensor_id+olay_zamani, farklı değerler: anahtar sayısı",15,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,tekil (tüm alanları farklı) satırlar arasında
-2026-12-09 23:35:45,6,Z10,"aynı sensor_id+olay_zamani, farklı değerler: satır sayısı",30,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:47,6,Z10,sensör başına olay: sensör sayısı,200,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"tekilleştirilmiş, sensor_id dolu"
-2026-12-09 23:35:47,6,Z10,sensör başına olay: minimum,9484,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:47,6,Z10,sensör başına olay: medyan,15162.5,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:47,6,Z10,sensör başına olay: maksimum,15481,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:47,6,Z10,sensör başına olay: minimum / medyan,0.6255,oran,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #1: sensor-062,9484,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.625; model TX-200; bölge Güneydoğu
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #2: sensor-124,9523,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.628; model SN-10; bölge Doğu Anadolu
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #3: sensor-186,9561,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.631; model TX-200; bölge Karadeniz
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #4: sensor-093,9585,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.632; model SN-12; bölge Akdeniz
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #5: sensor-031,9611,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.634; model TX-100; bölge İç Anadolu
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #6: sensor-155,9618,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.634; model SN-10; bölge Ege
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #7: sensor-029,13781,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.909; model SN-10; bölge Ege
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #8: sensor-174,13827,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.912; model TX-100; bölge Güneydoğu
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #9: sensor-145,13832,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.912; model KM-5; bölge Doğu Anadolu
-2026-12-09 23:35:47,6,Z10,en düşük olaylı sensör #10: sensor-058,13861,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,medyana oranı 0.914; model TX-100; bölge Akdeniz
-2026-12-09 23:35:50,6,Z10,anomali satır sayısı (sensör kendi ort. ± 3σ),11975,adet,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,2992700 olay içinde; T2 tanımı
-2026-12-09 23:35:50,6,Z10,anomali oranı (genel),0.4001,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
-2026-12-09 23:35:50,6,Z10,anomalinin en çok anomali üreten 10 sensörde payı,29.3528,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,"eşit dağılsaydı %5.00; sensörler: sensor-060,sensor-061,sensor-062,sensor-063,sensor-064,sensor-065,sensor-066,sensor-067,sensor-068,sensor-069"
-2026-12-09 23:35:50,6,Z10,en çok anomali üreten 10 sensörde anomali oranı,2.4048,%,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a6_kirli.py,
+2026-12-10 00:49:12,6,Z10,ham satır sayısı,3000000,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:12,6,Z10,olay_zamani: anahtar eksik satır,0,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,JSON'da anahtar yok
+2026-12-10 00:49:12,6,Z10,olay_zamani: değer null satır,0,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"anahtar var, değer null"
+2026-12-10 00:49:12,6,Z10,sensor_id: anahtar eksik satır,600,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,JSON'da anahtar yok
+2026-12-10 00:49:12,6,Z10,sensor_id: değer null satır,588,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"anahtar var, değer null"
+2026-12-10 00:49:12,6,Z10,bolge: anahtar eksik satır,589,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,JSON'da anahtar yok
+2026-12-10 00:49:12,6,Z10,bolge: değer null satır,602,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"anahtar var, değer null"
+2026-12-10 00:49:12,6,Z10,sicaklik: anahtar eksik satır,582,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,JSON'da anahtar yok
+2026-12-10 00:49:12,6,Z10,sicaklik: değer null satır,575,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"anahtar var, değer null"
+2026-12-10 00:49:12,6,Z10,nem: anahtar eksik satır,607,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,JSON'da anahtar yok
+2026-12-10 00:49:12,6,Z10,nem: değer null satır,636,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"anahtar var, değer null"
+2026-12-10 00:49:12,6,Z10,titresim: anahtar eksik satır,591,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,JSON'da anahtar yok
+2026-12-10 00:49:12,6,Z10,titresim: değer null satır,579,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"anahtar var, değer null"
+2026-12-10 00:49:12,6,Z10,en az 1 kusurlu satır,5949,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,toplamın %0.198'i
+2026-12-10 00:49:12,6,Z10,en az 1 kusurlu satır oranı,0.1983,%,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:12,6,Z10,"geçersiz zaman damgası (anahtar var, ayrıştırılamıyor)",0,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:12,6,Z10,ayrıştırılamayan JSON satırı,0,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:15,6,Z10,bütün alanları aynı fazla kopya (toplam − tekil),6116,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"üretici raporu: 6116 (olcumler.csv, Adım 6 üretici ölçümü); null=null eşit sayıldı"
+2026-12-10 00:49:15,6,Z10,bütün alanları aynı fazla kopya oranı,0.2039,%,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:16,6,Z10,"aynı sensor_id+olay_zamani, farklı değerler: anahtar sayısı",15,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,tekil (tüm alanları farklı) satırlar arasında
+2026-12-10 00:49:16,6,Z10,"aynı sensor_id+olay_zamani, farklı değerler: satır sayısı",30,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:18,6,Z10,sensör başına olay: sensör sayısı,200,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"tekilleştirilmiş, sensor_id dolu"
+2026-12-10 00:49:18,6,Z10,sensör başına olay: minimum,9484,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:18,6,Z10,sensör başına olay: medyan,15162.5,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:18,6,Z10,sensör başına olay: maksimum,15481,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:18,6,Z10,sensör başına olay: minimum / medyan,0.6255,oran,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #1: sensor-062,9484,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.625; model TX-200; bölge Güneydoğu
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #2: sensor-124,9523,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.628; model SN-10; bölge Doğu Anadolu
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #3: sensor-186,9561,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.631; model TX-200; bölge Karadeniz
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #4: sensor-093,9585,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.632; model SN-12; bölge Akdeniz
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #5: sensor-031,9611,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.634; model TX-100; bölge İç Anadolu
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #6: sensor-155,9618,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.634; model SN-10; bölge Ege
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #7: sensor-029,13781,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.909; model SN-10; bölge Ege
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #8: sensor-174,13827,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.912; model TX-100; bölge Güneydoğu
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #9: sensor-145,13832,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.912; model KM-5; bölge Doğu Anadolu
+2026-12-10 00:49:18,6,Z10,en düşük olaylı sensör #10: sensor-058,13861,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,medyana oranı 0.914; model TX-100; bölge Akdeniz
+2026-12-10 00:49:19,6,Z10,anomali satır sayısı (sensör kendi ort. ± 3σ),11975,adet,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,2992700 olay içinde; T2 tanımı
+2026-12-10 00:49:19,6,Z10,anomali oranı (genel),0.4001,%,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
+2026-12-10 00:49:19,6,Z10,anomalinin en çok anomali üreten 10 sensörde payı,29.3528,%,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,"eşit dağılsaydı %5.00; sensörler: sensor-060,sensor-061,sensor-062,sensor-063,sensor-064,sensor-065,sensor-066,sensor-067,sensor-068,sensor-069"
+2026-12-10 00:49:19,6,Z10,en çok anomali üreten 10 sensörde anomali oranı,2.4048,%,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a6_kirli.py,
 2026-12-10 00:57:43,11,Z8,[gec-50] üreticinin bildirdiği gönderilen,147958,olay,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
 2026-12-10 00:57:43,11,Z8,[gec-50] Kafka'daki mesaj,148289,mesaj,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
 2026-12-10 00:57:43,11,Z8,[gec-50] Kafka'da kirli kayıt,48,mesaj,1,,"Furkan · i7-12700H 20t · 16 GB (Docker 7,6 GB) · Windows 11 Pro",is/a11_olc.py,
