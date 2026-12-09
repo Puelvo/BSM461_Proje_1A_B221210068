@@ -9,18 +9,18 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 |---|---|---|---|---|
 | 1 Grup, şablon | depo açık, üç üye erişiyor, şablon + grup kodu belli | ⏳ | Furkan | Şablon IoT, kod B221210068, depo var. Furkan davetini kabul etmedi (EKIP_NOTLARI 21.55), şablon onayı yok; şube yazımı (1A / 1) SABIS'ten doğrulanacak (repo adı değişecekse bugün-yarın) |
 | 2 Kit, doğrulama | ortam.png'de ❌ yok, ≥1 üyede çalışıyor | ✅ | Reyhan | `kanit/ortam.png`, `ortam.txt`. Ozan'da Docker yok, Furkan'ın makinesi denenmedi (ölçüt yalnız ≥1 üye) |
-| 3 Veri tanıma | 4 soru yazılı, 4 kusura örnek | ⏳ | Furkan | Rapor taslağında (Bölüm 2, 10.2, Ek B). Eksik: `a6_kirli.py` ile kesin kusur sayımı, kafka-console-consumer ile 20 mesaj örneği, A1 eşik değerleri |
+| 3 Veri tanıma | 4 soru yazılı, 4 kusura örnek | ⏳ | Furkan | Rapor taslağında (Bölüm 2, 10.2, Ek B). `a6_kirli.py` kesin kusur sayımı yapıldı ✅ (`kanit/a6-kirli.txt`, Furkan'ın makinesinde: eksik/null ayrımı, tekrar (a) 6.116 ve (b) 15 anahtar / 30 satır). Eksik: kafka-console-consumer ile 20 mesaj örneği, A1 eşik değerleri |
 | 4 Ölçek (Z1) | her sayının birimi ve kaynağı | ✅ | Furkan | `kanit/z1-olcek.txt` sayıları rapora işlendi. Rapordaki iki BEKLİYOR z1 sayısı değil: H1 ders eşik tablosu (Furkan) ve ölçek çarpanı (Ozan tepe yük deneyi) |
 | 5 Mimari taslağı | taslak depoda, üç üye anlaştı | ❌ | Ozan | Şema görseli yok (`kanit/mimari.png`); garanti tablosu yalnız kısmen rapor taslağında |
-| 6 Toplu veri + Parquet | her biçim/kodek kararının yanında sayı | ✅ | Reyhan | `a6-bicim.txt`, `a6-duzen.txt`, `olcumler.csv`. Adım 6.5 kirli sayım: toplu işin sayıları olcumler.csv'de ⏳; Furkan'ın ham veri sayımı (`a6_kirli.py`) ❌ |
+| 6 Toplu veri + Parquet | her biçim/kodek kararının yanında sayı | ✅ | Reyhan | `a6-bicim.txt`, `a6-duzen.txt`, `olcumler.csv`. Adım 6.5 kirli sayım ✅: toplu işin sayıları olcumler.csv'de, Furkan'ın ham veri sayımı `a6-kirli.txt` + olcumler.csv adım 6 Z10 (40 satır, Furkan'ın makinesinde) |
 | 7 Bölümleme | anahtar dengesi sayısı + tekrar sayısı | ✅ / ⏳ | Ozan | `a7-bolumleme.txt` (1,02; crc32 1,09/1,22/1,35), tekrar 6.116 / +18. Eksik: PACELC ve C/A kararı, bölüm sayısı N (perf testi) |
 | 8 Toplu iş | explain yorumu, Spark UI, önce/sonra, 2 grafik | ✅ | Reyhan, Furkan | explain, UI (3 png), önce/sonra, iki grafik (`analiz/grafik_t1_bolge_saat.png`, `grafik_t2_anomali.png`) ve T1/T2 CSV'leri hazır |
 | 9 Servis deposu | erişim deseni tablosu + gerekçe | ❌ | Ozan | Depo seçilmedi, MongoDB'ye yazılmadı, p99 ölçümü yok |
 | 10 Delta (Z7) | iki sürüm, zaman yolculuğu, yarıda kesme sonucu | ❌ | Reyhan | Delta tablosu yazıldı ama ikinci yazma, `DESCRIBE HISTORY`, `versionAsOf`, Ctrl+C deneyi yok. Perşembe 12.00 |
 | 11 Akış hattı | iki geç-veri oranı ölçümü + yeniden başlatma sonucu | ⏳ | Ozan (+Reyhan makine) | `akis_hatti.py` ve `a11_olc.py` 2 dk'da çalıştı (hata yok), A katmanı ilk deneme ✅. Gerçek koşular (kart %15, %30 25'er dk; yeniden başlatma; konu tasarımı) Perşembe 13.30'da. Teslim garantisi cümlesi deneye bağlı |
 | 12 Pano (şablon 3) | bir pano / ekran görüntüsü | ❌ | Ozan | Pano seçilmedi (Kibana ⇒ Elasticsearch'e yazma da gerekir) |
-| 13 Veri kalitesi (Z10) | KVKK notu, kirli veri tablosu, iki grafik | ⏳ | Furkan | KVKK, tablo ve iki grafik raporda; eksik: `a6_kirli.py` kesin sayımı |
-| 14 Kırılma (Z11, %20) | ≥3 nokta tabloda, ≥1 denendi + `kanit/kirilma-deneyi.*` | ⏳ | Herkes | Tablo (8 satır) raporda taslak; **hiçbir deney çalıştırılmadı**, `kanit/kirilma-deneyi-*.txt` yok. Perşembe 16.30 (Kafka: Ozan, S3: Reyhan, gec 0.5: Furkan, tepe: Ozan) |
+| 13 Veri kalitesi (Z10) | KVKK notu, kirli veri tablosu, iki grafik | ✅ / ⏳ | Furkan | KVKK, tablo (eksik/null ayrımlı, ham 5.949 kusurlu satır), iki grafik ve sensör bulguları (6 sessiz + 4 kayıplı sensör, anomali ilk 10 sensör %29,4) raporda. Eksik: KVKK hükmünün 20 mesaj örneğiyle doğrulanması |
+| 14 Kırılma (Z11, %20) | ≥3 nokta tabloda, ≥1 denendi + `kanit/kirilma-deneyi.*` | ⏳ | Herkes | Tablo (8 satır) raporda taslak; yalnız bellek (OOM) satırı Furkan'ın makinesinde gözlendi (`kanit/kirilma-deneyi-bellek.txt`); diğer deneyler çalıştırılmadı. Perşembe 16.30 (Kafka: Ozan, S3: Reyhan, gec 0.5: Furkan, tepe: Ozan) |
 | 15 Mimari son hâli | "?" yok, tablo dolu, sürümler | ❌ | Ozan | Adım 5'e bağlı |
 | 16 Rapor | ≤25 sayfa (ek hariç), her bileşen başlığı, sayılar ölçümle eşleşmiş | ⏳ | Furkan | `rapor/rapor.md` iskeleti 13 başlık + ekler; BEKLİYOR etiketleri açık. Son: özet en sona, sayı çapraz kontrolü, YZ ve katkı beyanı |
 | 17 Son kontrol | sıfırdan çalıştırma, teslim etiketi, SABIS yükleme | ❌ | Herkes (kodu en az yazan üye çalıştırsın) | Test edilmedi; `git tag teslim` + commit kimliği kapağa; dosya adları `BSM461_Proje_<şube>_B221210068.pdf` ve `…_sunum.pdf`; README'nin yeni betikleri (a6_kirli.py, z1_olcek.py, grafik betiği) içermesi |
@@ -45,8 +45,8 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | Z11 (20) | Hiç deney yok, kanıt dosyası yok. En çok puan buradan gider |
 | Z8 (10) | Watermark deneyi gerçek koşuları, yeniden başlatma, konu bölüm sayısı, teslim garantisi |
 | Z0 (8) | Şema görseli + garanti tablosu |
-| Z10 (7) | `a6_kirli.py` (grafikler ✅) |
-| Z6 (4), Z9 (3), Z7 (5) | Servis deposu, pano, Delta deneyleri |
+| Z10 (7) | `a6_kirli.py` ✅ (grafikler ✅); kalan: 20 mesaj KVKK örneği |
+| Z6 (4), Z9 (3), Z7 (5) | Servis deposu, pano, Delta deneyleri. Z11 not: `a6_kirli.py` `--driver-memory 2g` ister (1 GB'de OutOfMemory), Tablo 8 satır 5'e işlendi; günlük `kanit/kirilma-deneyi-bellek.txt` ✅
 | Z12 + rapor/kod (5) | YZ beyanının üç üye için doldurulması, README sıfırdan testi |
 
 ## Kapanış sırası önerisi (Perşembe–Cuma)
