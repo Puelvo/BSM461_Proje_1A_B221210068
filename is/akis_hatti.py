@@ -32,6 +32,9 @@ ap.add_argument("--watermark-b", default="12 minutes", help="geç verinin üst s
 ap.add_argument("--esik-sicaklik", type=float, default=None, help="Adım 3'te veriye bakılıp belirlenecek")
 ap.add_argument("--esik-nem", type=float, default=None)
 ap.add_argument("--esik-titresim", type=float, default=None)
+ap.add_argument("--deney-watermark", default=None,
+                help="watermark deneyi: aynı olaylar bu watermark ile ikinci bir Delta tablosuna da yazılır "
+                     "(s3a://islenmis/akis/iot_deney_wm/) — tek işte iki watermark karşılaştırılır")
 ap.add_argument("--sayac", action="store_true", help="Kafka'dan okunan ham olay sayısını da yaz (watermark deneyi için)")
 a = ap.parse_args()
 
@@ -95,19 +98,23 @@ if a.katman in ("a", "ikisi"):
         .trigger(processingTime="10 seconds").start())
 
 # ── 3. B katmanı: doğruluk ─────────────────────────────────────────────────
+def b_pencere_kur(watermark):
+    """Tekrar ayıkla → pencereli sayım. IoT olayında kimlik alanı yok; tekrar = bütün alanları aynı olan satır.
+    (sensor_id + olay_zamani tek başına yetmez: aynı sensör aynı anda birden çok gerçek ölçüm üretebilir.)"""
+    return (olaylar
+            .withWatermark("olay_zamani", watermark)
+            .dropDuplicates(["olay_zamani", "sensor_id", "bolge", "sicaklik", "nem", "titresim"])
+            .groupBy(F.window("olay_zamani", a.pencere), "sensor_id")
+            .agg(F.count("*").alias("olay_sayisi"),
+                 F.avg("sicaklik").alias("ort_sicaklik"),
+                 F.avg("nem").alias("ort_nem"),
+                 F.avg("titresim").alias("ort_titresim"),
+                 F.max("titresim").alias("maks_titresim"))
+            .withColumn("yazim_zamani", F.current_timestamp()))
+
+
 if a.katman in ("b", "ikisi"):
-    # Üretici bazı olayları iki kez gönderiyor. IoT olayında kimlik alanı yok; tekrar = bütün alanları aynı olan satır.
-    # (sensor_id + olay_zamani tek başına yetmez: aynı sensör aynı anda birden çok gerçek ölçüm üretebilir.)
-    b_pencere = (olaylar
-                 .withWatermark("olay_zamani", a.watermark_b)
-                 .dropDuplicates(["olay_zamani", "sensor_id", "bolge", "sicaklik", "nem", "titresim"])
-                 .groupBy(F.window("olay_zamani", a.pencere), "sensor_id")
-                 .agg(F.count("*").alias("olay_sayisi"),
-                      F.avg("sicaklik").alias("ort_sicaklik"),
-                      F.avg("nem").alias("ort_nem"),
-                      F.avg("titresim").alias("ort_titresim"),
-                      F.max("titresim").alias("maks_titresim"))
-                 .withColumn("yazim_zamani", F.current_timestamp()))
+    b_pencere = b_pencere_kur(a.watermark_b)
     if a.cikti == "konsol":
         sorgular.append(
             b_pencere.writeStream.queryName("b_dogruluk").outputMode("append").format("console")
@@ -120,6 +127,14 @@ if a.katman in ("b", "ikisi"):
             .option("path", "s3a://islenmis/akis/iot_dogruluk/")
             .option("checkpointLocation", "s3a://islenmis/_checkpoint/iot_dogruluk/")
             .trigger(processingTime="30 seconds").start())
+
+if a.deney_watermark:
+    # Watermark deneyi (Adım 11.4): aynı Kafka konusu, başka watermark, ayrı tablo. Ölçüm: is/a11_olc.py
+    sorgular.append(
+        b_pencere_kur(a.deney_watermark).writeStream.queryName("b_deney_wm").outputMode("append").format("delta")
+        .option("path", "s3a://islenmis/akis/iot_deney_wm/")
+        .option("checkpointLocation", "s3a://islenmis/_checkpoint/iot_deney_wm/")
+        .trigger(processingTime="30 seconds").start())
 
 # ── 4. İsteğe bağlı sayaç: watermark deneyinde "gönderilen / okunan / sayıma giren" karşılaştırması ──
 if a.sayac:
