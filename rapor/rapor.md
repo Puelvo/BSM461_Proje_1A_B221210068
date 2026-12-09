@@ -56,33 +56,28 @@ Akış soruları farklı türde (eşik aşımı ↔ sessizlik), toplu sorular fa
 **En önemli üç bulgu:**
 1. Anomali fazlası modelden değil 10 sensörden geliyor: `sensor-060`…`sensor-069` %2,40 (tek tek %2,33–2,51); TX-200'ün kalan 14 sensörü %0,29 ile diğer modellerle aynı düzeyde. Model düzeyinde TX-200 %1,17, diğer dört model %0,29–0,30 görünür, ama bu bileşim etkisidir (`analiz/grafik_bulgulari.md`; `kanit/olcumler.csv` T2 satırları; `analiz/sonuc_t2_sensor_anomali.csv`).
 2. `sensor_id` hacim bakımından çarpık değil (en büyük/medyan 1,02), ama Kafka bölümlemesinde bölüm sayısı arttıkça dengesizlik büyüyor (crc32: 1,09 → 1,22 → 1,35; 3/6/12 bölüm) (`kanit/a7-bolumleme.txt`).
-3. Geç veri %50 iken A katmanının 30 s watermark'ı olayların %46,11'ini (66.392 / 144.000) sayıma sokmuyor; 12 dk watermark %0 kaçırıyor ama sonuç pencere sonundan ortanca 780 s sonra yazılıyor (30 s'lik katmanda 90 s). Yani 30 s uyarı ile sıfır kayıp birlikte sağlanamıyor (`kanit/a11-gec-50.txt`, `kanit/kirilma-deneyi-gec05.txt`; tek koşu, kartın %15'lik koşusu ölçülmedi; Tablo 22 satır 3).
+3. Geç veri %50 iken A katmanının 30 s watermark'ı olayların %46,11'ini (66.392 / 144.000) sayıma sokmuyor; 12 dk watermark %0 kaçırıyor ama sonuç pencere sonundan ortanca 780 s sonra yazılıyor (30 s'lik katmanda 90 s). Yani 30 s uyarı ile sıfır kayıp birlikte sağlanamıyor (`kanit/a11-gec-50.txt`, `kanit/kirilma-deneyi-gec05.txt`; tek koşu, kartın %15'lik koşusu ölçülmedi; Tablo 23 satır 3).
 
 ---
 
 # 3. Mimari (Z0)
 
-**Şekil 1 — Omurga şeması.** **[BEKLİYOR: doldurulmuş omurga şeması görseli (`kanit/mimari.png`); sunumun ilk slaydı da bu — Ozan]**
+![Omurga şeması: kurulan sistem, bileşenler ve sürümleri](../kanit/mimari.png)
 
-Metin olarak mevcut taslak (kaynak: `README.md`, `is/akis_hatti.py`, `is/toplu_is.py`):
+**Şekil 1 — Omurga şeması (kurulan sistem).** Her kutuda rol, ürün ve sürüm, bizim ayarımız; oktaki numara Tablo 4'ün satırıdır. Mavi oklar akış hattı, turuncu oklar toplu hat. Kesik ok (A katmanından MongoDB'ye) tasarımdır, kodlanmadı: A katmanının uyarısı bugün konsola yazılıyor. Kaynak dosya `kanit/mimari.svg`, üreten betik `analiz/mimari_ciz.py`; sürümler çalışan kapsayıcılardan ve `spark-defaults.conf`'tan okundu. Sunumun ilk slaydı bu şemadır.
 
-```
-Üretici (uretici.py, confluent_kafka, acks=all, idempotent)
-   → Kafka, konu "sensorler" (tek düğüm, RF=1) → Spark Structured Streaming (local[*])
-        ├─ A katmanı (uyarı): watermark 30 s, update modu, tetik 10 s → konsol / [BEKLİYOR: servis deposu — Ozan]
-        └─ B katmanı (doğruluk): watermark 12 dk, append → Delta s3a://islenmis/akis/iot_dogruluk/
-Toplu: s3://ham/iot/tarih=…/ (JSON) → Spark → Delta s3a://tablolar/iot → T1, T2 → [BEKLİYOR: servis deposu / pano — Ozan]
-```
+**Tablo 4 — Garanti tablosu (Z0).** Satır numarası Şekil 1'deki ok numarasıdır. Denenmeyen hücreler Tablo 23'deki gibi "Denenmedi — beklenen" diye işaretli; beklenti ölçüm gibi sunulmaz.
 
-**Tablo 4 — Garanti tablosu (Z0).** Adım 15'te tamamlanacak; şimdilik bilinenler.
-
-| Ok | ① Kaç kopya? | ② Sıra garantisi | ③ Ağ bölünürse |
-|---|---|---|---|
-| Üretici → Kafka | kitte 1 (RF=1); üretimde 3, `min.insync.replicas=2` | bölüm içinde `sensor_id` anahtarıyla sıralı; bölümler arası yok | **[BEKLİYOR: Kafka durdurma deneyi, `kanit/kirilma-deneyi-kafka.txt` — Ozan]** |
-| Kafka → Spark (akış) | 1 (tek düğüm) | bölüm içi sıra | **[BEKLİYOR: Ozan]** |
-| Spark → S3/Delta (B) | 1 (tek düğüm S3) | Delta commit sırası (sürüm numarası) | S3'e ulaşılamazsa yazma görevleri bekler; ≈83 s'lik kesintide iş kendini toparladı, ≈111 s'de düştü. Her iki durumda Delta son commit'te tutarlı kaldı (Tablo 22 satır 2, `kanit/kirilma-deneyi-s3-*.txt`) |
-| Ham JSON → Spark (toplu) | 1 | yok (toplu iş) | Okuma da aynı S3 istemcisinden geçer (deneyde okuma ve yazma aynı aşamadaydı; hata yazmada görüldü). İş düşerse yeniden çalıştırılır: girdi değişmez, çıktı Delta'ya `overwrite` olduğu için yeniden çalıştırmak güvenlidir (idempotent) |
-| Sonuç → servis deposu (MongoDB) | kitte 1 (tek `mongod`); üretimde 3 üyeli replika kümesi, yazma `w: "majority"` | gerekmez: her belgenin doğal `_id`'si var (`sensor-148\|2026-12-06T07`), aynı saat yeniden yazılırsa üzerine yazılır | Denenmedi. Kitte tek düğüm: bağlantı kopunca yükleme hata verir, yeniden çalıştırmak güvenli (koleksiyon silinip yeniden yazılır, idempotent; Bölüm 9.1) |
+| # | Ok | ① Kaç kopya? | ② Sıra garantisi | ③ Ağ bölünürse |
+|---|---|---|---|---|
+| 1 | Olay kaynağı → toplama (`uretici.py` içinde) | yok: kaynak ve üretici istemcisi aynı süreç | sensör başına üretim sırası | Kitte ağ yok (aynı süreç). Gerçek sistemde sensör ya da ağ geçidi yerel tampon tutmalı; yoksa bölünme süresince olay kaybolur ve kartın "hiçbir olay kaybolmamalı" koşulu bozulur |
+| 2 | Toplama → Kafka | kitte 1 (RF=1); üretimde 3, `min.insync.replicas=2` | bölüm içinde `sensor_id` anahtarıyla sıralı; bölümler arası yok; idempotent üretici yeniden denemede bölüm içi sırayı korur ve çift yazmaz | **Denenmedi — beklenen:** librdkafka mesajları bellekte tutup yeniden dener; `message.timeout.ms` ayarlanmadığı için varsayılan süre dolunca teslim hatası verir ve olay kaybolur. Deney: Tablo 23 satır 1 (Kafka durdurma, Ozan) |
+| 3 | Kafka → akış işleme (Spark) | 1 (tek düğüm, RF=1) | bölüm içi sıra; bölümler arası yok. Sırasız gelen olayı watermark tolere eder (A 30 s, B 12 dk) | **Denenmedi — beklenen:** Spark tüketicisi Kafka'ya ulaşamaz, mikro yığın başlayamaz ya da hata verir. Yeniden başlatınca checkpoint'teki ofsetten devam eder (`s3a://islenmis/_checkpoint/iot_dogruluk/`); Kafka saklama süresi içinde kayıp yok. Deney: Tablo 23 satır 1 ve 7 (Ozan) |
+| 4 | Akış (B katmanı) → S3/Delta | 1 (tek düğüm S3) | Delta commit sırası (sürüm numarası); her mikro yığın tek commit, checkpoint'teki ofsetle eşleşir | Toplu yazmayla denendi: S3'e ulaşılamazsa yazma görevleri bekler; ≈83 s'lik kesintide iş kendini toparladı, ≈111 s'de düştü. Her iki durumda Delta son commit'te tutarlı kaldı (Tablo 23 satır 2, `kanit/kirilma-deneyi-s3-*.txt`) |
+| 5 | Olay kaynağı → S3 ham (toplu üretim, `uretici.py --toplu`) | 1 (tek düğüm S3) | gerekmez: gün başına dosya (`tarih=…/`), toplu olarak okunur | **Denenmedi — beklenen:** yükleme hata verir. Üretici önce o şablonun eski nesnelerini siler, sonra yazar; yarıda kalan üretim eksik ham veri bırakır. Komut yeniden çalıştırılır: aynı grup kodu aynı veriyi üretir (idempotent) |
+| 6 | S3 ham → toplu işleme (Spark) | 1 | yok (toplu iş) | Okuma da aynı S3 istemcisinden geçer (deneyde okuma ve yazma aynı aşamadaydı; hata yazmada görüldü). İş düşerse yeniden çalıştırılır: girdi değişmez, çıktı Delta'ya `overwrite` olduğu için yeniden çalıştırmak güvenlidir (idempotent) |
+| 7 | Toplu işleme → servis deposu (MongoDB) | kitte 1 (tek `mongod`); üretimde 3 üyeli replika kümesi, yazma `w: "majority"` | gerekmez: her belgenin doğal `_id`'si var (`sensor-148\|2026-12-06T07`), aynı saat yeniden yazılırsa üzerine yazılır | Denenmedi. Kitte tek düğüm: bağlantı kopunca yükleme hata verir, yeniden çalıştırmak güvenli (koleksiyon silinip yeniden yazılır, idempotent; Bölüm 9.1) |
+| 8 | Servis deposu → sunum (pano) | 1 (`analiz/pano.html`) | her üretim tam bir anlık görüntü; dosya tek adımda değiştirilir, yarım sayfa okunmaz | **Denenmedi — beklenen:** MongoDB'ye ulaşılamazsa `pano.py` hata ile durur, tarayıcı son başarılı panoyu göstermeye devam eder (sayfadaki "pano üretildi" saati eskir) |
 
 **Tablo 5 — Kitin tek bilgisayar sadeleştirmeleri ve üretimde olması gereken** (kit [2], `README.md` §8)
 
@@ -92,9 +87,10 @@ Toplu: s3://ham/iot/tarih=…/ (JSON) → Spark → Delta s3a://tablolar/iot →
 | S3 tek düğüm, çoğaltma yok | çoğaltmalı / silme kodlamalı nesne deposu |
 | Spark `local[*]`: sürücü ve yürütücü aynı süreçte | kümede ayrı yürütücüler |
 | Elasticsearch tek düğüm, replika 0 (şablon 3'te kullanılmıyor) | — |
+| MongoDB tek `mongod` (replika kümesi yok) | 3 üyeli replika kümesi, `w: "majority"`; büyürse `{sensor_id: "hashed"}` ile shard (Bölüm 9.1) |
 | Güvenlik kapalı (şifre/TLS yok) | kimlik doğrulama + TLS + ağ ayrımı |
 
-**Sürümler.** **[BEKLİYOR: Kafka, Spark, Delta, SeaweedFS, Python sürümleri — Ozan — `docker compose images` çıktısı]**
+**Sürümler** (`kanit/surumler.txt`: çalışan kapsayıcılardan ve `spark-defaults.conf`'tan, 10.12.2026): Apache Kafka 4.0.0 (KRaft) · SeaweedFS 4.48 · Apache Spark 3.5.3 (Scala 2.12, Java 17) · Delta Lake 3.2.1 (`delta-spark_2.12`) · hadoop-aws 3.3.4 · spark-sql-kafka 3.5.3 · MongoDB 7.0.50 · confluent-kafka / librdkafka 2.6.1 · pymongo 4.10.1 · Python 3.12.16 (`araclar`). Docker Desktop ve makine: Tablo 1.
 
 ---
 
@@ -241,7 +237,16 @@ Delta'da bir yazma, `_delta_log/`'a bir JSON dosyasının yazılmasıyla görün
 | `bolge`, Spark hash | 1,30 | 2,60 (5/6 dolu) | 3,47 (7/12 dolu) |
 
 **Ne yaptık / Neden:** anahtar `sensor_id`. Hacim dengeli (en büyük/medyan 1,02); aynı sensörün olayları aynı bölümde ve sıralı kalır (sensör başına son görülme ve tekrar ayıklama için gerekir). `bolge` reddedildi: yalnızca 7 değer; 6 bölümde 5'i, 12 bölümde 7'si dolu, en yüklü/ortalama 2,60 ve 3,47. Dengesizlik `sensor_id`'de de bölüm sayısıyla artıyor (1,09 → 1,35, crc32); sebep sıcak anahtar değil, 200 anahtarın azlığı (karma çarpışmaları). **Sıcak nokta çözümü (tuzlama vb.) uygulanmadı:** en büyük anahtar %0,52, gerek yok; önce/sonra ölçümü bu yüzden yok. Çarpıklık hacimde değil **anomalide** (Bölüm 10).
-**Bölüm sayısı:** **[BEKLİYOR: `kafka-producer-perf-test` sonucu (perf-1, perf-12), formül bölüm ≥ tepe MB/s ÷ (bölüm MB/s × 0,7), seçilen N — Ozan — `analiz/adim11-komutlar.md` §1; olcumler.csv adım 11 Z3]**
+**Bölüm sayısı.** Bir bölümün kaldırdığı yazma hızı ölçüldü (`is/a11_kafka_perf.py`, `kanit/a11-kafka-perf.txt`, `olcumler.csv` adım 11 Z3): `kafka-producer-perf-test`, 2.000.000 × 143 bayt, `acks=all`, 1 ısınma + 3 tur, sıra dönüşümlü, ortanca.
+
+**Tablo 15 — Kafka yazma hızı, ana makine (tek aracı, tek disk)**
+
+| Konu | MB/s | kayıt/s | p99 gecikme (ms) |
+|---|---|---|---|
+| 1 bölüm (`perf-1`) | 91,40 | 670.241 | 305 |
+| 12 bölüm (`perf-12`) | 134,89 | 989.120 | 5 |
+
+Kartın tepesi 480.000 olay/s × 142,5 bayt = 68,4 MB/s. Formül (`analiz/adim11-komutlar.md` §1): bölüm ≥ 68,4 ÷ (91,40 × 0,7) = 1,07 → **en az 2**. Anahtar dengesizliğiyle büyütülünce (en yüklü ÷ ortalama, Tablo 14) 3 bölümde gereken 1,17, 6'da 1,30, 12'de 1,44 bölümlük hız; üçü de yeter. 12 bölüm hızı 12 kat değil yalnızca 1,48 kat artırdı: bu makinede darboğaz bölüm değil tek disk ve tek aracı. Tek bölümde p99 gecikme 305 ms, 12 bölümde 5 ms: tek bölüm doyuyor, iş parçacıkları tek kuyrukta bekliyor. **Sınır:** tek makine ölçümü; üç aracılı, RF=3'lü kümede `acks=all` her yazımda kopyaları da bekler, bölüm başına hız düşer. Bu yüzden formülün en az 2 değeri alt sınırdır. **Öneri (Reyhan):** N = 6. Tepe yükte 2 bölümün üstünde pay bırakır, dengesizlik 1,22 ile 3'e yakın kalır (12'de 1,35), tüketici tarafında 6 Spark görevine kadar paralellik verir. **[BEKLİYOR: N kararı ve konunun N bölümle yeniden açılması — Ozan — `adim11-komutlar.md` §1 sonu]**
 
 **Tekrar (idempotentlik).** Toplu: 6.116 satır bütün alanları aynı tekrar, `dropDuplicates` ile atıldı (3.000.000 → 2.993.884; olcumler.csv adım 8; üreticinin bildirdiği sayıyla aynı). Atılmasaydı sayımlar şişerdi (T1 `olay` sütunu). Akış: üretici 7.417 olay gönderdi, Kafka'da 7.435 mesaj, fark +18 (%0,24): üretici tekrarları "gönderilen"e saymıyor (`kanit/akis-a-ilk-deneme.txt`). Tekrar tanımı `sensor_id + olay_zamani` değil, **bütün alanlar** (IoT olayında kimlik alanı yok; ekip kararı, `EKIP_NOTLARI.md`). Kararın dayanağı (`is/a6_kirli.py`; resmi çıktı ana makinede `kanit/a6-kirli.txt`, Furkan'ın makinesindeki kopya `kanit/a6-kirli-furkan.txt` ile sayılar birebir aynı): (a) ham 3.000.000 satırda bütün alanları aynı fazla kopya 6.116 (%0,204), üreticinin bildirdiğiyle birebir; (b) `sensor_id + olay_zamani` aynı ama değerler farklı **15 anahtar / 30 satır**. Yani anahtar-bazlı ayıklama bu 15 çiftte gerçek (farklı değerli) ölçümlerden birini atardı; bütün alanlara göre `dropDuplicates` atmaz.
 
@@ -271,7 +276,7 @@ Delta'da bir yazma, `_delta_log/`'a bir JSON dosyasının yazılmasıyla görün
 
 **Performans kararı: `broadcast(istat)` (T2).** Aynı veriyle 3 tur + ısınma, ortanca (`kanit/a8-performans.txt`, `olcumler.csv` Z5):
 
-**Tablo 15 — T2 `broadcast` önce/sonra**
+**Tablo 16 — T2 `broadcast` önce/sonra**
 
 | | Önce (SortMergeJoin) | Sonra (`broadcast(istat)`) |
 |---|---|---|
@@ -286,7 +291,7 @@ Kirli veri kararları Bölüm 10.3'te, grafikler Bölüm 10.4'te.
 
 # 8. Akış hattı (Z8)
 
-**Konu tasarımı:** konu `sensorler`, anahtar `sensor_id`. **[BEKLİYOR: bölüm sayısı N ve hesabı — Ozan — `analiz/adim11-komutlar.md` §1]** Sıralama garantisi yalnızca bölüm içinde (aynı sensör sıralı); bölümler arası ve konu genelinde yok.
+**Konu tasarımı:** konu `sensorler`, anahtar `sensor_id`. Bölüm sayısının hesabı Bölüm 6'da (Tablo 15; formülle en az 2, öneri 6). **[BEKLİYOR: seçilen N — Ozan]** Sıralama garantisi yalnızca bölüm içinde (aynı sensör sıralı); bölümler arası ve konu genelinde yok.
 **Üretici ayarları:** kit varsayılanı `acks=all` + idempotent. **[BEKLİYOR: bunların sağladığı/bedeli/senaryo için doğru seçim mi; isteğe bağlı `--acks 1` farkı — Ozan — `uretici.py --acks`]**
 
 **İki katmanlı tasarım (watermark çelişkisinin çözümü).** Kartın 30 s uyarısı ↔ sıfır kayıp + %15 olay 10 dk geç. Tek watermark ikisini birden sağlayamaz: `append` modunda pencere sonucu watermark kadar gecikir (10 dk'lık watermark'la uyarı 30 s'de çıkamaz). Çözüm (`is/akis_hatti.py`):
@@ -296,7 +301,7 @@ Kirli veri kararları Bölüm 10.3'te, grafikler Bölüm 10.4'te.
 
 **Geç veri gözlemi:** ilk yığında `sensor-074`'ün `son_gorulme`'si 19:03:04, ötekiler ≈19:06 → ~3 dk geride (`kanit/akis-a-ilk-deneme.txt`).
 
-**Tablo 16 — Watermark deneyi** (kart %15 ↔ `--gec-orani 0.3`, her biri 25 dk; `analiz/adim11-komutlar.md` §2; ölçülmedi, yalnızca %50 koşusu için Tablo 22 satır 3)
+**Tablo 17 — Watermark deneyi** (kart %15 ↔ `--gec-orani 0.3`, her biri 25 dk; `analiz/adim11-komutlar.md` §2; ölçülmedi, yalnızca %50 koşusu için Tablo 23 satır 3)
 
 | Koşu | Gönderilen | Kafka'daki mesaj | wm12 sayıma girmeyen (%) | wm30 sayıma girmeyen (%) |
 |---|---|---|---|---|
@@ -314,7 +319,7 @@ Gönderilen ↔ Kafka farkı: tekrar + kirli kayıt (2 dk betik sınamasında +1
 
 **Seçim: MongoDB 7.0** (kit, `--profile servis`). Toplu sonuçlar Spark ile Delta tablosundan hazırlanıp (`is/servis_hazirla.py`, 14,96 s) `araclar` kapsayıcısından MongoDB'ye yüklendi ve her erişim deseni ölçüldü (`is/servis_yukle.py`, `kanit/servis-mongo.txt`, `olcumler.csv` adım 9 Z6). İstemci Docker ağının içinde, uygulama sunucusunun duracağı yerde; süre sürücü + ağ + MongoDB gidiş-dönüşüdür. Her desen 200 ısınma + 3 tur × 2.000 çağrı, her çağrıda rastgele sensör/saat/bölge; p99 üç turun p99'larının ortancası. Sınır senaryo kartında: **p99 ≤ 50 ms**.
 
-**Tablo 17 — Erişim desenleri ve ölçülen gecikme**
+**Tablo 18 — Erişim desenleri ve ölçülen gecikme**
 
 | Kod | Sorgu (kim okur) | Kaynak soru | Sıklık (varsayım) | Koleksiyon, dizin | p50 (ms) | p99 (ms) |
 |---|---|---|---|---|---|---|
@@ -324,7 +329,7 @@ Gönderilen ↔ Kafka farkı: tekrar + kirli kayıt (2 dk betik sınamasında +1
 | S4 | En çok anomali veren 10 sensör | T2 | pano yenilemesinde | `sensorler`, `{anomali.oran: -1}` | 0,26 | 0,41 |
 | S5 | Susan sensörler (son görülme 15 dk'dan eski) | A2 | pano yenilemesinde | `sensorler`, `{son.zaman}` | 0,23 | 0,37 |
 
-Bütün desenler sınırın çok altında: en kötü p99 0,65 ms (S2'nin kova biçimi, Tablo 18). Sıklık sütunu senaryo kartında olmadığı için varsayımdır; gecikme ölçülmüştür. S5 bu veride 0 sensör döndürdü (veri sonundan önceki 15 dk'da susan sensör yok).
+Bütün desenler sınırın çok altında: en kötü p99 0,65 ms (S2'nin kova biçimi, Tablo 19). Sıklık sütunu senaryo kartında olmadığı için varsayımdır; gecikme ölçülmüştür. S5 bu veride 0 sensör döndürdü (veri sonundan önceki 15 dk'da susan sensör yok).
 
 **Neden MongoDB:** sorguların hepsi anahtarla (sensör, bölge) ya da küçük bir dizinli sıralamayla cevaplanıyor; ilişkisel join ya da serbest metin araması yok. Belge modeli sensör kartını tek okumada verir (S1), şema esnek (akıştan gelen alanlar eklenebilir) ve kitte hazır. **Alternatifler:** Redis daha hızlı olurdu ama S2/S4/S5 gibi aralık ve sıralama sorguları için yapıları elle kurmak gerekir ve veri bellekte tutulur; PostgreSQL bu desenleri de karşılar ama join'e ihtiyacımız yok ve kitte yok; Elasticsearch arama içindir, bizde metin araması yok (Z9 pano kararında yeniden değerlendirilir); Cassandra çok yüksek yazma hızında güçlüdür ama tek sorgu deseni için tablo tasarımı ister ve kitte yok.
 
@@ -333,7 +338,7 @@ Bütün desenler sınırın çok altında: en kötü p99 0,65 ms (S2'nin kova bi
 - `sensor_saat`: sensör × saat başına 1 belge, sensöre `sensor_id` ile **referans**. `_id` doğal anahtar: `sensor-148|2026-12-06T07`. Aynı saat yeniden yazılırsa üzerine yazılır, yani yükleme yeniden çalıştırılabilir (idempotent).
 - `bolge_saat`: T1'in 168 satırı, `_id = bolge|saat`.
 
-**Tablo 18 — "Sensörün son 24 saati" (S2) için iki model ve dizin**
+**Tablo 19 — "Sensörün son 24 saati" (S2) için iki model ve dizin**
 
 | Model | Belge | Ort. belge (bayt) | Veri (MiB) | p99 (ms) | İncelenen belge (24 dönen için) |
 |---|---|---|---|---|---|
@@ -348,8 +353,20 @@ Bütün desenler sınırın çok altında: en kötü p99 0,65 ms (S2'nin kova bi
 **Sınırlar:** (1) Servis deposu şimdi toplu sonuçlarla dolu. Akış hattının (A katmanı) son ölçümü ve uyarıları `sensorler.son` alanına `_id` ile `upsert` etmesi tasarımdır, kodlanmadı. (2) Ölçüm tek istemci, tek iş parçacığı, eşzamanlı yük yok; gerçek pano yükünde p99 artar. (3) Veri belleğe sığıyor (toplam ≈ 20 MiB), disk okuması ölçülmedi.
 
 ## 9.2 Pano (Z9)
-Şablon 3 → pano (Kibana ya da Grafana ya da Python/R grafikleri). **[BEKLİYOR: pano seçimi, ne gösteriyor, güncelleme sıklığı, veri kaynağı, ekran görüntüsü — Ozan — `kanit/pano-*.png`]** (Kibana seçilirse sonuçlar Elasticsearch'e de yazılmalı.)
 
+**Seçim: Python ile üretilen HTML pano** (`is/pano.py` → `analiz/pano.html`, ekran görüntüsü `kanit/pano-1.png`). Şablon 3 için yönerge Kibana, Grafana ya da Python/R ile güncellenen grafiklerden birini istiyor.
+
+![Sensör izleme panosu](../kanit/pano-1.png)
+
+**Şekil 4 — Sensör izleme panosu** (`analiz/pano.html`, 10.12.2026 02.00'de üretildi). Üstte dört gösterge: sensör sayısı, genel anomali oranı (%0,40), susan sensör sayısı (0) ve en yüksek anomali oranı (`sensor-069`, %2,51). Altta en çok anomali veren 10 sensör (T2), bölge × Türkiye saati ortalama sıcaklık ısı haritası (T1) ve en yüksek oranlı sensörün son 24 saati; kırmızı nokta o saatte en az bir anomali olduğunu gösterir.
+
+- **Ne gösteriyor:** iki toplu sorunun (T1, T2) cevabı ve A2'nin ("hangi sensör sustu?") servis tarafı. Grafiklerin üzerine gelince değerler görünür; çubuk grafiğin altında bir tablo görünümü var.
+- **Verisini nereden alıyor:** doğrudan servis deposundan (MongoDB, Bölüm 9.1). Her üretimde 9.1'deki S2–S5 sorgularıyla okunur; pano için ayrı bir veri kopyası yok.
+- **Ne sıklıkla güncelleniyor:** betik `--aralik 10 --tur 0` ile 10 s'de bir yeniden üretir, sayfa da kendini 10 s'de bir yeniler. Seçilen aralık, akış işinin tetik aralığıyla aynı (Bölüm 8). Bir üretim (MongoDB sorguları + HTML) 3 üretimin ortancasıyla 11,82 ms sürüyor (`olcumler.csv` adım 12 Z9), yani aralığın binde birinden az. Dosya önce geçici adla yazılıp tek adımda değiştirilir; tarayıcı yarım sayfa görmez. Bugün MongoDB'deki veri yalnızca toplu yüklemeyle değiştiği için pano yeni toplu yüklemeden sonra değişir. Akış katmanı `sensorler.son`'a yazınca (9.1, Sınırlar 1) "susan sensör" göstergesi 10 s gecikmeyle canlı olur.
+
+**Alternatifler:** Kibana yalnızca Elasticsearch'teki veriyi gösterir; sonuçları MongoDB'ye ek olarak Elasticsearch'e de yazmak ikinci bir kopya ve ikinci bir senkron sorunu demek, yönergeye göre Docker'a da daha çok bellek ister (en az 5 GB yerine 7 GB; yönerge [1] Bölüm 12). Arama sorgumuz olmadığı için reddedildi. Grafana kitte yok: ayrı bir kapsayıcı ve MongoDB veri kaynağı kurulumu gerekirdi. Python panosu ek kapsayıcı gerektirmiyor; zaten var olan `araclar` kapsayıcısında çalışıyor.
+
+**Sınırlar:** (1) Pano statik HTML'dir; kullanıcı filtresi yok, seçili sensör en yüksek anomali oranlı sensördür. (2) Kimlik doğrulama yok, dosya yerelde açılıyor; gerçek sistemde bir web sunucusunun arkasında olurdu. (3) Ekran görüntüsü tek bir üretimin anıdır.
 ---
 
 # 10. Veri kalitesi ve bulgular (Z10)
@@ -361,7 +378,7 @@ Koşullu risk: bir sensör bir kişiye ya da konuta (ör. akıllı ev) bağlanı
 
 ## 10.2 Üreticinin dört kusuru ve verideki kanıtı (Adım 3)
 
-**Tablo 19 — Üreticinin dört kusuru ve verideki kanıt**
+**Tablo 20 — Üreticinin dört kusuru ve verideki kanıt**
 
 | Kusur | Veride kanıt | Kaynak |
 |---|---|---|
@@ -373,7 +390,7 @@ Koşullu risk: bir sensör bir kişiye ya da konuta (ör. akıllı ev) bağlanı
 Kit "birkaç anahtar olayların çoğunu üretir" diyor; bizim IoT verimizde sensör hacmi çarpık değil (en çok/medyan 1,02), çarpıklık anomali payında (ilk 10 sensör %29,4). Hacimde görülen tek sapma sessiz/kayıplı 10 sensör (aşağıda).
 **Ham veride kusur başına kesin sayım** (tekrarlar atılmadan, 3.000.000 satır, 14 gün; `is/a6_kirli.py` ana makinede `--driver-memory 2g` ile, çıktı `kanit/a6-kirli.txt`, 40 satır `olcumler.csv` adım 6 Z10; Furkan'ın makinesindeki kopya `kanit/a6-kirli-furkan.txt`, sayılar birebir aynı). Boş değer iki biçimde gelir: JSON'da anahtar hiç yok ("eksik") ya da anahtar var, değer `null`:
 
-**Tablo 20 — Ham veride alan başına kusur** (`kanit/a6-kirli.txt`)
+**Tablo 21 — Ham veride alan başına kusur** (`kanit/a6-kirli.txt`)
 
 | Alan | Anahtar eksik | Değer null | Toplam | Eksik payı |
 |---|---|---|---|---|
@@ -386,15 +403,15 @@ Kit "birkaç anahtar olayların çoğunu üretir" diyor; bizim IoT verimizde sen
 
 En az bir alanı kusurlu satır **5.949** (%0,198); geçersiz zaman damgası 0, ayrıştırılamayan JSON satırı 0. İki biçim yaklaşık yarı yarıya (%48,8-50,5), yani üretici "boş"u rastgele iki yolla üretiyor; Spark şemayla okurken ikisini de `null` görür, bu yüzden hat için pratikte fark yok (ayrı bir deneyle doğrulanmadı); ayrımı yine de kayda geçiriyoruz. Bu sayılar toplu işin sayılarından biraz büyük (ör. `sensor_id` 1.188 ↔ 1.184, `bolge` 1.191 ↔ 1.187) çünkü o sayılar tekrarlar atıldıktan sonra alındı; fark kusurlu satırlardan bazılarının aynı zamanda tekrar olmasıdır (`olcumler.csv` adım 8 ile karşılaştırma). Tekrar sayımı iki tanımla yapıldı:
 - (a) bütün alanları aynı: 3.000.000 − 2.993.884 tekil = **6.116** fazla kopya (%0,204); üreticinin raporladığı 6.116 ile birebir (null = null eşit sayıldı).
-- (b) `sensor_id + olay_zamani` aynı ama değerler farklı: **15 anahtar / 30 satır**; anahtar-bazlı tekilleştirme bu çiftlerde gerçek ölçüm atardı, bu yüzden bütün alanlara göre `dropDuplicates` seçildi (Tablo 21).
+- (b) `sensor_id + olay_zamani` aynı ama değerler farklı: **15 anahtar / 30 satır**; anahtar-bazlı tekilleştirme bu çiftlerde gerçek ölçüm atardı, bu yüzden bütün alanlara göre `dropDuplicates` seçildi (Tablo 22).
 
 **Sensör başına olay sayısı (tekilleştirilmiş, 14 gün).** 200 sensör, en az 9.484, medyan 15.162,5, en çok 15.481; en az/medyan 0,6255, en çok/medyan 1,02 (15.481 / 15.162,5 = 1,021). Hacim çarpıklığı yok ama iki kümelenme var: **6 sensör medyanın ≈%63'ünde** (sensor-062: 9.484, 0,625; sensor-124, -186, -093, -031, -155: 9.523-9.618, 0,628-0,634), **sonraki 4 sensör ≈%91'inde** (sensor-029, -174, -145, -058: 13.781-13.861, 0,909-0,914). Yorum (hipotez, ayrıca doğrulanmadı): ilk altısı sessiz sensör (üçte biri kadar olay eksik), sonraki dördü kayıplı sensör (yaklaşık %9 eksik) kalıbına uyuyor. Bu, "sıfır kayıp" sınırıyla ilgili bir veri-kaybı adayıdır: kayıp kaynakta mı (üretici) bizim hattımızda mı ayırmak için üreticinin sensör başına gönderdiği sayı gerekir; bizde yok.
 
-**Anomali yoğunlaşması (çarpık veri).** Anomali = sensörün kendi ortalamasından 3σ'dan uzak sıcaklık ya da titreşim. 2.992.700 olayın 11.975'i (%0,400) anomali. En çok anomali üreten 10 sensör anomalilerin **%29,4**'ünü üretiyor (eşit dağılsaydı %5,00); bu 10 sensör sensor-060…069 ve hepsi TX-200 (oranları %2,33-2,51; en yüksek sensor-069 383/15.259, %2,51). Yani çarpıklık sensör hacminde değil anomali payında; Bölüm 10.2 tablosundaki dört kusur satırı ve Şekil 3 ile tutarlı.
+**Anomali yoğunlaşması (çarpık veri).** Anomali = sensörün kendi ortalamasından 3σ'dan uzak sıcaklık ya da titreşim. 2.992.700 olayın 11.975'i (%0,400) anomali. En çok anomali üreten 10 sensör anomalilerin **%29,4**'ünü üretiyor (eşit dağılsaydı %5,00); bu 10 sensör sensor-060…069 ve hepsi TX-200 (oranları %2,33-2,51; en yüksek sensor-069 383/15.259, %2,51). Yani çarpıklık sensör hacminde değil anomali payında; Bölüm 10.2 tablosundaki dört kusur satırı ve Şekil 6 ile tutarlı.
 
 ## 10.3 Kirli veri tablosu (Adım 6 ve 8)
 
-**Tablo 21 — Kirli veri kararları**
+**Tablo 22 — Kirli veri kararları**
 
 | Kusur | Adet | Ne yaptık | Neden | Alternatif (neden değil) |
 |---|---|---|---|---|
@@ -410,11 +427,11 @@ Akışta kirli kayıt şimdilik filtreleniyor (`akis_hatti.py` içinde TODO: atm
 
 ![Bölge × Türkiye saati: ortalama sıcaklık ve titreşim (T1)](../analiz/grafik_t1_bolge_saat.png)
 
-**Şekil 4 — T1, bölge × günün saati.** Bulgu: tüm 7 bölgede günlük sıcaklık tepesi Türkiye saatiyle 15:00'te ve günlük genlik 8,05–8,17 °C; titreşim ortalaması en yüksek 20:00'de (0,2217), en düşük 11:00'de (0,2068) (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t1_bolge_saat.csv`).
+**Şekil 5 — T1, bölge × günün saati.** Bulgu: tüm 7 bölgede günlük sıcaklık tepesi Türkiye saatiyle 15:00'te ve günlük genlik 8,05–8,17 °C; titreşim ortalaması en yüksek 20:00'de (0,2217), en düşük 11:00'de (0,2068) (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t1_bolge_saat.csv`).
 
 ![Sensör ve model başına anomali oranı (T2)](../analiz/grafik_t2_anomali.png)
 
-**Şekil 5 — T2, anomali sıklığı.** Bulgu: TX-200'ün model düzeyindeki %1,17 oranı (diğer dört model %0,29–0,30) modelin tamamından değil `sensor-060…069` aralığındaki 10 sensörden geliyor (%2,40; tek tek %2,33–2,51); TX-200'ün kalan 14 sensörü %0,29 ile diğer modellerle aynı düzeyde, yüksek grup dışındaki en yüksek sensör %0,42 (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t2_sensor_anomali.csv`).
+**Şekil 6 — T2, anomali sıklığı.** Bulgu: TX-200'ün model düzeyindeki %1,17 oranı (diğer dört model %0,29–0,30) modelin tamamından değil `sensor-060…069` aralığındaki 10 sensörden geliyor (%2,40; tek tek %2,33–2,51); TX-200'ün kalan 14 sensörü %0,29 ile diğer modellerle aynı düzeyde, yüksek grup dışındaki en yüksek sensör %0,42 (`analiz/grafik_bulgulari.md`, `analiz/sonuc_t2_sensor_anomali.csv`).
 - İsteğe bağlı: akış çıktısından dakika başına olay sayısı. **[BEKLİYOR: Ozan, opsiyonel]**
 
 ---
@@ -423,7 +440,7 @@ Akışta kirli kayıt şimdilik filtreleniyor (`akis_hatti.py` içinde TODO: atm
 
 Kırılma noktaları kendi hattımıza özgüdür. "Belirti" sütunu denenen satırlarda **gerçekte gözlenen** sonucu (kanıt dosyasıyla), denenmeyen satırlarda "Denenmedi — beklenen: …" yazar; denenmemiş satır sonuç gibi sunulmaz. Denenen: satır 2 (S3 durdurma), 3 (geç veri %50), 5 (sürücü belleği).
 
-**Tablo 22 — Kırılma noktaları**
+**Tablo 23 — Kırılma noktaları**
 
 | # | Kırılma noktası | Tetikleyen | Belirti (neye bakınca; gözlenen ya da beklenen) | Ne yaparız (üretimde) | Durum / kanıt |
 |---|---|---|---|---|---|
@@ -448,12 +465,12 @@ Kırılma noktaları kendi hattımıza özgüdür. "Belirti" sütunu denenen sat
 
 Kural: proje kodu serbest, beyan zorunlu (hangi araç, hangi adımda, ne kadarı; yönerge [1]).
 
-**Tablo 23 — Yapay zekâ kullanımı**
+**Tablo 24 — Yapay zekâ kullanımı**
 
 | Araç | Adım / iş | Ne kadarı | Kim |
 |---|---|---|---|
 | Claude Code (Claude Opus yönetici; kod ve metni yazan Claude Sonnet alt-ajanları) | `is/a6_kirli.py`, `analiz/z1_olcek.py`, `analiz/grafikler.py`, rapor iskeleti ve derleme (`rapor/rapor.md`, `rapor/eksikler.md`), `analiz/z11-gec05-komutlar.md`, Docker Desktop arıza giderme, `a6_kirli` bellek hatası teşhisi | kodun ve rapor iskeletinin büyük kısmı YZ taslağı; sayılar betik çıktılarından alındı, kararlar ve bulgular Furkan tarafından kontrol edildi (ör. T2 bulgusu düzeltildi). **[BEKLİYOR: Furkan oran onayı (yüzde)]** | Furkan |
-| Claude Code (Claude Opus) | Kit kurulumu ve Windows düzeltmeleri (s3 sağlık denetimi), `is/ortak.py`, Adım 6 (`a6_bicim.py`, `a6_duzen.py`), Adım 8 (`toplu_is.py`, `a8_performans.py`, explain yorumu, Spark UI görüntüleri), Adım 10 (`a10_delta.py`, `a10_kes.py`, `a10_kes.sh`), Z11 S3 deneyi (`z11_s3_durdur.ps1`), Adım 9 servis deposu (`servis_hazirla.py`, `servis_yukle.py`), ölçümlerin ana makinede çalıştırılması, rapor 5.2–5.3, 9.1, Şekil 2–3 ve Z11 S3 satırı, `EKIP_NOTLARI.md` | kodun ve bu bölümlerin metninin tamamına yakını YZ ile yazıldı ve çalıştırıldı; iş sırası ve kararlar Reyhan'ın yönlendirmesiyle; sayılar betik çıktılarından alındı. **[BEKLİYOR: Reyhan oran onayı (yüzde) ve neyi kendisinin doğruladığı]** | Reyhan |
+| Claude Code (Claude Opus) | Kit kurulumu ve Windows düzeltmeleri (s3 sağlık denetimi), `is/ortak.py`, Adım 6 (`a6_bicim.py`, `a6_duzen.py`), Adım 8 (`toplu_is.py`, `a8_performans.py`, explain yorumu, Spark UI görüntüleri), Adım 10 (`a10_delta.py`, `a10_kes.py`, `a10_kes.sh`), Z11 S3 deneyi (`z11_s3_durdur.ps1`), Adım 9 servis deposu (`servis_hazirla.py`, `servis_yukle.py`), Adım 12 pano (`pano.py`), Z0 omurga şeması (`mimari_ciz.py`) ve garanti tablosu, Kafka bölüm hızı ölçümü (`a11_kafka_perf.py`), sunum taslağı (`sunum/sunum.html`), ölçümlerin ana makinede çalıştırılması, rapor 3 (Şekil 1, Tablo 4), 6 (Tablo 15), 5.2–5.3, 9.1–9.2, Şekil 1–4 ve Z11 S3 satırı, `EKIP_NOTLARI.md` | kodun ve bu bölümlerin metninin tamamına yakını YZ ile yazıldı ve çalıştırıldı; iş sırası ve kararlar Reyhan'ın yönlendirmesiyle; sayılar betik çıktılarından alındı. **[BEKLİYOR: Reyhan oran onayı (yüzde) ve neyi kendisinin doğruladığı]** | Reyhan |
 | **[BEKLİYOR: araç adı — Ozan]** | `akis_hatti.py`, `a7_bolumleme.py`, `a11_olc.py`, `adim11-komutlar.md` | **[BEKLİYOR: Ozan]** | Ozan |
 
 Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştır; YZ çıktısı olduğu gibi benimsenmemiştir. **[BEKLİYOR: bütün sayıların `kanit/olcumler.csv` ve `kanit/*.txt` ile son karşılaştırması (Adım 16.5) — Furkan]**
@@ -462,11 +479,11 @@ Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştı
 
 # 13. Katkı beyanı
 
-**Tablo 24 — Katkı beyanı**
+**Tablo 25 — Katkı beyanı**
 
 | Üye | Yaptığı işler | Onay (imza / tarih) |
 |---|---|---|
-| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB; Ozan'ın payından üstlenildi). Teslimler: `is/ortak.py`, `is/a6_bicim.py` + `kanit/a6-bicim.txt`, `is/a6_duzen.py` + `kanit/a6-duzen.txt`, `is/toplu_is.py` + `kanit/explain-*.txt`, `kanit/explain-yorum.md`, `kanit/spark-ui-*.png`, `is/a8_performans.py` + `kanit/a8-performans.txt`, `is/a10_delta.py` + `kanit/a10-delta.txt`, `is/a10_kes.py`, `is/a10_kes.sh` + `kanit/a10-kes-*.txt`, `is/z11_s3_durdur.ps1` + `kanit/kirilma-deneyi-s3-*.txt`, `is/servis_hazirla.py` + `is/servis_yukle.py` + `kanit/servis-mongo.txt`, `kanit/ortam.png`, `kanit/olcumler.csv` (ana makine satırları), rapor 5, 7 ve 9.1 | **[BEKLİYOR: Reyhan onayı]** |
+| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB), Z9 pano ve Z0 şema + garanti tablosu (sahipsiz kalemlerden üstlenildi). Teslimler: `is/ortak.py`, `is/a6_bicim.py` + `kanit/a6-bicim.txt`, `is/a6_duzen.py` + `kanit/a6-duzen.txt`, `is/toplu_is.py` + `kanit/explain-*.txt`, `kanit/explain-yorum.md`, `kanit/spark-ui-*.png`, `is/a8_performans.py` + `kanit/a8-performans.txt`, `is/a10_delta.py` + `kanit/a10-delta.txt`, `is/a10_kes.py`, `is/a10_kes.sh` + `kanit/a10-kes-*.txt`, `is/z11_s3_durdur.ps1` + `kanit/kirilma-deneyi-s3-*.txt`, `is/servis_hazirla.py` + `is/servis_yukle.py` + `kanit/servis-mongo.txt`, `is/pano.py` + `analiz/pano.html` + `kanit/pano-1.png`, `analiz/mimari_ciz.py` + `kanit/mimari.svg` + `kanit/mimari.png` + `kanit/surumler.txt`, `is/a11_kafka_perf.py` + `kanit/a11-kafka-perf.txt`, `sunum/sunum.html` + `sunum/sunum.pdf` (taslak), `kanit/ortam.png`, `kanit/olcumler.csv` (ana makine satırları), rapor 3, 5, 7 ve 9 | **[BEKLİYOR: Reyhan onayı]** |
 | Ozan | Akış ve servis: Z3, Z6, Z8, Z9; Kafka, `akis_hatti.py`, bölümleme, servis deposu/pano | **[BEKLİYOR: Ozan onayı]** |
 | Furkan | Veri kalitesi ve bulgular, rapor: Z1, Z10; Adım 3 (veri sözlüğü, dört soru, KVKK); Z11 `--gec-orani 0.5` deneyi (`analiz/z11-gec05-komutlar.md`; sonuç `kanit/kirilma-deneyi-gec05.txt`) ve bellek hatası (`kanit/kirilma-deneyi-bellek.txt`); Z11 tablosunun derlenmesi. Teslimler: `is/a6_kirli.py` + `kanit/a6-kirli.txt` (ana makine) ve `kanit/a6-kirli-furkan.txt` (kendi makinesinde doğrulama), `analiz/z1_olcek.py` + `kanit/z1-olcek.txt`, `analiz/grafikler.py` + grafik PNG'leri (`analiz/grafik_*.png`), `kanit/kirilma-deneyi-bellek.txt`, `kanit/adim3-ornek-olaylar.txt`, `rapor/rapor.md`, `rapor/eksikler.md` | **[BEKLİYOR: Furkan onayı]** |
 
@@ -483,7 +500,7 @@ Ortak: Z0, Z11. **[BEKLİYOR: katkı beyanının raporun son sayfasında ve SABI
 
 Kaynak: `uretici.py --sablon iot`; Kafka mesajı JSON; `is/akis_hatti.py` içindeki `SEMA`. Kit ve üretici birim yazmıyor (`araclar/uretici.py`, `BOLGE_SICAKLIK` ve iot şablonu); aşağıdakiler kodun ima ettiği birimlerdir. Sıcaklık: bölge tabanları 12–30 ve gündüz/gece sinüsü ±4 olduğundan °C kabul edilir (nem `70 − taban + (s mod 7)` formülüyle, bölge sıcaklığı arttıkça düşen % bağıl nem gibi davranır). Titreşim: üretici birim vermiyor; g (yerçekimi ivmesi) varsayıldı, yalnızca göreli okunmalıdır (normal ≈0,2, anomali 1,5–4,0).
 
-**Tablo 25 — Olay tablosu** (Kafka konusu `sensorler`; `s3://ham/iot/tarih=…/`)
+**Tablo 26 — Olay tablosu** (Kafka konusu `sensorler`; `s3://ham/iot/tarih=…/`)
 
 | Alan | Tip | Anlam | Örnek / aralık (kaynak) |
 |---|---|---|---|
@@ -494,7 +511,7 @@ Kaynak: `uretici.py --sablon iot`; Kafka mesajı JSON; `is/akis_hatti.py` içind
 | `nem` | DOUBLE | bağıl nem | örnekler 46,4–70,0 (`akis-a-ilk-deneme.txt`, pencere maksimumları) |
 | `titresim` | DOUBLE | titreşim şiddeti | normal 0,2–0,32; anomali örneği 2,492 (`sensor-118`) |
 
-**Tablo 26 — Boyut tablosu `sensorler.csv`** (`s3://ham/boyut/iot/`, 200 satır)
+**Tablo 27 — Boyut tablosu `sensorler.csv`** (`s3://ham/boyut/iot/`, 200 satır)
 
 | Alan | Tip | Anlam | Örnek |
 |---|---|---|---|

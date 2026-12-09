@@ -258,6 +258,15 @@ python analiz/z1_olcek.py
 # Rapor 5.2 · Z4 küçük dosya hesabı (1095 gün, z1-olcek.txt'ten) → kanit/a6-kucuk-dosya.txt  (yerel Python)
 python analiz/a6_kucuk_dosya.py
 
+# Z0 omurga şeması → kanit/mimari.svg (yerel Python); PNG: SVG'yi tarayıcıda açıp 1600×900 ekran görüntüsü → kanit/mimari.png
+python analiz/mimari_ciz.py
+
+# Adım 11.1 · Z3 Kafka bölüm hızı (perf-1 ↔ perf-12, 3 tur) → kanit/a11-kafka-perf.txt (yerel Python, Docker açık; ~2 dk)
+python -I is/a11_kafka_perf.py
+
+# Sunum: sunum/sunum.html → PDF (Chrome)
+# "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf=sunum\sunum.pdf sunum\sunum.html
+
 # Adım 8/13 · Z10 iki grafik → analiz/grafik_t1_bolge_saat.png, grafik_t2_anomali.png, grafik_bulgulari.md
 python analiz/grafikler.py
 
@@ -304,6 +313,10 @@ powershell -ExecutionPolicy Bypass -File is\z11_s3_durdur.ps1 -Bicim parquet -Ke
 docker compose --profile servis up -d mongo
 docker compose exec spark spark-submit is/servis_hazirla.py
 docker compose exec araclar python is/servis_yukle.py
+
+# Adım 12 · Z9 pano: MongoDB'den → analiz/pano.html (tarayıcıda açın; sayfa 10 s'de bir yenilenir)
+#          --tur 0: durdurulana kadar 10 s'de bir yeniden üretir (Ctrl+C) · --tur 1: bir kez
+docker compose exec araclar python is/pano.py --aralik 10 --tur 0
 ```
 
 ---

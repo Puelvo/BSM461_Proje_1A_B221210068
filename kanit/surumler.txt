@@ -1,0 +1,24 @@
+# Bileşen sürümleri · ana makine (Reyhan) · 10.12.2026 02.06 · rapor Bölüm 3, Şekil 1 (analiz/mimari_ciz.py)
+
+## docker compose images
+CONTAINER           REPOSITORY            TAG                                     PLATFORM            IMAGE ID            SIZE                CREATED
+bsm461-araclar      bsm461-araclar        2                                       linux/amd64         4da6a132c1fd        192MB               5 hours ago
+bsm461-kafka        apache/kafka          4.0.0                                   linux/amd64         3f7b939115cd        230MB               21 months ago
+bsm461-mongo        mongo                 7.0                                     linux/amd64         9cd8fe3671ec        301MB               25 hours ago
+bsm461-s3           chrislusf/seaweedfs   4.48                                    linux/amd64         4e61d15fd359        194MB               2 months ago
+bsm461-s3-kur       bsm461-araclar        2                                       linux/amd64         4da6a132c1fd        192MB               5 hours ago
+bsm461-spark        apache/spark          3.5.3-scala2.12-java17-python3-ubuntu   linux/amd64         a1f2c9dcecb3        657MB               2 years ago
+
+## spark-defaults.conf (paketler)
+spark.jars.packages     org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.apache.hadoop:hadoop-aws:3.3.4,io.delta:delta-spark_2.12:3.2.1
+
+## kapsayıcıların içinden
+4.0.0
+   /___/ .__/\_,_/_/ /_/\_\   version 3.5.3
+Using Scala version 2.12.18, OpenJDK 64-Bit Server VM, 17.0.12
+db version v7.0.50
+version 30GB 4.48 530be3e37 linux amd64
+python 3.12.16 · confluent-kafka 2.6.1 · librdkafka 2.6.1 · pymongo 4.10.1
+
+## kafka-topics --describe sensorler
+Topic: sensorler	TopicId: EF0nBCDrTy2uykKir5t60A	PartitionCount: 3	ReplicationFactor: 1	Configs: 

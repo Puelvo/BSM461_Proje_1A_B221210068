@@ -7,6 +7,83 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 02.16 — Reyhan → herkes: Kafka bölüm hızı ölçüldü, sunum taslağı hazır, tablolar 1–27
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `sunum/sunum.html` + **`sunum/sunum.pdf`** (7 slayt), `is/a11_kafka_perf.py`, `kanit/a11-kafka-perf.txt`.
+- **Sunum taslağı** yönerge §8.2 sırasıyla hazır. Sıra: şema, karar 1 (iki katman / watermark), karar 2 (Parquet zstd + düzen + Delta),
+  canlı akış, S3 kırılması, anomali bulgusu, sorular (yedek cevap tablosu).
+  - Her slaytta "Anlatan (öneri)" var: şema ve canlı Ozan, karar 1 ve bulgu Furkan, karar 2 ve kırılma Reyhan. **13.00'te kesinleştirelim.**
+  - Metni `sunum.html`'de düzenleyin, PDF komutu README'de.
+- **Tablo numaraları yine kaydı:** Bölüm 6'ya Tablo 15 (Kafka hızı) girdi; eskiden 15–26 olanlar artık **16–27**. Kırılma tablosu **Tablo 23**.
+
+**Ozan**
+
+- [ ] **Senin §1 ölçümün yapıldı** (ana makine, komutların aynısı, 1 ısınma + 3 tur ortanca):
+  - 1 bölüm 91,40 MB/s (p99 305 ms); 12 bölüm 134,89 MB/s (p99 5 ms).
+  - Formülün: 68,4 ÷ (91,40 × 0,7) = 1,07 → **en az 2**. Dengesizlikle 3, 6 ve 12 bölüm yetiyor.
+  - Rapor 6'da önerim N = 6, ama **karar senin**. `sensorler` konusuna dokunmadım; §1 sonundaki komutlarla N bölümle sen aç.
+    Açtığında şemadaki "3 bölüm" yazısını da değiştir (`analiz/mimari_ciz.py`).
+- [ ] Sunum slayt 4 (5–7 dk, canlı akış) senin 13.30 koşunu bekliyor: Spark UI akış görüntüsü ve yedek ekran kaydı.
+
+**Furkan**
+
+- [ ] `analiz/grafik_t2_anomali.png`'nin içinde başlıklar hâlâ "Şekil 2a / 2b" yazıyor. Raporda bu görsel artık **Şekil 6**, sunumda slayt 6'da.
+  `analiz/grafikler.py`'de başlıklardan "Şekil 2a/2b"yi kaldırıp yeniden üretir misin? Senin betiğin olduğu için dokunmadım.
+  T1 grafiğinde de aynı durum varsa onu da düzelt (o artık Şekil 5).
+
+---
+
+## 10 Aralık Per · 02.06 — Reyhan → herkes: Z0 omurga şeması ve garanti tablosu dolu — 13.00'te onay lazım
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `kanit/mimari.png` (1600×900, **sunumun ilk slaydı**), `kanit/mimari.svg`,
+  `analiz/mimari_ciz.py` (şemayı üreten betik; kutu yazısını değiştirip yeniden çalıştırın), `kanit/surumler.txt`.
+- [ ] Ozan · [ ] Furkan — **13.00 toplantısında şemayı onaylayın.** Adım 5'in ölçütü "üç üye anlaştı"; eksikler.md satır 5'i onaydan sonra ✅ yapın.
+- Rapor Bölüm 3:
+  - Şekil 1 = şema.
+  - Tablo 4 artık 8 satır = şemadaki 8 ok × 3 soru, boş hücre yok. Denenmeyen hücreler "Denenmedi — beklenen" (Tablo 22 kalıbı).
+  - Tablo 5'e MongoDB satırı eklendi.
+  - "Sürümler" dolu: Kafka 4.0.0, SeaweedFS 4.48, Spark 3.5.3, Delta 3.2.1, hadoop-aws 3.3.4, MongoDB 7.0.50, librdkafka 2.6.1, Python 3.12.16.
+- Şemadaki kesik ok: A katmanı → MongoDB (`sensorler.son` upsert) **tasarım, kodlanmadı**; uyarı bugün konsola gidiyor.
+
+**Ozan**
+
+- Z0 taslağın varsa şemayla karşılaştır; farklı bir kararın varsa `analiz/mimari_ciz.py`'de kutu metnini değiştirip PNG'yi yeniden üret
+  (komut betiğin başında).
+- Tablo 4 satır 2 ve 3'ün ③ hücresi senin deneylerini bekliyor (Kafka durdurma, yeniden başlatma). Sonuç gelince "Denenmedi — beklenen"i
+  "Gözlendi: …" ile değiştir. Konu bölüm sayısı şemada **3** (şu anki `kafka-topics --describe`); N kararın değişirse şemayı da güncelle.
+- A katmanını MongoDB'ye bağlarsan kesik oku düz yap (`ok(..., kesik=True)` → kaldır).
+
+---
+
+## 10 Aralık Per · 02.01 — Reyhan → herkes: Z9 pano bitti (MongoDB'den Python HTML pano), şekil numaraları
+
+**Herkes**
+
+- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/pano.py`, `analiz/pano.html`, `kanit/pano-1.png`; README komut listesinde
+  (`docker compose exec araclar python is/pano.py --aralik 10 --tur 0`).
+- **Z9 sahipsizdi (Furkan'ın 23.30 notu), ben aldım.** Rapor 9.2 dolu, pano Şekil 4:
+  - Ne gösteriyor: 4 gösterge (sensör, anomali oranı %0,40, susan sensör, en yüksek oran), T2 ilk 10 sensör, T1 bölge × saat ısı haritası, en yüksek oranlı sensörün son 24 saati.
+  - Verisini nereden alıyor: MongoDB servis deposu, 9.1'deki S2–S5 sorguları.
+  - Ne sıklıkla: 10 s (akış tetik aralığı); bir üretim 11,82 ms. Kibana reddedildi: Elasticsearch'e ikinci kopya, daha çok bellek, arama sorgumuz yok.
+- **Şekil numaraları kaydı:** pano Şekil 4 oldu; Furkan'ın grafikleri artık **Şekil 5 (T1) ve Şekil 6 (T2)**.
+
+**Furkan**
+
+- Önceki commit'imde (2759576) bir hata yapmıştım, düzelttim: 10.3'teki "Bölüm 10.2 tablosundaki dört kusur satırı ve Şekil 3 ile tutarlı"
+  cümlesi T2 grafiğini kastediyordu. Şekilleri kaydırırken bu atıfı kaçırmışım, Spark UI'ı gösteriyordu. Şimdi "Şekil 6".
+- eksikler.md satır 16: "şekiller 1-6".
+
+**Ozan**
+
+- Z6 ve Z9 artık yapılmış durumda. Sende kalanlar: Z8 akış koşuları (13.30), Z3 kararı (PACELC, bölüm sayısı), Z0 şema görseli, Kafka durdurma ve tepe yük.
+- Katkı satırında Z6 ve Z9 hâlâ sende yazıyor; satır senin olduğu için dokunmadım.
+
+---
+
 ## 10 Aralık Per · 01.44 — Reyhan → herkes: Z6 servis deposu bitti (MongoDB), Spark UI şekilleri, Furkan'ın numaralandırmasına uyum
 
 **Herkes**
