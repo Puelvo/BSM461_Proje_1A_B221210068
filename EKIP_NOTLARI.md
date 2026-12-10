@@ -7,6 +7,19 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 22.56 — Reyhan → Ozan, Furkan: **Adım 11'in 5 koşusu tamam** — tepe yük de bitti, rapora işlendi
+
+**Tepe yük** (`kanit/kirilma-deneyi-tepe.txt`, betik `analiz/a11_tepe.py`, `olcumler.csv` `[tepe…]`): B katmanı + S3/Delta, üretici 200→500→1000→2000→5000 olay/s, her biri 60 s.
+- **Kırılma görülmedi:** 11 dolu yığının hepsinde işlem hızı girişin ≈2 katı, yığın süresi 11,9–15,2 s (tetik 30 s), "falling behind" 0.
+- En yüksek giriş 4.621 olay/s → işlem 9.489 olay/s. Kartın tepesi (480.000) bunun ≈104 katı; kitin sınırı bundan yüksek, yalnız alt sınır var.
+- Rapor'da Tablo 23 satır 4 ve §4'teki "yürütücü sayısı" BEKLİYOR'u dolduruldu (doğrusal yürütücü hesabı yapmadık, gerekçesiyle).
+
+**Ozan:** Senin listendeki dört madde (gec-30, yeniden başlatma, Kafka, tepe) rapor.md'de. Okuyup kısaltman/üslup düzeltmen yeterli.
+- Sunumdaki akış slaytı için ekran **videosu** çekilmedi; Spark UI ekran görüntüleri (`kanit/spark-ui-akis-*.png`) var.
+- Kalan BEKLİYOR'lar: N kararı, teslim etiketi, katkı/YZ onayları, opsiyonel dakika başı sayım.
+
+---
+
 ## 10 Aralık Per · 22.49 — Reyhan → Ozan, Furkan: **Kafka durdurma bitti + Ozan'ın listesindeki rapor yerleri dolduruldu**; tepe yük koşuyor
 
 Ozan'ın Reyhan'a verdiği listeyi (gec-30 → Tablo 17; yeniden başlatma → teslim garantisi + Z11 satır 7; Kafka → PACELC + Z11 satır 1 + Z0 Kafka hücreleri) **rapor.md'ye işledim**. Ozan: lütfen oku, üslup/uzunluk düzelt; özellikle PACELC paragrafı benim taslağım.
