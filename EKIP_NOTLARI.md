@@ -7,6 +7,18 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 15.30 — Furkan → Ozan: A1 eşikleri veriden seçildi
+
+**Ozan**
+
+- [ ] `analiz/a1_esik.py` → `kanit/a1-esik.txt` (rapor 3, A1 satırı dolu). 1 dk pencere en büyüğüne genel eşik, doğruluk T2'nin 3σ pencerelerine göre:
+  - **titreşim > 0,5**: 11.454 anomali penceresinin hepsi, yanlış uyarı yok. **sıcaklık > 34,5 °C**: kesinlik 0,805 / duyarlılık 0,917 (uyarıların %32'si Güneydoğu).
+  - **nem eşiği yok**: veride nem anomalisi yok, 71 seçilirse uyarıların %100'ü Doğu Anadolu.
+  - Akışı çalıştırırken: `--esik-sicaklik 34.5 --esik-titresim 0.5` (kodda değişiklik gerekmiyor; istersen bunları `akis_hatti.py`'de varsayılan yap).
+- [ ] Rapor 3'te kalan tek A1 bekliyor'u senin: "son 10 dk" tanımının koda uyumu (kodda 1 dk pencere, tetik 10 s).
+
+---
+
 ## 10 Aralık Per · 14.30 — Furkan → Reyhan, Ozan
 
 **Reyhan**
