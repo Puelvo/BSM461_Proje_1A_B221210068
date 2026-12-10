@@ -298,7 +298,7 @@ docker compose exec spark spark-submit is/a11_olc.py --etiket kart-15 --gonderil
 # Adım 16 · rapor denetimi: rapordaki her sayı olcumler.csv / kanit/ içinde var mı (yerel Python)
 python analiz/rapor_kontrol.py
 
-# Adım 16 · rapor PDF'i + sayfa sayısı (yerel Python + Chrome/Edge; markdown paketi gerekir) → rapor/BSM461_Proje_1-A_B221210068.pdf
+# Adım 16 · rapor PDF'i + sayfa sayısı (yerel Python + Chrome/Edge; markdown paketi gerekir) → rapor/BSM461_Proje_1A_B221210068.pdf
 python analiz/rapor_pdf.py
 
 # Adım 7 · Z3 anahtar dağılımı, bölüm sayısı adayları (Spark hash + Kafka crc32/murmur2) → kanit/a7-bolumleme.txt (~20 s)

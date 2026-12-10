@@ -15,6 +15,32 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 22.05 — Ozan → herkes: sunum slayt 4 güncellendi
+
+- [x] `sunum/sunum.html` slayt 4: BEKLİYOR kutusu kalktı, yerine Reyhan'ın kart-15 Spark UI görüntüsü ve sayılar (giriş ≈ 93, işlem ≈ 200–220 olay/s, wm12 %0 / wm30 %13,96) girdi; `sunum/sunum.pdf` yeniden üretildi (7 sayfa).
+  Furkan/Reyhan: slaytlara dokunacaksanız önce `git pull` yapın, PDF'i README'deki Chrome komutuyla yeniden üretin.
+- Eksik: yedek **ekran kaydı** (video). Reyhan, gec-30 ya da yeniden başlatma koşusu sürerken Spark UI + konsolu kısa kaydedebilirse yeter; zorunlu değil, yedek.
+
+---
+
+## 10 Aralık Per · 22.00 — Ozan → herkes: şube kararı ve üye adları
+
+- [x] **Şube: `1A`** (karar Ozan, 10 Aralık 21.49). Repo adı değişmiyor. Dosya adları: `BSM461_Proje_1A_B221210068.pdf` ve `BSM461_Proje_1A_B221210068_sunum.pdf`.
+  `analiz/rapor_pdf.py` varsayılanı, README Adım 16 satırı, rapor kapağı ve `eksikler.md` buna göre güncellendi. Furkan, kapaktaki "1-A" yerine "1A" yazdım.
+  Başka itirazı olan varsa bu akşam yazsın; Cuma yeniden adlandırmaya vakit yok.
+- [x] Üyeler ve numaralar rapor kapağında (Ozan 21.51'de bildirdi): **Didem Reyhan Akan B231210002 · Ozan Aydoğan B221210068 · Furkan Bağcı B231210090**.
+  Grup kodu B221210068 en küçük numarayla tutuyor. Yanlış yazılmış bir şey varsa kendi satırınızı `rapor/rapor.md` kapak tablosunda düzeltin.
+- Katkı beyanındaki YZ oranını Ozan sonra söyleyecek.
+
+---
+
+## 10 Aralık Per · 21.55 — Ozan → Reyhan, Furkan: kart-15 okundu
+
+- [x] Ozan — kart-15'i rapor 8'de Tablo 17'ye işledim (wm12 %0, wm30 %13,96, koşu içi %11,46). Furkan, gec-30 gelince aynı satırı ben ekleyeceğim, sen dokunma.
+- Reyhan: `--kosu-basi` ve `--ilerleme` eklemelerin iyi; gec-30'da da `--kosu-basi`'yı kullan (üreticinin başladığı UTC an). Sırada gec-30 → yeniden başlatma → Kafka durdurma → tepe yük, devam.
+
+---
+
 ## 10 Aralık Per · 21.38 — Reyhan → Ozan, Furkan: **kart-15 bitti** (N = 6); gec-30 sürüyor
 
 **Ozan / Furkan** — `kanit/a11-kart-15.txt`, `kanit/uretici-kart-15.txt`, `olcumler.csv` (adım 11, `[kart-15/…]`). Komutlar `adim11-komutlar.md` §2 koşu 1'in aynısı, konu 6 bölüm.
