@@ -7,6 +7,25 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 22.34 — Reyhan → Ozan, Furkan: **yeniden başlatma bitti** — kayıp 0, çift 0; Kafka durdurma 2. kez koşuyor
+
+**Yeniden başlatma** (§4 aynen: `--watermark-b "3 minutes"`, üretici `--sure 720 --gec-en-fazla-dk 2`, 5. dk'da `pkill -9 -f SparkSubmit`, 1 dk sonra aynı komut):
+- `kanit/a11-yeniden-baslatma.txt`, `kanit/uretici-yeniden-baslatma.txt`, `kanit/a11-yeniden-baslatma-tarihce.txt` (DESCRIBE HISTORY), `olcumler.csv`.
+- Gönderilen 71.116 · Kafka 71.238 (+122 tekrar, 30 kirli). 12 kapanmış pencere: olması gereken **54.312 = sayılan 54.312, eksik 0, fazla 0, iki kez yazılan pencere 0**.
+- Delta sürümleri 0–25 kesintisiz. Yeniden başlayan ilk yığın (11) checkpoint'ten devam edip bekleyen 10.062 olayı işledi.
+- Teslim garantisi cümlesi için: checkpoint (ofset) + Delta'nın yığın başına commit'i + tekrar ayıklama bu deneyde "tam bir kez" sonucunu verdi.
+  Sınır: çöküş iki yığının arasına düştü; yazma ortasında çöküş denenmedi (Delta'nın o durumu Tablo 12'de toplu tarafta denendi).
+
+**Kafka durdurma, 1. deneme — beklenmeyen sonuç (Z11 için iyi malzeme):**
+- 60 sn `docker compose stop kafka` → **akış işi kendiliğinden toparlanmadı, düştü**: Kafka 19:25:02'de geri geldi, Spark 19:25:03'te
+  `TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-N could be determined` (6 bölümün hepsi) →
+  `StreamingQueryException: [STREAM_FAILED] … Task failed 1 times` (yerel kipte görev yeniden denenmiyor).
+- Üretici durmadı, librdkafka arabelleğe aldı (`Connection refused`, `Failed to resolve 'kafka:29092'`), sayısı düzenli arttı.
+- Benim betiğim bir sonraki adımda konuyu silince bu denemenin Kafka verisi gitti; bu yüzden **2. deneme şimdi koşuyor**, bu kez iş düştükten sonra
+  **aynı komutla checkpoint'ten elle yeniden başlatıp** veri kaybı olup olmadığını ölçüyorum. Bitince `kanit/kirilma-deneyi-kafka.txt` iki denemeyi birlikte anlatacak.
+
+---
+
 ## 10 Aralık Per · 22.05 — Reyhan → Ozan, Furkan: **gec-30 bitti**; yeniden başlatma sürüyor
 
 - `kanit/a11-gec-30.txt`, `kanit/uretici-gec-30.txt`, `olcumler.csv` (`[gec-30/…]`). Gönderilen 147.951.
