@@ -280,6 +280,9 @@ python -I is/a11_kafka_perf.py
 #   (yerel Python, pandas + matplotlib; girdisi analiz/sonuc_t1_*.csv ve sonuc_t2_*.csv: depoda var, aşağıdaki Adım 8 toplu_is.py yeniden üretir)
 python analiz/grafikler.py
 
+# A1 · akış uyarı eşikleri veriden (yerel Python + pandas; grubun verisini Docker'sız %TEMP%'e üretir, ilk koşu ~1,5 dk) → kanit/a1-esik.txt
+python analiz/a1_esik.py --olcumsuz
+
 # Adım 16 · rapor denetimi: rapordaki her sayı olcumler.csv / kanit/ içinde var mı (yerel Python)
 python analiz/rapor_kontrol.py
 
