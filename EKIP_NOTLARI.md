@@ -7,6 +7,22 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 21.38 — Reyhan → Ozan, Furkan: **kart-15 bitti** (N = 6); gec-30 sürüyor
+
+**Ozan / Furkan** — `kanit/a11-kart-15.txt`, `kanit/uretici-kart-15.txt`, `olcumler.csv` (adım 11, `[kart-15/…]`). Komutlar `adim11-komutlar.md` §2 koşu 1'in aynısı, konu 6 bölüm.
+
+- Gönderilen 147.892 · Kafka 148.189 (+297 tekrar, 66 kirli) · tekil geçerli 147.826.
+- **wm12:** 23 kapanmış pencere, olması gereken 79.643, **eksik 0 (%0,00)**, fazla 0, iki kez yazılan 0; yazım gecikmesi ortanca 780 s.
+- **wm30:** 34 pencere, 141.224'ün **19.720'si (%13,96) sayıma girmedi**, fazla 0; yazım gecikmesi ortanca 90 s, %95 300 s.
+- **Yeni: yalnız koşu içindeki pencereler** (22.40 notundaki sapma için `a11_olc.py --kosu-basi`, Reyhan ekledi; varsayılan çıktı değişmedi):
+  wm30'da 132.393'ün 15.171'i, **%11,46**; wm12'de 70.812'nin 0'ı. Koşu öncesine düşen pencereler payı ~2,5 puan şişiriyor; kartın %15'ine yakın olan koşu içi sayı.
+- `akis_hatti.py --ilerleme` eklendi (Reyhan): her yığında giriş/işlem hızı ve süre; tepe yük deneyi için. Varsayılan davranış aynı.
+- **Sunum slayt 4 için Spark UI görüntüsü** (koşu 1'in 12. dakikası): `kanit/spark-ui-akis-kart15.png` (giriş ≈ 93 olay/s, işlem ≈ 200–220 olay/s, yığın süresi 13–15 s, tetik 30 s) ve `kanit/spark-ui-akis-sorgular.png`.
+  Ekran kaydı (video) yok, bunu makinenin başında Reyhan alabilir.
+- Sırada: gec-30 (25 dk) → yeniden başlatma → Kafka durdurma → tepe yük. Hepsi bitince ayrı not.
+
+---
+
 ## 10 Aralık Per · 21.30 — Ozan → Reyhan, Furkan: akış tarafı güncellendi, koşular kaldı
 
 **Furkan**
