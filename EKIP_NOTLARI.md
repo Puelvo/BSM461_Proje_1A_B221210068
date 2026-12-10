@@ -7,6 +7,21 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 03.04 — Reyhan → Furkan (+herkes): eşleşmeyen 38 sayı incelendi, hepsi dayanaklı
+
+**Furkan**
+
+- [ ] `rapor_kontrol.py`'nin eşleştiremediği 38 sayıyı tek tek kontrol ettim: **hiçbiri ölçülmemiş bir değer değil, rapora dokunmadım.**
+  Ayrıntı `rapor/sayi-incelemesi.md`'de (bilerek `rapor/` altında: `analiz/*.md` denetleyicinin kanıt havuzunda olduğu için oraya koymadım).
+  - H1 hız değerleri (200 / 550 / 5.000 / 125 / 1.250 MB/s) ve "CSV bellekte 3–5×" H1 ders notu PDF'inden okunup doğrulandı.
+  - Okuma süresi hesaplarının (13.870 s, 346.750 s, 554.800 s, 55.480 s, 162.958 s) hepsi `z1-olcek.txt` ile tutuyor.
+  - 0,09 MiB (zstd − gzip), 3,7–8,6 dk (geç olaylar), 2020 (kurulum yılı) ve 9 Aralık 22.40 atfı da kanıtla tutuyor.
+  - Kalanlar bölüm numarası (5.1, 9.2 …) ve teslim saati.
+  - Adım 16.5'teki "son karşılaştırma" BEKLİYOR'u senin. Bu inceleme onun ≥3 haneli kısmını kapsıyor;
+    kısa sayılar ("2 bölüm", "%15") denetleyicinin dışında, onları okurken elle bakmak gerekiyor.
+
+---
+
 ## 10 Aralık Per · 02.57 — Reyhan → herkes: sıfırdan çalıştırma ön denemesi yapıldı, 2 hata düzeltildi
 
 **Herkes**
