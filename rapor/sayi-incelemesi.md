@@ -1,6 +1,6 @@
 # Rapor sayı denetimi — eşleşmeyen 38 sayının tek tek incelemesi
 
-10 Aralık Per, 03.10 · Reyhan + Claude Code · `python -I analiz/rapor_kontrol.py` → eşleşen 546 · eşleşmeyen 38 (commit 7718f01).
+10 Aralık Per, 03.04 · Reyhan + Claude Code · `python -I analiz/rapor_kontrol.py` → eşleşen 546 · eşleşmeyen 38 (commit 7718f01).
 
 Bu dosya bilerek `rapor/` altında: denetleyici `kanit/*.md` ve `analiz/*.md`'yi kanıt sayar. Buraya yazılan sayılar
 denetleyiciyi "eşleşti"ye çevirmez, yalnızca neden eşleşmediklerini açıklar.
