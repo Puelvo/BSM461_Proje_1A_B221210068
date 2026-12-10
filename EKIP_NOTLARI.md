@@ -7,6 +7,21 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 03.08 — Reyhan → Furkan: ön toplama ölçüldü (rapor 4, 100× satırı)
+
+**Furkan**
+
+- [ ] Rapor 4'teki "ön toplama hacmi kaç kat düşürür" BEKLİYOR'u ölçümle doldurdum (opsiyoneldi):
+  `is/a4_on_toplama.py` → `kanit/a4-on-toplama.txt`, `olcumler.csv` adım 4 Z1.
+  - Delta tablosundan 1 dakikalık sensör özeti (olay sayısı + sıcaklık/nem/titreşim ort/min/max), ham ile aynı biçimde (Parquet zstd, gün başına 1 dosya).
+  - Satır 2.992.700 → 2.108.042 (**1,42 kat**), boyut 30,22 → 29,01 MiB (**1,04 kat**). Sebep: veri seyrek, sensör×dakika başına 0,742 olay.
+  - Kart hızında düşüş sensör sayısına bağlı (3.600.000 ÷ sensör sayısı, hesap): 10.000 sensörde en çok ≈ 360 kat.
+    Kart sensör sayısı vermediği için bunu "hesap" diye yazdım.
+  - Bedel de yazıldı: olay başına 3σ anomalisi (T2) özetten tam hesaplanamıyor.
+  - Senin bölümün olduğu için cümleye bir bak; istersen kısalt. `rapor_kontrol` 558 eşleşen / 38 eşleşmeyen (önceki 38'in aynısı).
+
+---
+
 ## 10 Aralık Per · 03.04 — Reyhan → Furkan (+herkes): eşleşmeyen 38 sayı incelendi, hepsi dayanaklı
 
 **Furkan**

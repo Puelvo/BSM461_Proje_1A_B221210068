@@ -261,6 +261,9 @@ docker compose exec spark spark-submit --driver-memory 2g is/a6_kirli.py
 # Adım 4 · Z1 ölçek hesabı (olcumler.csv + senaryo kartından) → kanit/z1-olcek.txt  (yerel Python, Docker gerekmez)
 python analiz/z1_olcek.py
 
+# Rapor 4 · Z1 ön toplama: 1 dk sensör özeti hacmi kaç kat düşürür → kanit/a4-on-toplama.txt (~1 dk; girdi tablolar/iot)
+docker compose exec spark spark-submit is/a4_on_toplama.py
+
 # Rapor 5.2 · Z4 küçük dosya hesabı (1095 gün, z1-olcek.txt'ten) → kanit/a6-kucuk-dosya.txt  (yerel Python)
 python analiz/a6_kucuk_dosya.py
 
