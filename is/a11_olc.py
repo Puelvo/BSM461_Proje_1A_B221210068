@@ -30,6 +30,9 @@ ap.add_argument("--gonderilen", type=int, default=None, help="üreticinin yazdı
 ap.add_argument("--tablo", action="append", help="ad=yol (birden çok verilebilir); varsayılan: wm12 ve wm30 tabloları")
 ap.add_argument("--temizle", action="store_true", help="deney tablolarını ve checkpoint'leri sil, çık")
 ap.add_argument("--pencere", default="1 minute")
+ap.add_argument("--kosu-basi", default=None,
+                help="(Reyhan ekledi) üreticinin başladığı an, UTC ISO (ör. 2026-12-10T01:20:00). Verilirse ayrıca yalnız "
+                     "bu andan sonra BAŞLAYAN pencereler karşılaştırılır: koşu öncesine düşen geç olayların pencereleri dışarıda kalır")
 a = ap.parse_args()
 
 spark = oturum("a11-olc")
@@ -121,6 +124,19 @@ for ad, yol in tablolar.items():
           f"  yazım gecikmesi (pencere sonu → yazım): ortanca {gecikme[0]:.0f} s · %95 {gecikme[1]:.0f} s",
           f"  Delta sürüm sayısı           : {surum}"]
     p = f"[{a.etiket}/{ad}]"
+    if a.kosu_basi:
+        # Koşu öncesine düşen pencereler yalnız geç olaylardan oluşur ve kısa watermark'ta hemen kapanır;
+        # payı şişirir (EKIP_NOTLARI 9 Aralık 22.40). Burada yalnız koşu içindeki pencereler:
+        ilk_bitis = F.to_timestamp(F.lit(a.kosu_basi)) + F.expr(f"INTERVAL {a.pencere}")
+        k2 = kar.where(F.col("bitis") >= ilk_bitis).agg(
+            F.sum("beklenen"), F.sum("sayilan"), F.sum(F.greatest(F.col("fark"), F.lit(0))), F.count("*")).first()
+        bek2, say2, eksik2, n2 = [int(x or 0) for x in k2]
+        pay2 = 100 * eksik2 / bek2 if bek2 else 0.0
+        s += [f"  — yalnız koşu içindeki pencereler (başlangıç ≥ {a.kosu_basi} UTC): {n2} pencere",
+              f"    olması gereken {bek2} · sayılan {say2} · eksik {eksik2} (%{pay2:.2f})"]
+        olcum_yaz("11", BIL, f"{p} koşu içi: olması gereken olay", bek2, "olay", betik=BETIK, not_=f"{n2} pencere, başlangıç ≥ {a.kosu_basi} UTC")
+        olcum_yaz("11", BIL, f"{p} koşu içi: sayıma girmeyen olay", eksik2, "olay", betik=BETIK)
+        olcum_yaz("11", BIL, f"{p} koşu içi: sayıma girmeyen pay", pay2, "%", betik=BETIK)
     olcum_yaz("11", BIL, f"{p} kapanmış pencerelerde olması gereken olay", bek, "olay", betik=BETIK, not_=f"{pencere_n} pencere")
     olcum_yaz("11", BIL, f"{p} sayılan olay", say, "olay", betik=BETIK)
     olcum_yaz("11", BIL, f"{p} sayıma girmeyen olay", eksik, "olay", betik=BETIK)

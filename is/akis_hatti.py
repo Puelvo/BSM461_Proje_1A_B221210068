@@ -37,6 +37,8 @@ ap.add_argument("--deney-watermark", default=None,
                 help="watermark deneyi: aynı olaylar bu watermark ile ikinci bir Delta tablosuna da yazılır "
                      "(s3a://islenmis/akis/iot_deney_wm/) — tek işte iki watermark karşılaştırılır")
 ap.add_argument("--sayac", action="store_true", help="Kafka'dan okunan ham olay sayısını da yaz (watermark deneyi için)")
+ap.add_argument("--ilerleme", action="store_true",
+                help="(Reyhan ekledi, tepe yük deneyi) her yığından sonra giriş/işlem hızı ve yığın süresini ILERLEME satırı olarak yaz")
 a = ap.parse_args()
 
 KONU = "sensorler"
@@ -144,5 +146,24 @@ if a.sayac:
     sorgular.append(
         sayac.writeStream.queryName("sayac").outputMode("update").format("console")
         .trigger(processingTime="10 seconds").start())
+
+if a.ilerleme:
+    # Spark UI'daki "Input Rate / Process Rate / Batch Duration" ile aynı değerler (StreamingQuery.lastProgress)
+    import json, threading, time
+
+    def ilerleme_yaz():
+        son = {}
+        while True:
+            time.sleep(3)
+            for q in spark.streams.active:
+                p = q.lastProgress
+                if p and son.get(q.name) != p["batchId"]:
+                    son[q.name] = p["batchId"]
+                    print("ILERLEME " + json.dumps({
+                        "sorgu": q.name, "yigin": p["batchId"], "zaman": p["timestamp"], "satir": p["numInputRows"],
+                        "giris_hizi": p.get("inputRowsPerSecond"), "islem_hizi": p.get("processedRowsPerSecond"),
+                        "sure_ms": p["durationMs"].get("triggerExecution")}), flush=True)
+
+    threading.Thread(target=ilerleme_yaz, daemon=True).start()
 
 spark.streams.awaitAnyTermination()
