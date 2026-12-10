@@ -290,3 +290,17 @@ zaman,adim,bilesen,olcum,deger,birim,tekrar,tum_degerler,makine,betik,not
 2026-12-10 22:20:02,11,Z8,[yeniden-baslatma/b] ayıklanamayan tekrar (fazla sayım),0,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
 2026-12-10 22:20:02,11,Z8,[yeniden-baslatma/b] aynı pencere iki kez yazılmış,0,satır,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
 2026-12-10 22:20:02,11,Z8,[yeniden-baslatma/b] yazım gecikmesi ortanca,240.005,s,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:35,11,Z8,[kafka-durdurma] üreticinin bildirdiği gönderilen,59190,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:35,11,Z8,[kafka-durdurma] Kafka'daki mesaj,59309,mesaj,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:35,11,Z8,[kafka-durdurma] Kafka'da kirli kayıt,27,mesaj,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:35,11,Z8,[kafka-durdurma] Kafka'da tekrar,119,mesaj,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,bütün alanları aynı olan satırlar
+2026-12-10 22:47:45,11,Z8,[kafka-durdurma/b] koşu içi: olması gereken olay,35408,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,"6 pencere, başlangıç ≥ 2026-12-10T19:34:10 UTC"
+2026-12-10 22:47:45,11,Z8,[kafka-durdurma/b] koşu içi: sayıma girmeyen olay,0,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:45,11,Z8,[kafka-durdurma/b] koşu içi: sayıma girmeyen pay,0.0,%,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:46,11,Z8,[kafka-durdurma/b] kapanmış pencerelerde olması gereken olay,41401,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,9 pencere
+2026-12-10 22:47:46,11,Z8,[kafka-durdurma/b] sayılan olay,41401,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:46,11,Z8,[kafka-durdurma/b] sayıma girmeyen olay,0,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:46,11,Z8,[kafka-durdurma/b] sayıma girmeyen pay,0.0,%,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:46,11,Z8,[kafka-durdurma/b] ayıklanamayan tekrar (fazla sayım),0,olay,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:46,11,Z8,[kafka-durdurma/b] aynı pencere iki kez yazılmış,0,satır,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,
+2026-12-10 22:47:46,11,Z8,[kafka-durdurma/b] yazım gecikmesi ortanca,240.007,s,1,,"Reyhan · MONSTER ABRA A5 · i7-11800H 8c/16t · 32 GB (Docker 15,5 GB)",is/a11_olc.py,

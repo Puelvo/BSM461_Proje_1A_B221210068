@@ -7,6 +7,23 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 22.49 — Reyhan → Ozan, Furkan: **Kafka durdurma bitti + Ozan'ın listesindeki rapor yerleri dolduruldu**; tepe yük koşuyor
+
+Ozan'ın Reyhan'a verdiği listeyi (gec-30 → Tablo 17; yeniden başlatma → teslim garantisi + Z11 satır 7; Kafka → PACELC + Z11 satır 1 + Z0 Kafka hücreleri) **rapor.md'ye işledim**. Ozan: lütfen oku, üslup/uzunluk düzelt; özellikle PACELC paragrafı benim taslağım.
+
+**Kafka durdurma** (`kanit/kirilma-deneyi-kafka.txt` iki denemeyi birlikte anlatıyor; `kanit/a11-kafka-durdurma.txt`, `kanit/uretici-kafka-durdurma.txt`, `olcumler.csv` etiket `kafka-durdurma`):
+- 60 s `docker compose stop kafka`. Üretici durmadı, bellekte tuttu: gönderilen 59.190 + 119 tekrar = Kafka'da 59.309 → **kayıp 0**.
+- Akış işi **zamanlamaya bağlı**: 1. denemede yığın Kafka'yı 60 s'den uzun bekledi → `TimeoutException` → `STREAM_FAILED`, iş **düştü**.
+  2. denemede yığın 71 s sürüp tamamlandı, iş **sürdü** (sonraki yığın biriken 8.870 olay).
+- Sonra checkpoint'ten yeniden başlatma: 9 pencere, 41.401 olay, **eksik 0, fazla 0, çift 0**.
+- PACELC sonucu: veri yolu **PC/EC**, A katmanı bilinçli **EL** istisnası.
+
+**Rapor'da değişen yerler:** Tablo 4 satır 2 ve 3 (Z0), §8 PACELC paragrafı, Tablo 17 gec-30 satırı + "Ne gördük" cümlesi, yeniden başlatma/teslim garantisi paragrafı, Tablo 23 satır 1 ve 7, Kafka durdurma anlatımı. `rapor_kontrol.py`: eşleşmeyen sayı artmadı (36, hepsi `sayi-incelemesi.md`'deki eski açıklamalı sayılar).
+
+**Kalan BEKLİYOR (bana düşmeyenler):** N kararı (Ozan), §4 yürütücü sayısı satırı (tepe yükten sonra bakacağım), teslim etiketi, katkı onayları.
+
+---
+
 ## 10 Aralık Per · 22.34 — Reyhan → Ozan, Furkan: **yeniden başlatma bitti** — kayıp 0, çift 0; Kafka durdurma 2. kez koşuyor
 
 **Yeniden başlatma** (§4 aynen: `--watermark-b "3 minutes"`, üretici `--sure 720 --gec-en-fazla-dk 2`, 5. dk'da `pkill -9 -f SparkSubmit`, 1 dk sonra aynı komut):
