@@ -1,0 +1,122 @@
+# Z11 kırılma deneyi 1 — Kafka'yı durdurma (adim11-komutlar.md §5), ana makine, konu `sensorler` 6 bölüm, RF=1
+# Akış: akis_hatti.py --ilerleme --katman b --cikti s3 --watermark-b "3 minutes" (tetik 30 s)
+# Üretici: uretici.py --hiz 100 --sure 600 --gec-en-fazla-dk 2 (acks=all, idempotent); 3. dakikada `docker compose stop kafka`, 60 s sonra `start`
+# Saatler UTC (Türkiye = UTC+3). Ölçüm: a11_olc.py --etiket kafka-durdurma (2. deneme; olcumler.csv). Kayıtların ham hâli aşağıda kısaltılmadan alıntılandı.
+
+## ÖZET
+1. deneme: iş DÜŞTÜ. Kesinti başında (19:24:00) başlayan yığın, Kafka'nın dönüşünü (19:25:02) 60 s'den uzun bekledi;
+   19:25:03'te 6 bölümün hepsi için `TimeoutException: Timeout of 60000ms expired before the position … could be determined`,
+   görev yerel kipte bir kez denendiği için sorgu `STREAM_FAILED` ile sonlandı. Elle yeniden başlatılması gerekirdi.
+   (Betik sonraki adımda konuyu sildiği için bu denemenin Kafka sayımı ve kurtarması ölçülemedi.)
+2. deneme: iş DÜŞMEDİ. Kesintinin 20. saniyesinde (19:37:30) başlayan yığın 71 s sürdü ("falling behind" uyarısı),
+   Kafka dönünce (19:38:11) tamamlandı; sonraki yığın biriken 8.870 olayı işledi. Üretici bitince iş durduruldu ve aynı komutla
+   checkpoint'ten yeniden başlatıldı (kurtarma adımı); a11_olc: kesintiyi kapsayan 9 kapanmış pencerede eksik 0, fazla 0, çift 0.
+Üretici iki denemede de durmadı: librdkafka bağlantı hatalarını yazıp olayları arabellekte tuttu, Kafka dönünce gönderdi.
+   2. deneme: gönderilen 59.190 + tekrar 119 = Kafka'daki 59.309 mesaj → üreticiden Kafka'ya kayıp 0.
+Ayıran şey zamanlama: Spark'ın Kafka tüketicisi ofset konumunu en çok 60 s bekliyor (default.api.timeout.ms); yığın Kafka'nın
+   dönüşünü 60 s'den uzun beklerse iş düşüyor. 60 s'lik kesinti bu eşiğin tam üstünde; 1. denemede 63 s, 2. denemede ≈41 s bekledi.
+
+## 1. DENEME (19:21–19:33)
+[2026-12-10T18:11:16 UTC] akış işi başladı (kart-15): --katman b --cikti s3 --deney-watermark 30 seconds
+[2026-12-10T18:11:16 UTC] üretici başlıyor (koşu başı 2026-12-10T18:11:16 UTC)
+[2026-12-10T18:37:25 UTC] akış işi durduruldu
+[2026-12-10T18:38:39 UTC] akış işi başladı (gec-30): --katman b --cikti s3 --deney-watermark 30 seconds
+[2026-12-10T18:38:39 UTC] üretici başlıyor (koşu başı 2026-12-10T18:38:39 UTC)
+[2026-12-10T19:04:48 UTC] akış işi durduruldu
+[2026-12-10T19:05:59 UTC] akış işi başladı (yb1): --katman b --cikti s3 --watermark-b 3 minutes
+[2026-12-10T19:12:30 UTC] akış işi başladı (yb2): --katman b --cikti s3 --watermark-b 3 minutes
+
+### akış işi (--ilerleme), kesinti öncesi son yığınlar
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 3, "zaman": "2026-12-10T19:22:30.000Z", "satir": 2941, "giris_hizi": 98.03333333333333, "islem_hizi": 298.8213777687462, "sure_ms": 9842}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 4, "zaman": "2026-12-10T19:23:00.000Z", "satir": 2955, "giris_hizi": 98.5, "islem_hizi": 289.25215348472983, "sure_ms": 10216}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 5, "zaman": "2026-12-10T19:23:30.000Z", "satir": 2958, "giris_hizi": 98.6, "islem_hizi": 207.1718728113181, "sure_ms": 14278}
+
+### akış işi hatası
+org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-5 could be determined
+org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-4 could be determined
+org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-1 could be determined
+org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-2 could be determined
+org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-3 could be determined
+org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-0 could be determined
+pyspark.errors.exceptions.captured.StreamingQueryException: [STREAM_FAILED] Query [id = c1efcd95-4ad3-41b9-877f-ce21cf1a2f2c, runId = 0cef2d15-38ab-4430-95b1-350598be0eac] terminated with exception: Job aborted due to stage failure: Task 1 in stage 42.0 failed 1 times, most recent failure: Lost task 1.0 in stage 42.0 (TID 475) (730f0a3fd733 executor driver): org.apache.kafka.common.errors.TimeoutE
+
+### üretici (librdkafka) bağlantı satırları
+%6|1796930640.804|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 180189ms in state UP)
+%3|1796930640.970|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT)
+%3|1796930641.133|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+%4|1796930671.876|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connection setup timed out in state CONNECT (after 30033ms in state CONNECT)
+%3|1796930675.867|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 3990ms in state CONNECT)
+%3|1796930679.992|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 3124ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1796930705.092|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT)
+%3|1796930715.092|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+
+### a11_olc (konu silinmeden önce)
+# is/a11_olc.py · kafka-durdurma
+üreticinin 'gönderilen' sayısı : 59187
+Kafka'daki mesaj               : 59297
+  kirli (anahtar/zaman boş)    : 28
+  tekrar (bütün alanları aynı) : 110
+  tekil geçerli olay           : 59159
+
+[b] s3a://islenmis/akis/iot_dogruluk/
+  tablo boş — henüz kapanmış pencere yok (watermark koşudan uzun mu?), karşılaştırma yapılmadı
+
+## 2. DENEME (19:34–19:48)
+[2026-12-10T19:34:10 UTC] akış işi başladı (kafka2a)
+[2026-12-10T19:37:10 UTC] docker compose stop kafka
+[2026-12-10T19:38:11 UTC] docker compose start kafka
+[2026-12-10T19:38:36 UTC] kafka sağlık: healthy
+[2026-12-10T19:40:50 UTC] akış işi çalışıyor mu (kafka döndükten ~2 dk sonra): evet
+[2026-12-10T19:44:11 UTC] üretici bitti, gönderilen 59190
+[2026-12-10T19:44:17 UTC] KURTARMA: aynı komutla yeniden başlat (checkpoint'ten)
+[2026-12-10T19:44:47 UTC] akış işi başladı (kafka2b)
+[2026-12-10T19:47:23 UTC] akış işi durduruldu
+[2026-12-10T19:47:46 UTC] BİTTİ
+
+### akış işi (--ilerleme), kesinti çevresi
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 4, "zaman": "2026-12-10T19:36:00.000Z", "satir": 2952, "giris_hizi": 98.4, "islem_hizi": 205.6999512229113, "sure_ms": 14351}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 5, "zaman": "2026-12-10T19:36:30.000Z", "satir": 2864, "giris_hizi": 95.46666666666667, "islem_hizi": 213.93889594382608, "sure_ms": 13387}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 6, "zaman": "2026-12-10T19:37:00.000Z", "satir": 2957, "giris_hizi": 98.56666666666666, "islem_hizi": 236.05013171549456, "sure_ms": 12527}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 7, "zaman": "2026-12-10T19:37:30.000Z", "satir": 1088, "giris_hizi": 36.266666666666666, "islem_hizi": 15.266104477402516, "sure_ms": 71269}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 8, "zaman": "2026-12-10T19:38:41.271Z", "satir": 8870, "giris_hizi": 124.45454673008658, "islem_hizi": 663.4255796559462, "sure_ms": 13370}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 9, "zaman": "2026-12-10T19:39:00.000Z", "satir": 1874, "giris_hizi": 100.05873244700732, "islem_hizi": 149.0021467758607, "sure_ms": 12577}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 10, "zaman": "2026-12-10T19:39:30.000Z", "satir": 2962, "giris_hizi": 98.73333333333333, "islem_hizi": 189.5437384014846, "sure_ms": 15627}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 11, "zaman": "2026-12-10T19:40:00.001Z", "satir": 2960, "giris_hizi": 98.66337788740375, "islem_hizi": 212.81184844345387, "sure_ms": 13909}
+19:38:41 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 30000 milliseconds, but spent 71270 milliseconds
+
+### kurtarma: aynı komutla yeniden başlatma (checkpoint'ten), ilk yığınlar
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 19, "zaman": "2026-12-10T19:44:28.076Z", "satir": 2974, "giris_hizi": 0.0, "islem_hizi": 196.83632272155668, "sure_ms": 15108}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 20, "zaman": "2026-12-10T19:44:43.197Z", "satir": 1085, "giris_hizi": 71.754513590371, "islem_hizi": 81.40145547302873, "sure_ms": 13329}
+ILERLEME {"sorgu": "b_dogruluk", "yigin": 21, "zaman": "2026-12-10T19:45:00.000Z", "satir": 0, "giris_hizi": 0.0, "islem_hizi": 0.0, "sure_ms": 13541}
+
+### üretici (librdkafka) bağlantı satırları
+%4|1796931250.741|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+%6|1796931430.776|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 180044ms in state UP)
+%3|1796931431.094|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT)
+%3|1796931431.321|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+%4|1796931462.121|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connection setup timed out in state CONNECT (after 30032ms in state CONNECT)
+%3|1796931469.253|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 7132ms in state CONNECT)
+%3|1796931477.538|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 7284ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1796931490.653|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Temporary failure in name resolution (after 8002ms in state CONNECT)
+%3|1796931494.771|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 3118ms in state CONNECT)
+%3|1796931495.772|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT)
+
+### a11_olc --etiket kafka-durdurma
+# is/a11_olc.py · kafka-durdurma
+üreticinin 'gönderilen' sayısı : 59190
+Kafka'daki mesaj               : 59309
+  kirli (anahtar/zaman boş)    : 27
+  tekrar (bütün alanları aynı) : 119
+  tekil geçerli olay           : 59163
+
+[b] s3a://islenmis/akis/iot_dogruluk/
+  kapanmış pencere (≤ 2026-12-10 19:41:00)  : 9
+  olması gereken               : 41401
+  sayılan                      : 41401
+  eksik (sayıma girmeyen)      : 0  (%0.00)
+  fazla (ayıklanamayan tekrar) : 0
+  Delta satırı / ayrık anahtar : 1719 / 1719  → aynı pencere iki kez yazılmış: 0
+  yazım gecikmesi (pencere sonu → yazım): ortanca 240 s · %95 281 s
+  Delta sürüm sayısı           : 22
+  — yalnız koşu içindeki pencereler (başlangıç ≥ 2026-12-10T19:34:10 UTC): 6 pencere
+    olması gereken 35408 · sayılan 35408 · eksik 0 (%0.00)
