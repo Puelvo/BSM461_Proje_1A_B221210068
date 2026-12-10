@@ -11,9 +11,9 @@
 | Alan | Değer |
 |---|---|
 | Grup kodu | B221210068 (üç üyenin en küçük öğrenci numarası) |
-| Şube | **1-A** (SABIS'teki yazım). Depo adı `BSM461_Proje_1A_B221210068`; yönergedeki `<şube>` kalıbıyla dosya adları `BSM461_Proje_1-A_B221210068.pdf` olmalı mı — ekip kararı **[BEKLİYOR: herkes]** |
+| Şube | **1A** (ekip kararı, 10 Aralık). Depo adı `BSM461_Proje_1A_B221210068`; teslim dosyaları `BSM461_Proje_1A_B221210068.pdf` ve `BSM461_Proje_1A_B221210068_sunum.pdf` |
 | Şablon | 3 — IoT sensör telemetrisi ve anomali (`--sablon iot`, Kafka konusu `sensorler`) |
-| Üyeler | Reyhan **[BEKLİYOR: soyad, öğrenci no — Reyhan]** · Ozan **[BEKLİYOR: soyad, öğrenci no — Ozan]** · Furkan **[BEKLİYOR: soyad, öğrenci no — Furkan]** |
+| Üyeler | Didem Reyhan Akan (B231210002) · Ozan Aydoğan (B221210068) · Furkan Bağcı (B231210090) |
 | Kod deposu | https://github.com/Puelvo/BSM461_Proje_1A_B221210068 |
 | Teslim etiketi / commit | `teslim` → **[BEKLİYOR: `git rev-parse teslim` çıktısı, 11 Aralık 23.59'dan önce — Herkes]** |
 | Ölçüm makinesi (ana) | MONSTER ABRA A5 · i7-11800H 8 çekirdek/16 iş parçacığı · 32 GB RAM (Docker'a 15,5 GB, 16 CPU) · Windows 11 Pro · Docker 29.6.2 / WSL 2 (`kanit/ortam.txt`); resmi ölçümler (Reyhan) |
@@ -301,11 +301,11 @@ Kirli veri kararları Bölüm 10.3'te, grafikler Bölüm 10.4'te.
 
 **Geç veri gözlemi:** ilk yığında `sensor-074`'ün `son_gorulme`'si 19:03:04, ötekiler ≈19:06 → ~3 dk geride (`kanit/akis-a-ilk-deneme.txt`).
 
-**Tablo 17 — Watermark deneyi** (kart %15 ↔ `--gec-orani 0.3`, her biri 25 dk; `analiz/adim11-komutlar.md` §2; ölçülmedi, yalnızca %50 koşusu için Tablo 23 satır 3)
+**Tablo 17 — Watermark deneyi** (kart %15 ↔ `--gec-orani 0.3`, her biri 25 dk; `analiz/adim11-komutlar.md` §2; kart-15 ölçüldü (`kanit/a11-kart-15.txt`), gec-30 sürüyor; %50 koşusu için Tablo 23 satır 3)
 
 | Koşu | Gönderilen | Kafka'daki mesaj | wm12 sayıma girmeyen (%) | wm30 sayıma girmeyen (%) |
 |---|---|---|---|---|
-| kart-15 | **[BEKLİYOR: Ozan/Reyhan — `a11_olc.py --etiket kart-15`]** | | | |
+| kart-15 | 147.892 | 148.189 (+297 tekrar, 66 kirli) | 0 / 79.643 (%0,00) | 19.720 / 141.224 (%13,96); yalnız koşu içindeki pencerelerde 15.171 / 132.393 (%11,46) |
 | gec-30 | **[BEKLİYOR: Ozan/Reyhan — `a11_olc.py --etiket gec-30`]** | | | |
 
 Gönderilen ↔ Kafka farkı: tekrar + kirli kayıt (2 dk betik sınamasında +18 tekrar, 7 kirli: `kanit/a11-deneme-2dk.txt`; **bu sınama rapor sonucu değildir**, satırları olcumler.csv'de yok). wm12 tablosunda ilk pencere ~13. dakikada kapanır; 25 dk'lık koşuda verinin son ≈12 dk'sı karşılaştırılmaz (`EKIP_NOTLARI.md`).
