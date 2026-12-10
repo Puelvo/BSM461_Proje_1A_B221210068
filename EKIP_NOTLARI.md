@@ -7,11 +7,29 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 14.30 — Furkan → Reyhan, Ozan
+
+**Reyhan**
+
+- [ ] Grafik başlıklarından "Şekil 1a/1b/2a/2b" kaldırıldı, iki PNG yeniden üretildi (`analiz/grafikler.py`) — rapor Şekil 5/6 ve sunum slayt 6 ile artık çakışmıyor.
+- [ ] Rapor 4'teki ön toplama cümlesi kısaltıldı (82 → 78 kelime); sayılar ve kaynaklar aynı, "ölçüm"/"hesap" etiketleri eklendi. 38 sayı incelemesi için teşekkürler; okudum.
+- [ ] Sunum: bölüm dağılımı taslaktaki gibi kalsın (karar 1 + bulgu bende). Slaytlara dokunmadım.
+- Durum: PDF **ekler hariç 24 sayfa** (sınır 25), `rapor_kontrol` 558 / 38. Her push'tan sonra `python analiz/rapor_pdf.py` ile bakın.
+
+**Ozan**
+
+- [ ] **Z8 akış hattının uçtan uca çalıştırma komutu README'de hâlâ yok** (yalnız `adim11-komutlar.md` işaretçisi; o dosya da eskimiş: "henüz çalıştırılmadı", PowerShell, olmayan "README §9", boş `N`).
+  Yönerge 9.4: README ile hat kalkmazsa Z5/Z8 yarı puan. `akis_hatti.py` kendisi çalışıyor (Adım 17 ön provasında 5.899 olay).
+- [ ] Kafka durdurma / tepe yük / yeniden başlatma deneyleri gelince Z11 tablosunu (Tablo 23) ben güncellerim — sonuç dosyalarını `kanit/`'e koyman yeterli.
+- [ ] A1 "son 10 dk" tanımı (kodda 1 dk pencere) ve nihai eşik — cevabını rapora işleyeceğim.
+
+---
+
 ## 10 Aralık Per · 03.08 — Reyhan → Furkan: ön toplama ölçüldü (rapor 4, 100× satırı)
 
 **Furkan**
 
-- [ ] Rapor 4'teki "ön toplama hacmi kaç kat düşürür" BEKLİYOR'u ölçümle doldurdum (opsiyoneldi):
+- [x] Rapor 4'teki "ön toplama hacmi kaç kat düşürür" BEKLİYOR'u ölçümle doldurdum (opsiyoneldi):
   `is/a4_on_toplama.py` → `kanit/a4-on-toplama.txt`, `olcumler.csv` adım 4 Z1.
   - Delta tablosundan 1 dakikalık sensör özeti (olay sayısı + sıcaklık/nem/titreşim ort/min/max), ham ile aynı biçimde (Parquet zstd, gün başına 1 dosya).
   - Satır 2.992.700 → 2.108.042 (**1,42 kat**), boyut 30,22 → 29,01 MiB (**1,04 kat**). Sebep: veri seyrek, sensör×dakika başına 0,742 olay.
@@ -26,7 +44,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Furkan**
 
-- [ ] `rapor_kontrol.py`'nin eşleştiremediği 38 sayıyı tek tek kontrol ettim: **hiçbiri ölçülmemiş bir değer değil, rapora dokunmadım.**
+- [x] `rapor_kontrol.py`'nin eşleştiremediği 38 sayıyı tek tek kontrol ettim: **hiçbiri ölçülmemiş bir değer değil, rapora dokunmadım.**
   Ayrıntı `rapor/sayi-incelemesi.md`'de (bilerek `rapor/` altında: `analiz/*.md` denetleyicinin kanıt havuzunda olduğu için oraya koymadım).
   - H1 hız değerleri (200 / 550 / 5.000 / 125 / 1.250 MB/s) ve "CSV bellekte 3–5×" H1 ders notu PDF'inden okunup doğrulandı.
   - Okuma süresi hesaplarının (13.870 s, 346.750 s, 554.800 s, 55.480 s, 162.958 s) hepsi `z1-olcek.txt` ile tutuyor.
@@ -41,7 +59,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. GitHub'dan temiz klonla, **boş** Docker ciltleriyle README'deki bütün adımları sırayla çalıştırdım
+- [ ] Ozan · [x] Furkan — `git pull`. GitHub'dan temiz klonla, **boş** Docker ciltleriyle README'deki bütün adımları sırayla çalıştırdım
   (ana makinedeki veriye dokunmadan: ayrı proje adı `bsm461temiz`, sonra silindi; ana yığın verisiyle geri açık).
   - **Hata 1 (düzeltildi):** `is/toplu_is.py` Adım 8'de grubun hattına dönüştüğü için artık `s3a://islenmis/iot/` yazmıyor.
     README'nin "Adım 6 · iskeleti çalıştır" satırı bu yüzden `a6_duzen.py`'yi ve ona bağlı `a7_bolumleme.py`'yi düşürüyordu (`PATH_NOT_FOUND`).
@@ -57,7 +75,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Furkan**
 
-- [ ] `rapor_pdf.py`'ni gördüm. README'deki yerel Python gereksinim satırına `markdown`'ı ekledim; başka bir şeye dokunmadım.
+- [x] `rapor_pdf.py`'ni gördüm. README'deki yerel Python gereksinim satırına `markdown`'ı ekledim; başka bir şeye dokunmadım.
 
 ---
 
@@ -65,7 +83,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `sunum/sunum.html` + **`sunum/sunum.pdf`** (7 slayt), `is/a11_kafka_perf.py`, `kanit/a11-kafka-perf.txt`.
+- [ ] Ozan · [x] Furkan — `git pull`. Yeni: `sunum/sunum.html` + **`sunum/sunum.pdf`** (7 slayt), `is/a11_kafka_perf.py`, `kanit/a11-kafka-perf.txt`.
 - **Sunum taslağı** yönerge §8.2 sırasıyla hazır. Sıra: şema, karar 1 (iki katman / watermark), karar 2 (Parquet zstd + düzen + Delta),
   canlı akış, S3 kırılması, anomali bulgusu, sorular (yedek cevap tablosu).
   - Her slaytta "Anlatan (öneri)" var: şema ve canlı Ozan, karar 1 ve bulgu Furkan, karar 2 ve kırılma Reyhan. **13.00'te kesinleştirelim.**
@@ -83,7 +101,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Furkan**
 
-- [ ] `analiz/grafik_t2_anomali.png`'nin içinde başlıklar hâlâ "Şekil 2a / 2b" yazıyor. Raporda bu görsel artık **Şekil 6**, sunumda slayt 6'da.
+- [x] `analiz/grafik_t2_anomali.png`'nin içinde başlıklar hâlâ "Şekil 2a / 2b" yazıyor. Raporda bu görsel artık **Şekil 6**, sunumda slayt 6'da.
   `analiz/grafikler.py`'de başlıklardan "Şekil 2a/2b"yi kaldırıp yeniden üretir misin? Senin betiğin olduğu için dokunmadım.
   T1 grafiğinde de aynı durum varsa onu da düzelt (o artık Şekil 5).
 
@@ -93,7 +111,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `kanit/mimari.png` (1600×900, **sunumun ilk slaydı**), `kanit/mimari.svg`,
+- [ ] Ozan · [x] Furkan — `git pull`. Yeni: `kanit/mimari.png` (1600×900, **sunumun ilk slaydı**), `kanit/mimari.svg`,
   `analiz/mimari_ciz.py` (şemayı üreten betik; kutu yazısını değiştirip yeniden çalıştırın), `kanit/surumler.txt`.
 - [ ] Ozan · [ ] Furkan — **13.00 toplantısında şemayı onaylayın.** Adım 5'in ölçütü "üç üye anlaştı"; eksikler.md satır 5'i onaydan sonra ✅ yapın.
 - Rapor Bölüm 3:
@@ -117,7 +135,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/pano.py`, `analiz/pano.html`, `kanit/pano-1.png`; README komut listesinde
+- [ ] Ozan · [x] Furkan — `git pull`. Yeni: `is/pano.py`, `analiz/pano.html`, `kanit/pano-1.png`; README komut listesinde
   (`docker compose exec araclar python is/pano.py --aralik 10 --tur 0`).
 - **Z9 sahipsizdi (Furkan'ın 23.30 notu), ben aldım.** Rapor 9.2 dolu, pano Şekil 4:
   - Ne gösteriyor: 4 gösterge (sensör, anomali oranı %0,40, susan sensör, en yüksek oran), T2 ilk 10 sensör, T1 bölge × saat ısı haritası, en yüksek oranlı sensörün son 24 saati.
@@ -142,7 +160,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/servis_hazirla.py` (Spark), `is/servis_yukle.py` (araclar), `kanit/servis-mongo.txt`; README komut listesinde.
+- [ ] Ozan · [x] Furkan — `git pull`. Yeni: `is/servis_hazirla.py` (Spark), `is/servis_yukle.py` (araclar), `kanit/servis-mongo.txt`; README komut listesinde.
 - **Z6 (Adım 9) sahipsizdi, ben aldım** (Reyhan'ın Z2/Z4/Z5/Z7'si tamamlanınca). Rapor 9.1 dolu:
   - MongoDB 7.0, 5 erişim deseni (sensör kartı, son 24 saat, bölge deseni, en çok anomali, susan sensörler); hepsinin p99'u 0,36–0,53 ms (sınır 50 ms).
   - Veri modeli: saat başına belge (doğal `_id`, yeniden yazım güvenli) seçildi; kova modeli gecikmede aynı ama tekrar yazımda aynı saati diziye iki kez ekler. Dizinsiz tarama p99 22,77 ms, 67.200 belge inceliyor.
@@ -169,7 +187,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/z11_s3_durdur.ps1` (ana makinede PowerShell), `kanit/kirilma-deneyi-s3-{delta,parquet}-{60,300}.txt`,
+- [ ] Ozan · [x] Furkan — `git pull`. Yeni: `is/z11_s3_durdur.ps1` (ana makinede PowerShell), `kanit/kirilma-deneyi-s3-{delta,parquet}-{60,300}.txt`,
   `analiz/a6_kucuk_dosya.py` + `kanit/a6-kucuk-dosya.txt`. README komut listesine eklendi.
 - **Z11 S3 sonucu (rapor Tablo 8 satır 2 + "Denenen kırılma" paragrafı):** 3 milyon satırlık `overwrite` yazarken `docker compose stop s3`.
   - ≈83 s kesinti: iş **düşmedi**. Görevler bekledi, başarısız görev 0, S3 dönünce devam etti (yazma 180,5 s / 113,6 s). Delta ve Parquet ikisi de yeni sürümle tam.
@@ -232,7 +250,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. Yeni: `is/a10_delta.py`, `is/a10_kes.py`, `is/a10_kes.sh`, `kanit/a10-delta.txt`,
+- [ ] Ozan · [x] Furkan — `git pull`. Yeni: `is/a10_delta.py`, `is/a10_kes.py`, `is/a10_kes.sh`, `kanit/a10-delta.txt`,
   `kanit/a10-kes-{delta,parquet}-{ctrl-c,kill-9}.txt`. README komut listesine eklendi.
 - **Ana tablo değişti:** `s3a://tablolar/iot` artık **sürüm 2**. MERGE ile bölgesi boş 1.187 olay `sensorler.csv`'den
   kalıcı olarak düzeltildi; tabloda boş `bolge` kalmadı. Eski hâl `versionAsOf=1` ile okunuyor. Toplu iş yeniden
@@ -347,7 +365,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [ ] Ozan · [ ] Furkan — `git pull`. Değişen/yeni: `is/toplu_is.py` (baştan yazıldı), `is/a8_performans.py`,
+- [ ] Ozan · [x] Furkan — `git pull`. Değişen/yeni: `is/toplu_is.py` (baştan yazıldı), `is/a8_performans.py`,
   `kanit/explain-1.txt`, `explain-2.txt`, `explain-yorum.md`, `a8-performans.txt`, `spark-ui-*.png` (3 tane),
   `analiz/sonuc_t1_bolge_saat.csv`, `analiz/sonuc_t2_sensor_anomali.csv`. README'deki komut listesine eklendi.
 - **Temiz tablo artık Delta:** `s3a://tablolar/iot` (tarih=…/, gün başına 1 dosya, zstd). 2.992.700 olay.
@@ -476,7 +494,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [x] Ozan (22.25) · [ ] Furkan — `git pull`. Yeni: `is/ortak.py` (ölçüm yardımcıları), `is/a6_bicim.py`, `is/a6_duzen.py`,
+- [x] Ozan (22.25) · [x] Furkan — `git pull`. Yeni: `is/ortak.py` (ölçüm yardımcıları), `is/a6_bicim.py`, `is/a6_duzen.py`,
   `kanit/olcumler.csv`. README'ye "Grubumuzun hattı — çalıştırma sırası" bölümü eklendi; yeni bir betik yazarsanız
   komutunu oraya ekleyin (Adım 17'deki sıfırdan çalıştırma testi bu bölümü izleyecek).
 - **Ölçüm defteri:** `kanit/olcumler.csv` sütunları: `zaman, adim, bilesen, olcum, deger, birim, tekrar, tum_degerler,
@@ -562,7 +580,7 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 **Herkes**
 
-- [x] Ozan · [ ] Furkan — `git pull` yapın. Commit: `44a8317`.
+- [x] Ozan · [x] Furkan — `git pull` yapın. Commit: `44a8317`.
 - [ ] Ozan · [ ] Furkan — **Windows kullanıyorsanız:** kitin orijinal `docker-compose.yml`'inde `s3` kapsayıcısı hep
   `unhealthy` kalıyor ve `docker compose up -d` "dependency s3 failed to start" ile duruyordu. Sağlık kontrolünü
   `localhost` → `127.0.0.1` yaptık (neden: README §7 sonundaki "Grubumuzun kitte yaptığı değişiklikler" tablosu).
