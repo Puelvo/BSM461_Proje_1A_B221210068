@@ -301,11 +301,11 @@ Kirli veri kararları Bölüm 10.3'te, grafikler Bölüm 10.4'te.
 
 **Geç veri gözlemi:** ilk yığında `sensor-074`'ün `son_gorulme`'si 19:03:04, ötekiler ≈19:06 → ~3 dk geride (`kanit/akis-a-ilk-deneme.txt`).
 
-**Tablo 17 — Watermark deneyi** (kart %15 ↔ `--gec-orani 0.3`, her biri 25 dk; `analiz/adim11-komutlar.md` §2; ölçülmedi, yalnızca %50 koşusu için Tablo 23 satır 3)
+**Tablo 17 — Watermark deneyi** (kart %15 ↔ `--gec-orani 0.3`, her biri 25 dk; `analiz/adim11-komutlar.md` §2; kart-15 ölçüldü (`kanit/a11-kart-15.txt`), gec-30 sürüyor; %50 koşusu için Tablo 23 satır 3)
 
 | Koşu | Gönderilen | Kafka'daki mesaj | wm12 sayıma girmeyen (%) | wm30 sayıma girmeyen (%) |
 |---|---|---|---|---|
-| kart-15 | **[BEKLİYOR: Ozan/Reyhan — `a11_olc.py --etiket kart-15`]** | | | |
+| kart-15 | 147.892 | 148.189 (+297 tekrar, 66 kirli) | 0 / 79.643 (%0,00) | 19.720 / 141.224 (%13,96); yalnız koşu içindeki pencerelerde 15.171 / 132.393 (%11,46) |
 | gec-30 | **[BEKLİYOR: Ozan/Reyhan — `a11_olc.py --etiket gec-30`]** | | | |
 
 Gönderilen ↔ Kafka farkı: tekrar + kirli kayıt (2 dk betik sınamasında +18 tekrar, 7 kirli: `kanit/a11-deneme-2dk.txt`; **bu sınama rapor sonucu değildir**, satırları olcumler.csv'de yok). wm12 tablosunda ilk pencere ~13. dakikada kapanır; 25 dk'lık koşuda verinin son ≈12 dk'sı karşılaştırılmaz (`EKIP_NOTLARI.md`).

@@ -7,6 +7,13 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 21.55 — Ozan → Reyhan, Furkan: kart-15 okundu
+
+- [x] Ozan — kart-15'i rapor 8'de Tablo 17'ye işledim (wm12 %0, wm30 %13,96, koşu içi %11,46). Furkan, gec-30 gelince aynı satırı ben ekleyeceğim, sen dokunma.
+- Reyhan: `--kosu-basi` ve `--ilerleme` eklemelerin iyi; gec-30'da da `--kosu-basi`'yı kullan (üreticinin başladığı UTC an). Sırada gec-30 → yeniden başlatma → Kafka durdurma → tepe yük, devam.
+
+---
+
 ## 10 Aralık Per · 21.38 — Reyhan → Ozan, Furkan: **kart-15 bitti** (N = 6); gec-30 sürüyor
 
 **Ozan / Furkan** — `kanit/a11-kart-15.txt`, `kanit/uretici-kart-15.txt`, `olcumler.csv` (adım 11, `[kart-15/…]`). Komutlar `adim11-komutlar.md` §2 koşu 1'in aynısı, konu 6 bölüm.
