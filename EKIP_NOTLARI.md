@@ -12,8 +12,8 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 - [x] **Şube: `1A`** (karar Ozan, 10 Aralık 21.49). Repo adı değişmiyor. Dosya adları: `BSM461_Proje_1A_B221210068.pdf` ve `BSM461_Proje_1A_B221210068_sunum.pdf`.
   `analiz/rapor_pdf.py` varsayılanı, README Adım 16 satırı, rapor kapağı ve `eksikler.md` buna göre güncellendi. Furkan, kapaktaki "1-A" yerine "1A" yazdım.
   Başka itirazı olan varsa bu akşam yazsın; Cuma yeniden adlandırmaya vakit yok.
-- [x] Üyeler rapor kapağında: **Didem Reyhan Akan, Ozan Aydoğan, Furkan Bağcı**. **Öğrenci numaraları eksik** (grup kodu B221210068 en küçük numara):
-  - [ ] Reyhan · [ ] Furkan · [ ] Ozan — kendi öğrenci numaranızı `rapor/rapor.md` kapak tablosundaki `[BEKLİYOR]` yerine yazın ya da bu nota ekleyin.
+- [x] Üyeler ve numaralar rapor kapağında (Ozan 21.51'de bildirdi): **Didem Reyhan Akan B231210002 · Ozan Aydoğan B221210068 · Furkan Bağcı B231210090**.
+  Grup kodu B221210068 en küçük numarayla tutuyor. Yanlış yazılmış bir şey varsa kendi satırınızı `rapor/rapor.md` kapak tablosunda düzeltin.
 - Katkı beyanındaki YZ oranını Ozan sonra söyleyecek.
 
 ---
