@@ -7,7 +7,7 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 
 | Adım | Ölçüt | Durum | Sahip | Not / eksik |
 |---|---|---|---|---|
-| 1 Grup, şablon | depo açık, üç üye erişiyor, şablon + grup kodu belli | ⏳ | Furkan | Şablon IoT, kod B221210068, depo var. Furkan davetini kabul etmedi (EKIP_NOTLARI 21.55), şablon onayı yok; şube = 1-A (SABIS); dosya adı kalıbı (1A mı 1-A mı) ekip kararı bekliyor |
+| 1 Grup, şablon | depo açık, üç üye erişiyor, şablon + grup kodu belli | ⏳ | Furkan | Şablon IoT, kod B221210068, depo var. üç üye de push ediyor (Furkan erişimi tamam, 10 Ara); şablon onayı yok; şube = 1-A (SABIS); dosya adı kalıbı (1A mı 1-A mı) ekip kararı bekliyor |
 | 2 Kit, doğrulama | ortam.png'de ❌ yok, ≥1 üyede çalışıyor | ✅ | Reyhan | `kanit/ortam.png`, `ortam.txt`. Ozan'da Docker yok; Furkan'ın makinesinde Docker çalışıyor (gec-50, bellek ve `a6-kirli-furkan.txt` koşuları oradan; ölçüt yalnız ≥1 üye) |
 | 3 Veri tanıma | 4 soru yazılı, 4 kusura örnek | ⏳ | Furkan | Rapor taslağında (Bölüm 2, 10.2, Ek B). `a6_kirli.py` kesin kusur sayımı yapıldı ✅ (`kanit/a6-kirli.txt`, ana makinede; Furkan makinesi kopyası `kanit/a6-kirli-furkan.txt` ile birebir aynı: eksik/null ayrımı, tekrar (a) 6.116 ve (b) 15 anahtar / 30 satır). 20 mesaj örneği ✅ (`kanit/adim3-ornek-olaylar.txt`, rapora işlendi). Eksik: A1 eşik değerleri |
 | 4 Ölçek (Z1) | her sayının birimi ve kaynağı | ✅ | Furkan | `kanit/z1-olcek.txt` sayıları rapora işlendi. H1 eşik tablosu karşılaştırması rapora işlendi ✅ (hesap); ön toplama ölçüldü ✅ (`a4_on_toplama.py`: 1 dk özet satırı 1,42×, bayt 1,04× düşürüyor, veri seyrek); kalan BEKLİYOR: ölçek çarpanı (Ozan tepe yük deneyi) |
