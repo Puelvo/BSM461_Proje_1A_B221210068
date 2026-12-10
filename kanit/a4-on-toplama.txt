@@ -1,0 +1,27 @@
+ÖN TOPLAMA — 1 dakikalık pencere (sensör ağ geçidinde dakikalık özet), ölçüm
+betik: is/a4_on_toplama.py · girdi: s3a://tablolar/iot (Delta) · çıktı: s3a://islenmis/on_toplama/ham/, s3a://islenmis/on_toplama/ozet_1dk/ (ikisi de Parquet zstd, gün başına 1 dosya)
+
+ham olay satırı           : 2.992.700
+özet satırı (sensör×dk)   : 2.108.042   (özet sütunları: olay sayısı + 3 ölçü × ort/min/max)
+satır düşüş oranı         : 1.42 kat
+ham Parquet zstd          : 30.22 MiB
+özet Parquet zstd         : 29.01 MiB
+bayt düşüş oranı          : 1.04 kat
+veri yoğunluğu            : 200 sensör × 20.160 dakika → hücre başına 0.742 olay;
+                            dolu hücrede ortanca 1 olay, en çok 9
+
+Yorum: düşüş oranı, sensör başına dakikada düşen olay sayısıyla sınırlı. Kitin toplu verisi 200 sensöre 14 günde
+3 milyon olay, yani sensör başına dakikada 1'den az olay: özet satırı neredeyse ham satır kadar, üstelik daha geniş.
+Bu veride ön toplama hacmi düşürmüyor; kazanç ancak yoğun akışta çıkar.
+
+HESAP (ölçülmedi): kart hızında (60.000 olay/s) sensör başına dakikada düşen olay = 3.600.000 ÷ sensör sayısı.
+Kart sensör sayısını vermiyor; satır düşüşü üst sınırı bu yoğunluktur:
+      200 sensör → sensör başına    18.000 olay/dk → satır en çok ≈ 18.000 kat azalır
+   10.000 sensör → sensör başına       360 olay/dk → satır en çok ≈ 360 kat azalır
+  100.000 sensör → sensör başına        36 olay/dk → satır en çok ≈ 36 kat azalır
+  (bayt oranı satır oranından küçük olur: özet satırı ham satırdan geniş — burada ölçülen genişlik farkı
+   1.36 kat, sıkıştırılmış Parquet'te satır başına bayt)
+
+Bedel: tek tek olaylar kaybolur. T2'nin anomali tanımı (olay başına 3σ) özetten tam hesaplanamaz; min/max yalnız
+o dakikada en az bir anomali olup olmadığını gösterir, kaç olay olduğunu göstermez. KVKK ve hata ayıklama için ham
+verinin bir kopyası (en azından kısa süre) yine saklanmalıdır.
