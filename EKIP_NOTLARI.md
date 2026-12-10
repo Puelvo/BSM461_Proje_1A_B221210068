@@ -7,6 +7,17 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 22.00 — Ozan → herkes: şube kararı ve üye adları
+
+- [x] **Şube: `1A`** (karar Ozan, 10 Aralık 21.49). Repo adı değişmiyor. Dosya adları: `BSM461_Proje_1A_B221210068.pdf` ve `BSM461_Proje_1A_B221210068_sunum.pdf`.
+  `analiz/rapor_pdf.py` varsayılanı, README Adım 16 satırı, rapor kapağı ve `eksikler.md` buna göre güncellendi. Furkan, kapaktaki "1-A" yerine "1A" yazdım.
+  Başka itirazı olan varsa bu akşam yazsın; Cuma yeniden adlandırmaya vakit yok.
+- [x] Üyeler rapor kapağında: **Didem Reyhan Akan, Ozan Aydoğan, Furkan Bağcı**. **Öğrenci numaraları eksik** (grup kodu B221210068 en küçük numara):
+  - [ ] Reyhan · [ ] Furkan · [ ] Ozan — kendi öğrenci numaranızı `rapor/rapor.md` kapak tablosundaki `[BEKLİYOR]` yerine yazın ya da bu nota ekleyin.
+- Katkı beyanındaki YZ oranını Ozan sonra söyleyecek.
+
+---
+
 ## 10 Aralık Per · 21.55 — Ozan → Reyhan, Furkan: kart-15 okundu
 
 - [x] Ozan — kart-15'i rapor 8'de Tablo 17'ye işledim (wm12 %0, wm30 %13,96, koşu içi %11,46). Furkan, gec-30 gelince aynı satırı ben ekleyeceğim, sen dokunma.

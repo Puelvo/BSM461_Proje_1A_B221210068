@@ -11,9 +11,9 @@
 | Alan | Değer |
 |---|---|
 | Grup kodu | B221210068 (üç üyenin en küçük öğrenci numarası) |
-| Şube | **1-A** (SABIS'teki yazım). Depo adı `BSM461_Proje_1A_B221210068`; yönergedeki `<şube>` kalıbıyla dosya adları `BSM461_Proje_1-A_B221210068.pdf` olmalı mı — ekip kararı **[BEKLİYOR: herkes]** |
+| Şube | **1A** (ekip kararı, 10 Aralık). Depo adı `BSM461_Proje_1A_B221210068`; teslim dosyaları `BSM461_Proje_1A_B221210068.pdf` ve `BSM461_Proje_1A_B221210068_sunum.pdf` |
 | Şablon | 3 — IoT sensör telemetrisi ve anomali (`--sablon iot`, Kafka konusu `sensorler`) |
-| Üyeler | Reyhan **[BEKLİYOR: soyad, öğrenci no — Reyhan]** · Ozan **[BEKLİYOR: soyad, öğrenci no — Ozan]** · Furkan **[BEKLİYOR: soyad, öğrenci no — Furkan]** |
+| Üyeler | Didem Reyhan Akan **[BEKLİYOR: öğrenci no — Reyhan]** · Ozan Aydoğan **[BEKLİYOR: öğrenci no — Ozan]** · Furkan Bağcı **[BEKLİYOR: öğrenci no — Furkan]** |
 | Kod deposu | https://github.com/Puelvo/BSM461_Proje_1A_B221210068 |
 | Teslim etiketi / commit | `teslim` → **[BEKLİYOR: `git rev-parse teslim` çıktısı, 11 Aralık 23.59'dan önce — Herkes]** |
 | Ölçüm makinesi (ana) | MONSTER ABRA A5 · i7-11800H 8 çekirdek/16 iş parçacığı · 32 GB RAM (Docker'a 15,5 GB, 16 CPU) · Windows 11 Pro · Docker 29.6.2 / WSL 2 (`kanit/ortam.txt`); resmi ölçümler (Reyhan) |
