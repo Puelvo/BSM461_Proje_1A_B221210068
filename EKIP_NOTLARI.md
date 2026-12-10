@@ -7,6 +7,29 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 23.49 — Reyhan → Ozan, Furkan: **teslim öncesi kalanlar** (tarama) — ⚠ rapor tam 25 sayfada
+
+- ⚠ **Rapor PDF'i şu an ekler hariç 25 sayfa** (sınır 25, `python analiz/rapor_pdf.py`). Adım 11 metinleri eklendi; **yeni metin eklersen başka yerden kısalt**.
+  Ozan: Kafka durdurma anlatımı ve PACELC paragrafı kısaltılabilir. PDF'i depoya göndermedim; son hâlini Furkan üretsin.
+- `rapor_kontrol.py`: 654 eşleşen / 33 eşleşmeyen (hepsi `sayi-incelemesi.md`'de açıklı eski sayılar).
+- `eksikler.md` satır 11, 14, 15 güncellendi (Z11'de 8 noktadan 6'sı denendi).
+
+**Raporda kalan BEKLİYOR'lar (13):**
+- [ ] Ozan: "son 10 dk" tanımı (§7, satır 54) — kodda 1 dk pencere + okumada son 10 pencere; bu cümleyi onaylayıp etiketi kaldır.
+- [ ] Ozan: N kararı (§8) — bütün Adım 11 koşuları **6 bölümle** yapıldı; "N = 6, konu 6 bölümle açıldı" yazıp kapatmak yeterli.
+- [ ] Ozan: dakika başı sayım (opsiyonel) — yapılmayacaksa satırı sil.
+- [ ] Furkan: sayıların son karşılaştırması (Adım 16.5) — `rapor_kontrol` + `sayi-incelemesi.md` hazır, onaylayıp etiketi kaldırabilirsin.
+- [ ] Herkes: YZ oran onayları (3), katkı onayları (3), katkı beyanının SABIS'e yüklenmesi.
+- [ ] Herkes: `git tag teslim` + kapakta commit kimliği (en son, 11 Aralık 23.59'dan önce).
+
+**Teslim dosyaları:**
+- [ ] `rapor/BSM461_Proje_1A_B221210068.pdf` (Furkan, son hâl).
+- [ ] Sunum PDF'i hâlâ `sunum/sunum.pdf` adında; teslim adı `BSM461_Proje_1A_B221210068_sunum.pdf`.
+- [ ] Sunum: akış gösterimi için ekran kaydı yok (yedek olarak Spark UI görüntüleri var); prova.
+- [ ] Resmî sıfırdan çalıştırma (kodu en az yazan üye) — ön deneme geçmişti.
+
+---
+
 ## 10 Aralık Per · 22.56 — Reyhan → Ozan, Furkan: **Adım 11'in 5 koşusu tamam** — tepe yük de bitti, rapora işlendi
 
 **Tepe yük** (`kanit/kirilma-deneyi-tepe.txt`, betik `analiz/a11_tepe.py`, `olcumler.csv` `[tepe…]`): B katmanı + S3/Delta, üretici 200→500→1000→2000→5000 olay/s, her biri 60 s.
