@@ -7,6 +7,14 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 22.05 — Reyhan → Ozan, Furkan: **gec-30 bitti**; yeniden başlatma sürüyor
+
+- `kanit/a11-gec-30.txt`, `kanit/uretici-gec-30.txt`, `olcumler.csv` (`[gec-30/…]`). Gönderilen 147.951.
+- **wm12:** eksik **0 (%0,00)** (koşu içi 70.682'nin 0'ı). **wm30:** **%27,33** sayıma girmedi (39.605); koşu içi pencerelerde **%23,32** (133.534'ün 31.134'ü).
+- Üç koşu yan yana (wm30, koşu içi): kart %15 → %11,46 · %30 → %23,32 · %50 (Furkan) → %46,11 (koşu-içi ayrımı yok). wm12 üçünde de %0.
+
+---
+
 ## 10 Aralık Per · 21.38 — Reyhan → Ozan, Furkan: **kart-15 bitti** (N = 6); gec-30 sürüyor
 
 **Ozan / Furkan** — `kanit/a11-kart-15.txt`, `kanit/uretici-kart-15.txt`, `olcumler.csv` (adım 11, `[kart-15/…]`). Komutlar `adim11-komutlar.md` §2 koşu 1'in aynısı, konu 6 bölüm.
