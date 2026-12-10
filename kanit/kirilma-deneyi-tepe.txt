@@ -1,0 +1,35 @@
+# Z11 kırılma deneyi 4 — tepe yük (adim11-komutlar.md §6), ana makine, konu `sensorler` 6 bölüm
+# Akış: akis_hatti.py --ilerleme --katman b --cikti s3 (watermark 12 dk, tetik 30 s, tek Spark işi local[*])
+# Üretici: uretici.py --hiz H --sure 60, H = 200 → 500 → 1000 → 2000 → 5000 olay/s, art arda
+# Betik: analiz/a11_tepe.py · kırılma ölçütü: yığın süresi > 30 s tetik ya da giriş hızı > işlem hızı
+
+## Üretici: istenen ↔ gerçek hız
+    200 olay/s istendi → 11.819 olay / 60 s ≈ 197 olay/s
+    500 olay/s istendi → 29.627 olay / 60 s ≈ 494 olay/s
+   1000 olay/s istendi → 59.364 olay / 60 s ≈ 989 olay/s
+   2000 olay/s istendi → 118.658 olay / 60 s ≈ 1.978 olay/s
+   5000 olay/s istendi → 296.577 olay / 60 s ≈ 4.943 olay/s
+
+## Akış işi yığınları (--ilerleme; zaman UTC)
+  yığın  zaman     satır     giriş/s   işlem/s   süre (s)
+      0  19:48:22         0         0         0    10,3
+      1  19:49:00     4.735       176       311    15,2
+      2  19:49:30     5.915       197       498    11,9
+      3  19:50:00    13.024       434       938    13,9
+      4  19:50:30    14.862       495     1.124    13,2
+      5  19:51:00    26.754       892     2.023    13,2
+      6  19:51:30    28.756       959     2.097    13,7
+      7  19:52:00    52.539     1.751     3.961    13,3
+      8  19:52:30    57.471     1.916     3.873    14,8
+      9  19:53:00   119.896     3.997     9.637    12,4
+     10  19:53:30   138.638     4.621     9.489    14,6
+     11  19:54:00    54.427     1.814     3.831    14,2
+     12  19:54:30         0         0         0    12,3
+     13  19:55:00         0         0         0     0,0
+
+## Sonuç
+Tetiği aşan ya da işlem hızı girişin altında kalan yığın: 0 / 11 (dolu yığın)
+En yüksek giriş hızı: 4.621 olay/s (yığın 10); o yığında işlem hızı 9.489 olay/s, süre 14,6 s
+Yığın süresi aralığı (dolu yığınlar): 11,9–15,2 s
+Kartın tepesi ÷ ulaşılan en yüksek giriş hızı: 480.000 ÷ 4.621 ≈ 104×
+'falling behind' / ERROR satırı: 0
