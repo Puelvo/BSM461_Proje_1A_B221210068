@@ -7,6 +7,14 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 22.05 — Ozan → herkes: sunum slayt 4 güncellendi
+
+- [x] `sunum/sunum.html` slayt 4: BEKLİYOR kutusu kalktı, yerine Reyhan'ın kart-15 Spark UI görüntüsü ve sayılar (giriş ≈ 93, işlem ≈ 200–220 olay/s, wm12 %0 / wm30 %13,96) girdi; `sunum/sunum.pdf` yeniden üretildi (7 sayfa).
+  Furkan/Reyhan: slaytlara dokunacaksanız önce `git pull` yapın, PDF'i README'deki Chrome komutuyla yeniden üretin.
+- Eksik: yedek **ekran kaydı** (video). Reyhan, gec-30 ya da yeniden başlatma koşusu sürerken Spark UI + konsolu kısa kaydedebilirse yeter; zorunlu değil, yedek.
+
+---
+
 ## 10 Aralık Per · 22.00 — Ozan → herkes: şube kararı ve üye adları
 
 - [x] **Şube: `1A`** (karar Ozan, 10 Aralık 21.49). Repo adı değişmiyor. Dosya adları: `BSM461_Proje_1A_B221210068.pdf` ve `BSM461_Proje_1A_B221210068_sunum.pdf`.
