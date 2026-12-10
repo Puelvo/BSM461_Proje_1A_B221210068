@@ -36,7 +36,7 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | 4 | Kod + README (sıfırdan çalışır) | ⏳ | Herkes | Temiz klonla ön deneme geçti (hatalar düzeltildi, Adım 17); resmî deneme kodu en az yazan üyede |
 | 5 | `kanit/` (ortam.png, senaryo.txt, spark-ui, explain, olcumler.csv, kirilma-deneyi.*) | ⏳ | Herkes | Var: ortam.png, senaryo.txt, spark-ui-*.png, explain-*.txt, kirilma-deneyi-{bellek,gec05,s3-*}.txt, olcumler.csv (adım 4–12, 14). Eksik: Adım 11 akış koşuları (kart-15, gec-30, yeniden başlatma) ve Kafka durdurma kanıtı (Ozan) |
 | 6 | Teslim etiketi `teslim` + commit kimliği kapakta | ❌ | Herkes | 11 Aralık 23.59'dan önce |
-| 7 | Dosya adları şube doğru yazılmış | ⏳ | Herkes | Şube 1-A (SABIS); dosya adında 1A / 1-A kararı bekliyor |
+| 7 | Dosya adları şube doğru yazılmış | ⏳ | Herkes | Şube **1A** (ekip kararı 10 Aralık, Ozan): dosya adı `BSM461_Proje_1A_B221210068.pdf`, repo adı değişmiyor; ✅ |
 
 ## Ek: Z bileşenlerine göre kritik boşluklar (puan ağırlığı)
 

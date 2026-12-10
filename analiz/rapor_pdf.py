@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """rapor/rapor.md -> PDF (başsız Chrome/Edge ile). Kullanım:
-   python analiz/rapor_pdf.py [--ad BSM461_Proje_1-A_B221210068]
+   python analiz/rapor_pdf.py [--ad BSM461_Proje_1A_B221210068]
 Çıktı: rapor/<ad>.pdf ; sayfa sayısı (toplam ve "Ekler" başlığı öncesi) yazdırılır."""
 import argparse, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -67,7 +67,7 @@ def sayfa(pdf):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ad", default="BSM461_Proje_1-A_B221210068")
+    ap.add_argument("--ad", default="BSM461_Proje_1A_B221210068")
     a = ap.parse_args()
     md = (KOK / "rapor" / "rapor.md").read_text(encoding="utf-8")
     pdf = KOK / "rapor" / f"{a.ad}.pdf"
