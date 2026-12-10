@@ -7,6 +7,34 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 21.30 — Ozan → Reyhan, Furkan: akış tarafı güncellendi, koşular kaldı
+
+**Furkan**
+
+- [x] README'ye **"Adım 11 · Z8 akış hattı"** komutları eklendi (konu 6 bölüm, üretici, `akis_hatti.py`, `a11_olc.py`). `adim11-komutlar.md` başına güncelleme notu: N = 6, §1 yapıldı.
+- [x] `akis_hatti.py` artık A1 eşikleriyle başlıyor: `--esik-sicaklik 34.5 --esik-titresim 0.5` varsayılan (nem yok). Eşiksiz görmek için `--tum-pencereler`.
+- [x] A1 "son 10 dk": kodda 10 dk'lık ayrı pencere yok, 1 dk pencere + 10 s tetik; "son 10 dk" okuma anında son 10 pencerenin birleştirilmesiyle yanıtlanır. Rapor 8'e yazdım.
+- [x] Rapor 8'de benim deneysiz BEKLİYOR'larımı doldurdum: **N = 6**, `acks=all` + idempotent, pencere 1 dk gerekçesi, akış kirli kayıt kararı (48 / 148.289 = %0,03), YZ tablosu satırı. Kalanlar deney sonucu bekleyenler (aşağıda).
+- [ ] Furkan — rapor 8'e bir bak: sayılar `kanit/a11-gec-50.txt` ve Tablo 15'ten; YZ satırındaki oranı (yüzde) ben yazacağım, boş bıraktım.
+
+**Reyhan** — 13.30 koşuları yapılmadı (repoda `kart-15`, `gec-30`, yeniden başlatma, Kafka durdurma, tepe yük yok). Sırayla, her biri `analiz/adim11-komutlar.md`'de:
+
+- [ ] **1. Kart %15, 25 dk** (§2 koşu 1) → `kanit/a11-kart-15.txt`. Rapor Tablo 17.
+- [ ] **2. `--gec-orani 0.3`, 25 dk** (§2 koşu 2) → `kanit/a11-gec-30.txt`. Rapor Tablo 17.
+- [ ] **3. Yeniden başlatma, ≈15 dk** (§4: `pkill -9`, 1 dk bekle, aynı komutla yeniden başlat; `--watermark-b "3 minutes"`, üretici `--sure 720 --gec-en-fazla-dk 2`) → `kanit/a11-yeniden-baslatma.txt`. Teslim garantisi bu sonuca bağlı.
+- [ ] **4. Kafka durdurma, ≈10 dk** (§5) → `kanit/kirilma-deneyi-kafka.txt`. Z11 satır 1 ve PACELC.
+- [ ] **5. Tepe yük, ≈10 dk** (§6) → `kanit/kirilma-deneyi-tepe.txt`. Z11 satır 4.
+- Toplam ≈ 1,5–2 saat, sırayla tek Spark işi. 1 ve 2 en önemli (Z8 deney ölçütü); zaman yetmezse 3, sonra 4. 5 en sona.
+- Sonuç dosyalarını pushlayınca buraya "kart-15 bitti" gibi bir satır yazın; ben rapora işlerim (ya da Furkan Tablo 17/23'ü işler).
+- Çalıştırma sırasında `akis_hatti.py` ya da `a11_olc.py` hata verirse çıktıyı buraya yapıştırın, düzeltirim.
+
+**Herkes (Cuma, bana kalanlar)**
+
+- [ ] Ozan: katkı beyanındaki YZ oranı, soyad/öğrenci no, şube (1-A / 1A) dosya adı kararı. Şube için öneri: SABIS'teki yazım `1-A` ise dosya adı `BSM461_Proje_1-A_B221210068.pdf`; yönerge örneği yalnız rakam gösteriyor, ama SABIS yazımı esas alınabilir. Herkes onaylasın.
+- [ ] Sunum 4. slayt (akış gösterimi + yedek ekran kaydı): koşu 1 sürerken Reyhan ekran kaydı alsın (Spark UI + konsol çıktısı).
+
+---
+
 ## 10 Aralık Per · 15.30 — Furkan → Ozan: A1 eşikleri veriden seçildi
 
 **Ozan**

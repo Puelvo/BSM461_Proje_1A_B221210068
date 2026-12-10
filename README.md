@@ -283,6 +283,18 @@ python analiz/grafikler.py
 # A1 · akış uyarı eşikleri veriden (yerel Python + pandas; grubun verisini Docker'sız %TEMP%'e üretir, ilk koşu ~1,5 dk) → kanit/a1-esik.txt
 python analiz/a1_esik.py --olcumsuz
 
+# Adım 11 · Z8 akış hattı (iki terminal). Önce konuyu tasarımımızla kur (6 bölüm, anahtar sensor_id; hesap: rapor 6, Tablo 15):
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic sensorler
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions 6
+#   terminal 1 · üretici (kart oranı: %15 geç olay; --sure 0 = Ctrl+C'ye kadar). Son satırdaki "gönderilen" sayısını not edin
+docker compose exec araclar python araclar/uretici.py --grup B221210068 --sablon iot --hiz 100 --sure 300
+#   terminal 2 · A uyarı (30 sn watermark, eşikler A1) + B doğruluk (12 dk watermark, tekrar ayıklama), ikisi de konsola
+docker compose exec spark spark-submit is/akis_hatti.py --katman ikisi
+#   B'yi Delta'ya yazmak (yeniden başlatma / watermark deneyleri): --katman b --cikti s3 [--deney-watermark "30 seconds"]
+#   Deney ölçümü (akış işini durdurduktan sonra) → kanit/a11-<etiket>.txt + olcumler.csv; --temizle: deney tablolarını sil
+docker compose exec spark spark-submit is/a11_olc.py --etiket kart-15 --gonderilen <üreticinin sayısı>
+#   Deneylerin tam sırası (25 dk'lık watermark koşuları, pkill -9 ile yeniden başlatma, Kafka durdurma): analiz/adim11-komutlar.md
+
 # Adım 16 · rapor denetimi: rapordaki her sayı olcumler.csv / kanit/ içinde var mı (yerel Python)
 python analiz/rapor_kontrol.py
 

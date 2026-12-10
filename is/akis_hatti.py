@@ -29,9 +29,10 @@ ap.add_argument("--baslangic", default="earliest", choices=["earliest", "latest"
 ap.add_argument("--pencere", default="1 minute")
 ap.add_argument("--watermark-a", default="30 seconds", help="başlangıç değeri; deneyle doğrulanacak")
 ap.add_argument("--watermark-b", default="12 minutes", help="geç verinin üst sınırı (10 dk) + pay; deneyle doğrulanacak")
-ap.add_argument("--esik-sicaklik", type=float, default=None, help="Adım 3'te veriye bakılıp belirlenecek")
-ap.add_argument("--esik-nem", type=float, default=None)
-ap.add_argument("--esik-titresim", type=float, default=None)
+ap.add_argument("--esik-sicaklik", type=float, default=34.5, help="A1: veriden seçildi (kanit/a1-esik.txt)")
+ap.add_argument("--esik-nem", type=float, default=None, help="A1: veride nem anomalisi yok, eşik konmadı")
+ap.add_argument("--esik-titresim", type=float, default=0.5, help="A1: veriden seçildi (kanit/a1-esik.txt)")
+ap.add_argument("--tum-pencereler", action="store_true", help="eşiği uygulama; veriyi tanımak için bütün pencereleri göster")
 ap.add_argument("--deney-watermark", default=None,
                 help="watermark deneyi: aynı olaylar bu watermark ile ikinci bir Delta tablosuna da yazılır "
                      "(s3a://islenmis/akis/iot_deney_wm/) — tek işte iki watermark karşılaştırılır")
@@ -77,7 +78,7 @@ if a.katman in ("a", "ikisi"):
         kosullar.append(F.col("maks_nem") > a.esik_nem)
     if a.esik_titresim is not None:
         kosullar.append(F.col("maks_titresim") > a.esik_titresim)
-    if kosullar:                                   # eşik verilmediyse hepsini göster (veriyi tanımak için)
+    if kosullar and not a.tum_pencereler:          # --tum-pencereler: eşiksiz, bütün pencereler (veriyi tanımak için)
         anomali = kosullar[0]
         for k in kosullar[1:]:
             anomali = anomali | k
