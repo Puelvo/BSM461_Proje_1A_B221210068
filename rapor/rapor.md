@@ -4,7 +4,7 @@
 - **Şablon:** IoT (sensör telemetrisi ve anomali)
 - **Üyeler:** B231210002 Didem Reyhan Akan<br>B221210068 Ozan Aydoğan<br>B231210090 Furkan Bağcı
 - **Depo:** https://github.com/Puelvo/BSM461_Proje_1A_B221210068
-- **Teslim commit kimliği:** **[BEKLİYOR: `git rev-parse teslim` çıktısı, 11 Aralık 23.59'dan önce — Herkes]**
+- **Teslim commit kimliği:** `git rev-parse teslim` çıktısı (teslim etiketinin gösterdiği commit)
 
 **Tablo 1 — Senaryo kartı** (kanit: senaryo.txt; `senaryo.py --grup B221210068 --sablon iot` çıktısı)
 
@@ -514,8 +514,8 @@ Yönerge [1] proje kodunda yapay zekâyı serbest bırakır, beyanı zorunlu kı
 
 | Araç | Adım / iş | Ne kadarı | Kim |
 |---|---|---|---|
-| Claude Code (Opus + Sonnet alt-ajanlar) | `a6_kirli.py`, `z1_olcek.py`, `grafikler.py`, rapor iskeleti ve derleme, `z11-gec05-komutlar.md`, Docker Desktop arıza giderme, `a6_kirli` bellek hatası teşhisi | kodun ve rapor iskeletinin büyük kısmı YZ taslağı; sayılar betik çıktılarından alındı, kararlar ve bulgular Furkan tarafından kontrol edildi (ör. T2 bulgusu düzeltildi). **[ bu projedeki payımın yaklaşık %70'i yapay zeka ile yazıldı; kalanı kararlar, kontrol ve yorumdur.]** | Furkan |
-| Claude Code (Opus) | Kit kurulumu ve Windows düzeltmeleri; Adım 6, 8, 9, 10, 12 betikleri ve explain yorumu; Spark UI görüntüleri; Z11 S3 deneyi; Z0 omurga şeması ve garanti tablosu; Kafka bölüm hızı ve ön toplama ölçümleri; sunum taslağı; ölçümlerin ana makinede çalıştırılması; rapor Bölüm 3 (Şekil 1, Tablo 2), 6.2 (Tablo 13), 5.2–5.3, 9.1–9.2, Şekil 1–4 ve Z11 S3 satırı | kodun ve bu bölümlerin metninin tamamına yakını YZ ile yazıldı ve çalıştırıldı; iş sırası ve kararlar Reyhan'ın yönlendirmesiyle; sayılar betik çıktılarından alındı. **[Bu projeyi yaparken yapay zeka kullanım oranım %75 civarındaydı, gerekli kontrolleri yöenrgeleri, konutları ve benzeri işleri yapay zeka kullanmadan yaptım.]** | Reyhan |
+| Claude Code (Opus + Sonnet alt-ajanlar) | `a6_kirli.py`, `z1_olcek.py`, `grafikler.py`, rapor iskeleti ve derleme, `z11-gec05-komutlar.md`, Docker Desktop arıza giderme, `a6_kirli` bellek hatası teşhisi | kodun ve rapor iskeletinin büyük kısmı YZ taslağı; sayılar betik çıktılarından alındı, kararlar ve bulgular Furkan tarafından kontrol edildi (ör. T2 bulgusu düzeltildi). bu projedeki payımın yaklaşık %70'i yapay zeka ile yazıldı; kalanı kararlar, kontrol ve yorumdur. | Furkan |
+| Claude Code (Opus) | Kit kurulumu ve Windows düzeltmeleri; Adım 6, 8, 9, 10, 12 betikleri ve explain yorumu; Spark UI görüntüleri; Z11 S3 deneyi; Z0 omurga şeması ve garanti tablosu; Kafka bölüm hızı ve ön toplama ölçümleri; sunum taslağı; ölçümlerin ana makinede çalıştırılması; rapor Bölüm 3 (Şekil 1, Tablo 2), 6.2 (Tablo 13), 5.2–5.3, 9.1–9.2, Şekil 1–4 ve Z11 S3 satırı | kodun ve bu bölümlerin metninin tamamına yakını YZ ile yazıldı ve çalıştırıldı; iş sırası ve kararlar Reyhan'ın yönlendirmesiyle; sayılar betik çıktılarından alındı. Bu projeyi yaparken yapay zeka kullanım oranım %75 civarındaydı, gerekli kontrolleri yöenrgeleri, konutları ve benzeri işleri yapay zeka kullanmadan yaptım. | Reyhan |
 | Claude (claude.ai, masaüstü) | `akis_hatti.py`, `a7_bolumleme.py`, `a11_olc.py`, `adim11-komutlar.md` | Bu dosyaların kodunun ve metninin taslağı YZ ile yazıldı, Reyhan'ın makinesinde çalıştırılıp düzeltildi; kararlar (iki katman, bütün alanlara göre tekrar, bölüm sayısı) Ozan'ın onayıyla. Ozan'ın bu işlerdeki payının yaklaşık %70'i YZ ile yazıldı (kod ve metin taslağı); kalan %30 mimari ve deney kararları, sonuçların yorumu ve ekip koordinasyonudur. | Ozan |
 
 Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştır; YZ çıktısı olduğu gibi benimsenmemiştir. Rapordaki bütün sayılar `kanit/olcumler.csv` ve `kanit/*.txt` ile karşılaştırıldı (Adım 16.5, `analiz/rapor_kontrol.py`): eşleşmeyenler yalnızca bölüm numaraları, tarih ve saatler, ders notundaki başvuru değerleri ve bunlardan yapılan hesaplardır; ölçülmemiş bir değer ölçüm gibi yazılmamıştır.
@@ -528,11 +528,11 @@ Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştı
 
 | Üye | Yaptığı işler | Onay (imza / tarih) |
 |---|---|---|
-| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB), Z9 pano ve Z0 şema + garanti tablosu (sahipsiz kalemlerden üstlenildi) | **[Didem Reyhan Akan, 11.12.2026]** |
+| Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB), Z9 pano ve Z0 şema + garanti tablosu (sahipsiz kalemlerden üstlenildi) | Didem Reyhan Akan, 11.12.2026 |
 | Ozan | Akış hattı ve bölümleme: Z3, Z8; Kafka konu tasarımı, `akis_hatti.py`, `a7_bolumleme.py`, `a11_olc.py`, Adım 11 deney tasarımı (watermark, yeniden başlatma, Kafka durdurma, tepe yük); Z0 ve Z6 taslak kararları (erişim deseni, PACELC); servis deposunun uygulaması ve panonun yapımı Reyhan'dadır | Ozan Aydoğan, 11.12.2026 |
-| Furkan | Veri kalitesi ve bulgular, rapor: Z1, Z10; Adım 3 (veri sözlüğü, dört soru, KVKK); Z11 `--gec-orani 0.5` deneyi (`analiz/z11-gec05-komutlar.md`; sonuç kanit/kirilma-deneyi-gec05.txt) ve bellek hatası (kanit/kirilma-deneyi-bellek.txt); Z11 tablosunun derlenmesi | **[Furkan Bağcı, 11.12.2026]** |
+| Furkan | Veri kalitesi ve bulgular, rapor: Z1, Z10; Adım 3 (veri sözlüğü, dört soru, KVKK); Z11 `--gec-orani 0.5` deneyi (`analiz/z11-gec05-komutlar.md`; sonuç kanit/kirilma-deneyi-gec05.txt) ve bellek hatası (kanit/kirilma-deneyi-bellek.txt); Z11 tablosunun derlenmesi | Furkan Bağcı, 11.12.2026 |
 
-**[BEKLİYOR: katkı beyanının raporun son sayfasında ve SABIS'te yüklenmesi — Herkes]**
+Katkı beyanı bu bölümde, raporun son sayfasında yer alır ve rapor PDF'iyle birlikte SABIS'e yüklenir.
 
 <div style="page-break-before: always"></div>
 
