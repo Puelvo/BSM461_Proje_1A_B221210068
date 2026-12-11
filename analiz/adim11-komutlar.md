@@ -7,7 +7,7 @@
 
 
 Hazırlayan: Ozan. Komutlar Reyhan'ın PowerShell'inde, kitin klasöründe çalışır. Betikler **henüz çalıştırılmadı**
-(Ozan'da Docker yok); ilk çalıştırmada hata çıkarsa çıktıyı `EKIP_NOTLARI.md`'ye yapıştırın, Ozan düzeltir.
+(Ozan'da Docker yok); ilk çalıştırmada hata çıkarsa çıktıyı saklayın.
 Her ölçüm `kanit/olcumler.csv`'ye kendiliğinden yazılır; elle sayı girmeyin.
 
 Genel kurallar
@@ -62,7 +62,7 @@ docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server loca
 
 Karar formülü: `bölüm sayısı ≥ tepe MB/s ÷ (bir bölümün ölçülen MB/s'si × 0,7)` (0,7 = %30 pay); sonra
 `a7_bolumleme.py` çıktısındaki "en yüklü bölüm / ortalama" oranıyla büyütün (anahtar `sensor_id`, 200 sensör).
-Sonucu **EKIP_NOTLARI**'na ve `kanit/olcumler.csv`'ye (adim 11, Z3) yazın. Aşağıdaki komutlarda `N` = seçilen sayı.
+Sonucu `kanit/olcumler.csv`'ye (adim 11, Z3) yazın. Aşağıdaki komutlarda `N` = seçilen sayı.
 
 Konuyu tasarımınızla oluşturun (üretici ilk çalıştığında 3 bölümle kendisi açmasın):
 
@@ -119,7 +119,7 @@ docker compose exec spark spark-submit is/a11_olc.py --etiket gec-30 --gonderile
 ## 3. Toparla
 
 ```powershell
-git add kanit is analiz EKIP_NOTLARI.md
+git add kanit is analiz
 git commit -m "Adim 11: watermark deneyi (kart %15 ve %30)"
 git pull --ff-only
 git push
