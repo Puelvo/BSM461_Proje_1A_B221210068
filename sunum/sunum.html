@@ -4,198 +4,202 @@
 <meta charset="utf-8">
 <title>BSM461 · B221210068 · IoT sensör telemetrisi — sunum</title>
 <!--
-  Sunum taslağı (Reyhan + Claude Code). 10 dk + 2 dk soru, yönerge §8.2 sırası.
-  PDF:  "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer
-        --print-to-pdf=sunum\sunum.pdf sunum\sunum.html
-  Her sayının kaynağı slaydın altında. "Anlatan" satırları ÖNERİ: 13.00 toplantısında kesinleşir.
+  10 dk sunum, yönerge §8.2 sırası. Her sayı rapor/rapor.md ya da kanit/ dosyasından (kaynak slayt altında).
+  PDF: "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer
+       --print-to-pdf=sunum\BSM461_Proje_1A_B221210068_sunum.pdf sunum\sunum.html
 -->
 <style>
   @page { size: 1600px 900px; margin: 0; }
-  :root { --zemin:#f5f5f4; --yuzey:#ffffff; --yazi:#191919; --ikincil:#666666; --cizgi:#dedede;
-          --akis:#257de0; --toplu:#f47230; --kritik:#dc3c3d; --iyi:#0aac23; }
+  :root { --zemin:#ffffff; --yuzey:#f4f6fa; --yazi:#16181d; --ikincil:#5d6470; --cizgi:#d9dde4;
+          --vurgu:#1f5fbf; --iyi:#1e8a3c; --kotu:#c0392b; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #888; font-family: "Segoe UI", system-ui, sans-serif; color: var(--yazi); }
   .s { width: 1600px; height: 900px; background: var(--zemin); position: relative; overflow: hidden;
-       page-break-after: always; break-after: page; padding: 56px 72px 0; margin: 0 auto 24px; }
+       page-break-after: always; break-after: page; padding: 50px 80px 0; margin: 0 auto 24px; }
   @media print { body { background: none; } .s { margin: 0; } }
-  h1 { font-size: 46px; margin: 0 0 6px; line-height: 1.15; }
-  h2 { font-size: 24px; margin: 0 0 28px; color: var(--ikincil); font-weight: 400; }
-  .dk { position: absolute; top: 24px; right: 72px; font-size: 18px; color: var(--ikincil); }
-  .anlatan { position: absolute; top: 24px; left: 72px; font-size: 16px; color: var(--ikincil); letter-spacing: .5px; }
-  .kaynak { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 15px; color: var(--ikincil); }
-  .no { position: absolute; bottom: 22px; right: 72px; font-size: 15px; color: var(--ikincil); }
-  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-  .kart { background: var(--yuzey); border-radius: 10px; padding: 24px 28px; box-shadow: 0 0 0 1px var(--cizgi); }
-  .kart h3 { margin: 0 0 12px; font-size: 26px; }
-  .kart p, .kart li { font-size: 22px; line-height: 1.4; margin: 0 0 10px; }
-  ul { padding-left: 26px; margin: 0; }
-  .buyuk { font-size: 64px; font-weight: 700; line-height: 1; }
-  .buyuk small { font-size: 26px; font-weight: 400; color: var(--ikincil); }
-  .sayi-satir { display: flex; gap: 40px; align-items: baseline; margin: 6px 0 14px; }
-  table { border-collapse: collapse; width: 100%; font-size: 21px; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--cizgi); vertical-align: top; }
-  th { color: var(--ikincil); font-weight: 600; font-size: 18px; }
-  .ok { color: var(--iyi); font-weight: 700; } .kotu { color: var(--kritik); font-weight: 700; }
-  .etiket { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 16px; font-weight: 600; color: #fff; }
-  .e-akis { background: var(--akis); } .e-toplu { background: var(--toplu); }
-  .bekliyor { background: #fff4d6; border: 2px dashed #f2a600; border-radius: 10px; padding: 18px 24px; font-size: 21px; }
-  img.tam { display: block; max-width: 100%; max-height: 640px; margin: 0 auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--cizgi); }
-  code { font-family: Consolas, monospace; font-size: .92em; }
+  h1 { font-size: 46px; margin: 0 0 8px; line-height: 1.15; font-weight: 700; }
+  h1::before { content: ""; display: block; width: 64px; height: 6px; background: var(--vurgu); margin-bottom: 16px; border-radius: 3px; }
+  .alt { font-size: 26px; color: var(--ikincil); margin: 0 0 26px; }
+  .ft { position: absolute; bottom: 20px; left: 80px; right: 80px; display: flex; justify-content: space-between;
+        font-size: 18px; color: var(--ikincil); border-top: 1px solid var(--cizgi); padding-top: 8px; }
+  .ft b { color: var(--vurgu); }
+  table { border-collapse: collapse; width: 100%; font-size: 26px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--cizgi); vertical-align: middle; }
+  th { color: var(--ikincil); font-weight: 600; font-size: 22px; border-bottom: 2px solid var(--vurgu); }
+  td.n, th.n { text-align: right; }
+  tr.sec td { background: #eaf1fc; font-weight: 700; }
+  .ok { color: var(--iyi); font-weight: 700; } .kotu { color: var(--kotu); font-weight: 700; }
+  .kart { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 12px; padding: 22px 28px; }
+  .kart h3 { margin: 0 0 8px; font-size: 28px; color: var(--vurgu); }
+  .kart p, .kart li { font-size: 26px; line-height: 1.35; margin: 0 0 8px; }
+  ul { margin: 0; padding-left: 28px; }
+  .stat { background: var(--yuzey); border: 1px solid var(--cizgi); border-top: 6px solid var(--vurgu); border-radius: 12px; padding: 20px 24px; }
+  .stat .v { font-size: 54px; font-weight: 700; line-height: 1.05; color: var(--vurgu); }
+  .stat .v small { font-size: 26px; color: var(--ikincil); font-weight: 400; }
+  .stat .e { font-size: 24px; color: var(--ikincil); margin-top: 8px; }
+  .izgara { display: grid; gap: 24px; }
+  code { font-family: Consolas, monospace; font-size: .9em; }
+  img.ss { display: block; border-radius: 8px; box-shadow: 0 0 0 1px var(--cizgi); }
+  .not { font-size: 24px; color: var(--ikincil); }
 </style>
 </head>
 <body>
 
-<!-- 0–2 dk: şema (yönerge: sunum bu şemayla başlamak zorunda) -->
+<!-- 1 · 0–2 dk: omurga şeması (zorunlu ilk slayt) -->
 <section class="s" id="s1" style="padding:0">
   <img src="../kanit/mimari.png" style="width:1600px;height:900px;display:block" alt="Omurga şeması">
-  <div class="dk" style="top:12px">0–2 dk · Anlatan (öneri): Ozan</div>
+  <div style="position:absolute;left:1262px;top:560px;width:318px;font-size:18px;line-height:1.4;color:#5d6470;border-left:4px solid #1f5fbf;padding-left:12px">
+    <b style="color:#16181d">Grup B221210068 · BSM 461</b><br>
+    Şablon: IoT sensör telemetrisi<br>
+    Amaç: 200 sensörün ölçümünü akışta işleyip anomaliyi 30 s içinde uyarıya çevirmek
+  </div>
 </section>
 
-<!-- 2–5 dk: karar 1 -->
+<!-- 2 · ölçek -->
 <section class="s" id="s2">
-  <div class="anlatan">KARAR 1 · <span class="etiket e-akis">akış</span> · Anlatan (öneri): Furkan</div>
-  <div class="dk">2–3,5 dk</div>
-  <h1 style="margin-top:20px">30 s uyarı mı, sıfır kayıp mı? İkisini birden alamıyoruz: iki katman kurduk</h1>
-  <h2>Senaryo kartı: uyarı ≤ 30 s · hiçbir olay kaybolmamalı · olayların %15'i 10 dk'ya kadar geç gelir</h2>
-  <div class="iki">
-    <div class="kart">
-      <h3>Deney: geç veri %50, aynı akıştan iki tablo</h3>
-      <table>
-        <tr><th></th><th>A: watermark 30 s</th><th>B: watermark 12 dk</th></tr>
-        <tr><td>Sayıma girmeyen olay</td><td class="kotu">%46,11<br><small>66.392 / 144.000</small></td><td class="ok">%0<br><small>0 / 90.837</small></td></tr>
-        <tr><td>Pencere sonu → yazım (ortanca)</td><td class="ok">90 s</td><td class="kotu">780 s</td></tr>
-      </table>
-    </div>
-    <div class="kart">
-      <h3>Karar</h3>
-      <ul>
-        <li><b>A katmanı</b> (30 s, <code>update</code>, tetik 10 s): hızlı uyarı; sayısı "geçici".</li>
-        <li><b>B katmanı</b> (12 dk = 10 dk geç veri + pay, <code>append</code> → Delta): kesin sayım.</li>
-        <li>Bedel: doğru sayı ~13 dk sonra. Hangisinin "doğru" olduğu iş sorusuna bağlı.</li>
-        <li>Reddedilen: tek katman. 30 s'de olayların neredeyse yarısı kaybolur; 12 dk'da uyarı geç kalır.</li>
-      </ul>
-    </div>
+  <h1>Ölçek: neden büyük veri?</h1>
+  <div class="alt">Senaryo kartı: 60.000 olay/s ortalama · tepe 8× · 1095 gün saklama</div>
+  <div class="izgara" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat"><div class="v">5,18 <small>milyar</small></div><div class="e">olay / gün<br>(5.184.000.000)</div></div>
+    <div class="stat"><div class="v">744,10 <small>GB</small></div><div class="e">ham JSON / gün</div></div>
+    <div class="stat"><div class="v">814,79 <small>TB</small></div><div class="e">3 yıl ham JSON<br>→ Parquet zstd <b>69,35 TB</b></div></div>
+    <div class="stat"><div class="v">68,40 <small>MB/s</small></div><div class="e">tepe alım hızı<br>(480.000 olay/s)</div></div>
   </div>
-  <div class="kaynak">Kaynak: kanit/a11-gec-50.txt, kanit/kirilma-deneyi-gec05.txt (Furkan'ın makinesi, tek koşu, konu 3 bölüm) · rapor Tablo 23 satır 3, Özet bulgu 3</div>
-  <div class="no">2</div>
+  <table style="margin-top:34px">
+    <tr><th>Hacim</th><th>Ders notu tek-makine bandı (H1)</th><th>Sonuç</th></tr>
+    <tr><td>1 günlük ham JSON · 744,10 GB</td><td>500 GB – birkaç TB</td><td class="kotu">tek sunucu zorlanır</td></tr>
+    <tr><td>3 yıl Parquet zstd · 69,35 TB</td><td>birkaç TB üstü</td><td class="ok">dağıtık</td></tr>
+    <tr><td>3 yıl ham JSON · 814,79 TB</td><td>birkaç TB üstü</td><td class="ok">dağıtık</td></tr>
+  </table>
+  <div class="ft"><span><b>B221210068</b> · IoT · kaynak: kanit/z1-olcek.txt, rapor Tablo 6–7</span><span>2</span></div>
 </section>
 
-<!-- 2–5 dk: karar 2 -->
+<!-- 3 · karar A -->
 <section class="s" id="s3">
-  <div class="anlatan">KARAR 2 · <span class="etiket e-toplu">toplu</span> · Anlatan (öneri): Reyhan</div>
-  <div class="dk">3,5–5 dk</div>
-  <h1 style="margin-top:20px">Toplu çıktı: Parquet + zstd, gün başına 1 dosya, Delta tablosu</h1>
-  <h2>3.000.000 olay, 14 gün · süreler 3 turun ortancası · ana makine</h2>
-  <div class="iki" style="grid-template-columns:1fr 1fr 1fr">
-    <div class="kart">
-      <h3>Biçim</h3>
-      <div class="buyuk">11,75× <small>küçük</small></div>
-      <p>JSON 410,67 MiB → Parquet zstd 34,96 MiB</p>
-      <p>Sorgu 1,596 s → 0,282 s (5,65×). gzip ile boyut farkı 0,09 MiB, zstd sorguda en hızlı; snappy %15 büyük.</p>
-    </div>
-    <div class="kart">
-      <h3>Düzen</h3>
-      <div class="buyuk">8 → 1 <small>dosya</small></div>
-      <p>Tek günlük sorgu, <code>tarih=…/</code> + günlük birleştirme: 0,45 s → 0,28 s.</p>
-      <p>Bölümsüz iskelet 112 dosya bıraktı (ort. 0,38 MiB); 1095 günde 10 s yığınlarla ≈ 113,5 milyon dosya olurdu.</p>
-    </div>
-    <div class="kart">
-      <h3>Delta</h3>
-      <div class="buyuk">0 <small>satır kayıp</small></div>
-      <p>Yazma yarıda kesildi (Ctrl+C, <code>kill -9</code>): Delta 3.000.000 satırı eksiksiz okudu.</p>
-      <p>Çıplak Parquet: <b class="kotu">okunamıyor</b>. Eski dosyalar silinmiş, yenileri <code>_temporary/</code>'de.</p>
-    </div>
-  </div>
-  <div class="kaynak">Kaynak: kanit/a6-bicim.txt, a6-duzen.txt, a6-kucuk-dosya.txt, a10-kes-*.txt · rapor Tablo 9, 10, 12 · yedek: broadcast join shuffle 39,41 → 0,24 MiB (Tablo 16)</div>
-  <div class="no">3</div>
-</section>
-
-<!-- 5–7 dk: canlı gösterim -->
-<section class="s" id="s4">
-  <div class="anlatan">SİSTEM ÇALIŞIRKEN · <span class="etiket e-akis">akış</span> · Anlatan (öneri): Ozan</div>
-  <div class="dk">5–7 dk</div>
-  <h1 style="margin-top:20px">Canlı: üretici → Kafka → Spark → uyarı ve Delta</h1>
-  <h2>Komutlar README "Grubumuzun hattı" bölümünde; aksarsa yedek ekran kaydına geçilir</h2>
-  <div class="iki">
-    <div class="kart">
-      <h3>Gösterim sırası</h3>
-      <ul>
-        <li>Üretici olay gönderiyor (<code>uretici.py --grup B221210068</code>).</li>
-        <li>Spark UI: giriş hızı ↔ işlem hızı, mikro yığın süresi.</li>
-        <li>A katmanı uyarısı konsolda; B katmanı Delta tablosuna commit.</li>
-        <li>Pano: MongoDB'den, 10 s'de bir yenilenir.</li>
+  <h1>Karar A: depolama biçimi — Parquet zstd + Delta</h1>
+  <div class="alt">3.000.000 olay, 14 gün · süreler 3 turun ortancası</div>
+  <div class="izgara" style="grid-template-columns:1.15fr 1fr;align-items:start">
+    <div>
+      <table>
+        <tr><th>Biçim</th><th class="n">Boyut (MiB)</th><th class="n">Küçülme</th><th class="n">Sorgu (s)</th></tr>
+        <tr><td>JSON</td><td class="n">410,67</td><td class="n">1×</td><td class="n">1,596</td></tr>
+        <tr><td>Parquet snappy</td><td class="n">40,26</td><td class="n">10,20×</td><td class="n">0,2965</td></tr>
+        <tr class="sec"><td>Parquet zstd</td><td class="n">34,96</td><td class="n">11,75×</td><td class="n">0,2824</td></tr>
+        <tr><td>Parquet gzip</td><td class="n">34,87</td><td class="n">11,78×</td><td class="n">0,3335</td></tr>
+      </table>
+      <ul style="margin-top:22px;font-size:26px;line-height:1.4">
+        <li>gzip ile boyut farkı yalnız 0,09 MiB; zstd sorguda en hızlı</li>
+        <li>snappy %15 büyük ve daha yavaş</li>
       </ul>
     </div>
-    <div class="kart">
-      <h3>Koşu 1 (kart %15), 12. dakika · Spark UI</h3>
-      <img src="../kanit/spark-ui-akis-kart15.png" alt="Spark UI akış sayfası" style="display:block;width:76%;margin:8px auto 0;border-radius:6px;box-shadow:0 0 0 1px var(--cizgi)">
-      <p style="font-size:18px;margin-top:10px">Giriş ≈ 93 olay/s, işlem ≈ 200–220 olay/s: iş yetişiyor. Yığın 13–15 s, tetik 30 s. 12 dk watermark'ta sayıma girmeyen 0 (%0), 30 sn'de %13,96 (rapor Tablo 17).</p>
+    <div style="display:grid;gap:20px">
+      <div class="kart"><h3>Delta: MERGE + zaman yolculuğu</h3>
+        <p>Sürüm 2: MERGE ile 1.187 satır düzeltildi; <code>versionAsOf=1</code> ile eski sürüm okunuyor.</p></div>
+      <div class="kart"><h3>S3 kesintisinde (5 dk)</h3>
+        <p><b class="ok">Delta:</b> 3.000.000 satır sağlam<br><b class="kotu">Çıplak Parquet:</b> klasör boş, veri kaybı</p></div>
     </div>
   </div>
-  <div class="kaynak">Kaynak: is/akis_hatti.py, is/pano.py · kanit/a11-kart-15.txt, spark-ui-akis-kart15.png · analiz/adim11-komutlar.md</div>
-  <div class="no">4</div>
+  <div class="ft"><span><b>B221210068</b> · IoT · kaynak: rapor Tablo 9, 11, 12, 23 · kanit/a6-bicim.txt, a10-*.txt</span><span>3</span></div>
 </section>
 
-<!-- 7–9 dk: kırılma -->
+<!-- 4 · karar B -->
+<section class="s" id="s4">
+  <h1>Karar B: iki katmanlı akış — watermark 30 s ve 12 dk</h1>
+  <div class="alt">Sayıma girmeyen (kayıp) olay payı ve pencere sonu → yazım gecikmesi</div>
+  <table>
+    <tr><th>Geç olay oranı</th><th class="n">wm12 kayıp</th><th class="n">wm30 kayıp</th></tr>
+    <tr><td>%15 (kart)</td><td class="n ok">%0</td><td class="n kotu">%13,96</td></tr>
+    <tr><td>%30</td><td class="n ok">%0</td><td class="n kotu">%27,33</td></tr>
+    <tr><td>%50</td><td class="n ok">%0</td><td class="n kotu">%46,11</td></tr>
+    <tr class="sec"><td>Yazım gecikmesi (ortanca)</td><td class="n">780 s</td><td class="n">90 s</td></tr>
+  </table>
+  <div class="izgara" style="grid-template-columns:1.1fr 1fr;margin-top:26px">
+    <div class="kart"><h3>Sonuç</h3>
+      <p>30 s uyarı ile sıfır kayıp birlikte olmaz: <b>A katmanı</b> hızlı ama geçici, <b>B katmanı</b> kesin ama ~13 dk geç.</p></div>
+    <div class="kart"><h3>Kafka: N = 6 bölüm</h3>
+      <p>68,4 ÷ (91,40 × 0,7) = 1,07 → en az 2; 6 ile pay ve 6 Spark görevi paralelliği.</p></div>
+  </div>
+  <div class="ft"><span><b>B221210068</b> · IoT · kaynak: rapor Tablo 15, 17, 23 · kanit/a11-gec-50.txt (geç %50: tek koşu)</span><span>4</span></div>
+</section>
+
+<!-- 5 · sistem çalışırken -->
 <section class="s" id="s5">
-  <div class="anlatan">NEREDE KIRILIR? · Anlatan (öneri): Reyhan</div>
-  <div class="dk">7–9 dk</div>
-  <h1 style="margin-top:20px">Toplu iş yazarken S3'ü durdurduk: <code>docker compose stop s3</code></h1>
-  <h2>3.000.000 satırlık <code>overwrite</code>, 16 yazma görevinden 2'si bitince · 4 koşu</h2>
-  <table style="background:var(--yuzey);border-radius:10px">
-    <tr><th>Kesinti</th><th>İş</th><th>Delta</th><th>Çıplak Parquet</th></tr>
-    <tr><td><b>≈ 83 s</b></td><td>düşmedi: görevler bekledi, başarısız görev 0; yazma 13–18 s yerine 180,5 / 113,6 s</td>
-        <td class="ok">yeni sürüm tam</td><td class="ok">yeni sürüm tam</td></tr>
-    <tr><td><b>5 dk</b></td><td>≈ 111–113 s sonra düştü: <code>UnknownHostException: s3</code>; yerel kipte görev yeniden denenmez</td>
-        <td class="ok">önceki sürüm eksiksiz<br><small>3.000.000 satır</small></td><td class="kotu">klasör boş → veri kaybı</td></tr>
-  </table>
-  <div class="iki" style="margin-top:26px">
-    <div class="kart"><h3>Neden?</h3><p>S3'te atomik "yeniden adlandır" yok. Çıplak <code>overwrite</code> önce eski dosyaları siler; Delta ise yazımı tek bir günlük kaydıyla (commit) görünür yapar.</p></div>
-    <div class="kart"><h3>Üretimde</h3><p>Çoğaltmalı nesne deposu · görev/iş yeniden denemesi açık · toplu çıktı yalnızca Delta ile, çıplak <code>overwrite</code> yok.</p></div>
-  </div>
-  <div class="kaynak">Kaynak: kanit/kirilma-deneyi-s3-{delta,parquet}-{60,300}.txt · rapor Tablo 23 satır 2 · ayrıca denenen: geç veri %50 (Furkan), sürücü belleği OOM (Furkan)</div>
-  <div class="no">5</div>
-</section>
-
-<!-- 9–10 dk: bulgu -->
-<section class="s" id="s6">
-  <div class="anlatan">ANALİZDEN BİR BULGU · Anlatan (öneri): Furkan</div>
-  <div class="dk">9–10 dk</div>
-  <h1 style="margin-top:20px">Anomali fazlası modelden değil, 10 sensörden geliyor</h1>
-  <h2>TX-200 model düzeyinde %1,17 görünüyor; ama fark <code>sensor-060…069</code>'dan geliyor</h2>
-  <div class="iki" style="grid-template-columns:1.35fr 1fr;align-items:start">
-    <img class="tam" src="../analiz/grafik_t2_anomali.png" alt="Sensör ve model başına anomali oranı" style="max-height:600px">
-    <div class="kart">
-      <div class="sayi-satir"><div class="buyuk">%2,40</div><div style="font-size:22px">sensor-060…069</div></div>
-      <div class="sayi-satir"><div class="buyuk" style="color:var(--ikincil)">%0,29</div><div style="font-size:22px">TX-200'ün kalan 14 sensörü,<br>diğer modellerle aynı</div></div>
-      <p>İlk 10 sensör anomalilerin <b>%29,4</b>'ünü üretiyor (eşit dağılsa %5,00). Hacimde çarpıklık yok (en büyük / medyan 1,02).</p>
-      <p><b>Ne yaparız:</b> modeli değil bu 10 sensörü (aynı parti / bölge?) sahada kontrol ettiririz.</p>
+  <h1>Sistem çalışırken: üretici → Kafka → Spark → uyarı</h1>
+  <div class="izgara" style="grid-template-columns:640px 1fr;align-items:start;margin-top:14px">
+    <img class="ss" src="../kanit/spark-ui-akis-kart15.png" alt="Spark UI akış sayfası" style="width:640px">
+    <div>
+      <img class="ss" src="../kanit/spark-ui-akis-sorgular.png" alt="Spark UI sorgular" style="width:100%">
+      <div class="izgara" style="grid-template-columns:repeat(3,1fr);margin-top:22px">
+        <div class="stat"><div class="v">≈93 <small>olay/s</small></div><div class="e">giriş hızı<br>(işlem ≈212–220)</div></div>
+        <div class="stat"><div class="v">12–15 <small>s</small></div><div class="e">yığın süresi<br>(tetik 30 s)</div></div>
+        <div class="stat"><div class="v">%0</div><div class="e">12 dk watermark'ta kayıp</div></div>
+      </div>
+      <div class="kart" style="margin-top:22px"><h3>Uyarı eşikleri (A1, veriden)</h3>
+        <p>titreşim <b>0,5</b>: kesinlik 1,000 · duyarlılık 1,000<br>sıcaklık <b>34,5</b>: kesinlik 0,805 · duyarlılık 0,917</p></div>
     </div>
   </div>
-  <div class="kaynak">Kaynak: analiz/grafik_bulgulari.md, analiz/sonuc_t2_sensor_anomali.csv · rapor Şekil 6, Özet bulgu 1 · anomali: sensörün kendi ortalamasından 3σ uzak ölçüm</div>
-  <div class="no">6</div>
+  <div class="ft"><span><b>B221210068</b> · IoT · kaynak: kanit/spark-ui-akis-*.png, a1-esik.txt, a11-kart-15.txt · yedek: ekran görüntüsü</span><span>5</span></div>
 </section>
 
-<!-- 10–12 dk: sorular + yedek -->
-<section class="s" id="s7">
-  <div class="anlatan">SORULAR · yedek slayt</div>
-  <div class="dk">10–12 dk</div>
-  <h1 style="margin-top:20px">Sorular</h1>
-  <h2>Olası sorular için ölçülmüş cevaplar</h2>
-  <table style="background:var(--yuzey);border-radius:10px">
-    <tr><th>Soru</th><th>Cevap (ölçüm)</th><th>Kaynak</th></tr>
-    <tr><td>Neden bu bölüm sayısı?</td><td>1 bölüm 91,40 MB/s; tepe 68,4 MB/s → en az 2. N kararı Ozan'da.</td><td>Tablo 15</td></tr>
-    <tr><td>Anahtar neden <code>sensor_id</code>?</td><td>Hacim dengeli (en yüklü/ortalama 1,09 – 1,35); <code>bolge</code> 2,60 – 3,47.</td><td>Tablo 14</td></tr>
-    <tr><td>Neden MongoDB?</td><td>5 erişim deseni, p99 0,36–0,53 ms (sınır 50 ms); dizinsiz 22,77 ms.</td><td>Tablo 18–19</td></tr>
-    <tr><td>Hangi join stratejisi?</td><td><code>broadcast(istat)</code>: shuffle 39,41 → 0,24 MiB.</td><td>Tablo 16</td></tr>
-    <tr><td>Tablo biçimi olmasaydı?</td><td>Kesilen <code>overwrite</code> dünkü tabloyu da siler (S3 deneyi: Parquet boş).</td><td>Tablo 12, 23</td></tr>
+<!-- 6 · nerede kırılır -->
+<section class="s" id="s6">
+  <h1>Nerede kırılır? 8 nokta, 6'sı denendi</h1>
+  <table style="font-size:28px;margin-top:10px"><style>#s6 td{padding:15px 16px}</style>
+    <tr><th>#</th><th>Kırılma noktası</th><th>Tetikleyen</th><th>Sonuç</th></tr>
+    <tr><td>1</td><td>Tek Kafka düğümü</td><td>60 s durdurma</td><td class="ok">kayıp 0</td></tr>
+    <tr><td>2</td><td>Tek S3, atomik rename yok</td><td>yazarken S3 durdur</td><td class="ok">Delta sağlam; Parquet bozuk</td></tr>
+    <tr><td>3</td><td>Watermark ↔ 30 s uyarı</td><td>geç veri %50</td><td class="kotu">%46,11 kayıp</td></tr>
+    <tr><td>4</td><td>Tepe yük</td><td>200 → 4.621 olay/s</td><td class="ok">kırılma yok</td></tr>
+    <tr><td>5</td><td>Sürücü belleği (1 GB)</td><td>3 milyon satır</td><td class="kotu">OOM</td></tr>
+    <tr><td>6</td><td>Checkpoint kaybı</td><td>checkpoint sil</td><td style="color:var(--ikincil)">denenmedi</td></tr>
+    <tr><td>7</td><td>Akış işi çöküşü</td><td>kill -9</td><td class="ok">kayıp 0, çift 0</td></tr>
+    <tr><td>8</td><td>Kafka bölüm dengesizliği</td><td>12 bölüm</td><td style="color:var(--ikincil)">denenmedi (ölçüm 1,35)</td></tr>
   </table>
-  <div class="kaynak">Rapor: rapor/rapor.md · depo: github.com/Puelvo/BSM461_Proje_1A_B221210068 · grup B221210068, şablon iot</div>
-  <div class="no">7</div>
+  <div class="ft"><span><b>B221210068</b> · IoT · kaynak: rapor Tablo 23 (Z11)</span><span>6</span></div>
+</section>
+
+<!-- 7 · kırılmanın içinden -->
+<section class="s" id="s7">
+  <h1>Kırılmanın içinden: dört deney</h1>
+  <style>#s7 .kart{padding:34px 30px}#s7 .kart p{font-size:30px}</style><div class="izgara" style="grid-template-columns:1fr 1fr;gap:22px;margin-top:10px">
+    <div class="kart"><h3>S3 durdu (5 dk)</h3>
+      <p><b class="ok">Delta:</b> 3.000.000 satır sağlam<br><b class="kotu">Parquet:</b> klasör boş</p></div>
+    <div class="kart"><h3>Geç veri %50</h3>
+      <p>wm30: <b class="kotu">%46,11</b> kayıp<br>wm12: <b class="ok">%0</b> kayıp, ama 780 s gecikme</p></div>
+    <div class="kart"><h3>İş öldürüldü (<code>kill -9</code>)</h3>
+      <p>54.312 olayda <b class="ok">kayıp 0, çift 0</b><br>checkpoint'ten devam</p></div>
+    <div class="kart"><h3>Tepe yük</h3>
+      <p>4.621 olay/s girişte yığın 12–15 s<br><b class="ok">kırılma yok</b> (kart tepesinin ≈1/104'ü)</p></div>
+  </div>
+  <div class="kart" style="margin-top:24px;background:#eaf1fc"><p style="margin:0"><b>Üretimde:</b> Kafka 3 düğüm RF=3 · çoğaltmalı nesne deposu · otomatik yeniden başlatma · çıktı yalnız Delta ile.</p></div>
+  <div class="ft"><span><b>B221210068</b> · IoT · kaynak: rapor Tablo 23 · kanit/kirilma-deneyi-*.txt, a11-yeniden-baslatma.txt</span><span>7</span></div>
+</section>
+
+<!-- 8 · bulgu -->
+<section class="s" id="s8">
+  <h1>Bulgu: anomali fazlası modelden değil, 10 sensörden</h1>
+  <img class="ss" src="../analiz/grafik_t2_anomali.png" alt="Sensör ve model başına anomali oranı" style="width:1240px;margin:6px auto 0">
+  <p style="font-size:28px;margin:14px 0 0;text-align:center"><b>sensor-060…069: %2,40</b> · TX-200'ün kalan 14 sensörü <b>%0,29</b> → model değil, sensör grubu</p>
+  <div class="not" style="text-align:center;margin-top:8px">Veri kalitesi: 6.116 tekrar atıldı · 1.184 karantina · kişisel veri yok (KVKK)</div>
+  <div class="ft"><span><b>B221210068</b> · IoT · kaynak: analiz/grafik_bulgulari.md, rapor Şekil 6, Tablo 20, KVKK notu</span><span>8</span></div>
+</section>
+
+<!-- 9 · sorular -->
+<section class="s" id="s9">
+  <h1 style="margin-top:60px;font-size:72px">Sorular</h1>
+  <div class="alt" style="margin-top:20px">Dinlediğiniz için teşekkürler</div>
+  <div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:40px">
+    <div class="kart"><h3>Ekip (grup B221210068)</h3>
+      <p>Didem Reyhan Akan · B231210002<br>Ozan Aydoğan · B221210068<br>Furkan Bağcı · B231210090</p></div>
+    <div class="kart"><h3>Kod ve rapor</h3>
+      <p style="font-size:24px"><code>https://github.com/Puelvo/BSM461_Proje_1A_B221210068</code></p>
+      <p>Şablon: IoT sensör telemetrisi</p></div>
+  </div>
+  <div class="ft"><span><b>B221210068</b> · IoT · BSM 461 Büyük Veriye Giriş</span><span>9</span></div>
 </section>
 
 <script>
-  // #s3 gibi bir adresle açılırsa yalnızca o slayt gösterilir (tek slayt ekran görüntüsü için); PDF'i etkilemez.
+  // #s3 gibi bir adresle açılırsa yalnızca o slayt gösterilir (ekran görüntüsü için); PDF'i etkilemez.
   if (location.hash) {
     document.querySelectorAll("section.s").forEach(s => { if ("#" + s.id !== location.hash) s.style.display = "none"; else s.style.margin = "0"; });
     document.body.style.background = "none";
