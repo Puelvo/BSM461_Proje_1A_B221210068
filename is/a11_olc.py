@@ -126,7 +126,7 @@ for ad, yol in tablolar.items():
     p = f"[{a.etiket}/{ad}]"
     if a.kosu_basi:
         # Koşu öncesine düşen pencereler yalnız geç olaylardan oluşur ve kısa watermark'ta hemen kapanır;
-        # payı şişirir (EKIP_NOTLARI 9 Aralık 22.40). Burada yalnız koşu içindeki pencereler:
+        # payı şişirir. Burada yalnız koşu içindeki pencereler:
         ilk_bitis = F.to_timestamp(F.lit(a.kosu_basi)) + F.expr(f"INTERVAL {a.pencere}")
         k2 = kar.where(F.col("bitis") >= ilk_bitis).agg(
             F.sum("beklenen"), F.sum("sayilan"), F.sum(F.greatest(F.col("fark"), F.lit(0))), F.count("*")).first()
