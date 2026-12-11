@@ -529,7 +529,7 @@ Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştı
 | Üye | Yaptığı işler | Onay (imza / tarih) |
 |---|---|---|
 | Reyhan | Depolama ve toplu hat: Z2, Z4, Z5, Z7; ölçüm makinesi (kit kurulumu, bütün ana makine ölçümleri), toplu veri üretimi, Delta; Z11 S3 durdurma deneyi; Z6 servis deposu (MongoDB), Z9 pano ve Z0 şema + garanti tablosu (sahipsiz kalemlerden üstlenildi) | **[BEKLİYOR: Reyhan onayı]** |
-| Ozan | Akış hattı ve bölümleme: Z3, Z8; Kafka konu tasarımı, `akis_hatti.py`, `a7_bolumleme.py`, `a11_olc.py`, Adım 11 deney tasarımı (watermark, yeniden başlatma, Kafka durdurma, tepe yük); Z0 ve Z6 taslak kararları (erişim deseni, PACELC); servis deposunun uygulaması ve panonun yapımı Reyhan'dadır | **[BEKLİYOR: Ozan onayı]** |
+| Ozan | Akış hattı ve bölümleme: Z3, Z8; Kafka konu tasarımı, `akis_hatti.py`, `a7_bolumleme.py`, `a11_olc.py`, Adım 11 deney tasarımı (watermark, yeniden başlatma, Kafka durdurma, tepe yük); Z0 ve Z6 taslak kararları (erişim deseni, PACELC); servis deposunun uygulaması ve panonun yapımı Reyhan'dadır | Ozan Aydoğan, 11.12.2026 |
 | Furkan | Veri kalitesi ve bulgular, rapor: Z1, Z10; Adım 3 (veri sözlüğü, dört soru, KVKK); Z11 `--gec-orani 0.5` deneyi (`analiz/z11-gec05-komutlar.md`; sonuç kanit/kirilma-deneyi-gec05.txt) ve bellek hatası (kanit/kirilma-deneyi-bellek.txt); Z11 tablosunun derlenmesi | **[BEKLİYOR: Furkan onayı]** |
 
 **[BEKLİYOR: katkı beyanının raporun son sayfasında ve SABIS'te yüklenmesi — Herkes]**
