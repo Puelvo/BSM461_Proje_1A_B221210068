@@ -7,7 +7,7 @@
 Sürümler çalışan kapsayıcılardan ve depodaki ayarlardan okundu (10.12.2026): docker-compose.yml (kafka 4.0.0,
 seaweedfs 4.48, spark 3.5.3, mongo:7.0 → mongod 7.0.50), spark-defaults.conf (delta-spark 3.2.1, hadoop-aws 3.3.4,
 spark-sql-kafka 3.5.3), araclar (confluent-kafka/librdkafka 2.6.1, Python 3.12.16, pymongo 4.10.1),
-kafka-topics --describe sensorler (3 bölüm, RF=1). Ok numaraları rapordaki garanti tablosunun (Tablo 4) satırlarıdır.
+kafka-topics --describe sensorler (o an kit varsayılanı 3 bölüm, RF=1; Adım 11'de konu N = 6 ile yeniden açıldı, şema 6 gösterir). Ok numaraları rapordaki garanti tablosunun (Tablo 4) satırlarıdır.
 """
 from html import escape
 from pathlib import Path
@@ -50,7 +50,7 @@ kutu(X[0], UY, BW, BH, "Olay kaynağı", "200 IoT sensörü\n(benzetim)",
 kutu(X[1], UY, BW, BH, "Toplama", "Kafka üretici\nistemcisi",
      ["confluent-kafka /", "librdkafka 2.6.1", "acks=all · idempotent", "lz4 · linger 20 ms", "anahtar: sensor_id"])
 kutu(X[2], UY, BW, BH, "Günlük / kuyruk", "Apache Kafka 4.0.0\n(KRaft)",
-     ["konu: sensorler", "3 bölüm · RF=1", "tek düğüm", "(üretimde 3 düğüm,", "RF=3, min.insync=2)"])
+     ["konu: sensorler", "6 bölüm · RF=1", "tek düğüm", "(üretimde 3 düğüm,", "RF=3, min.insync=2)"])
 kutu(X[3], UY, BW, BH, "Akış işleme", "Spark 3.5.3\nStructured Streaming",
      ["is/akis_hatti.py · pencere 1 dk", "A uyarı: wm 30 s,", "  update, tetik 10 s", "B doğruluk: wm 12 dk,", "  append → Delta, 30 s"])
 kutu(X[4], UY, BW, BH, "Servis deposu", "MongoDB 7.0.50",
