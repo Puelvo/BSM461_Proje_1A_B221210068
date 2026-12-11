@@ -321,7 +321,7 @@ Kart oranını (%15) ve `--gec-orani 0.3` koşusunu 25'er dk çalıştırdık (k
 | kart-15 | 147.892 | 148.189 (+297 tekrar, 66 kirli) | 0 / 79.643 (%0,00) | 19.720 / 141.224 (%13,96); yalnız koşu içindeki pencerelerde 15.171 / 132.393 (%11,46) |
 | gec-30 | 147.951 | 148.257 (+306 tekrar, 64 kirli) | 0 / 82.080 (%0,00) | 39.605 / 144.932 (%27,33); yalnız koşu içindeki pencerelerde 31.134 / 133.534 (%23,32) |
 
-12 dk'lık watermark iki koşuda da hiçbir olayı kaçırmadı. 30 s'lik watermark'ın kaçırdığı pay geç veri oranıyla birlikte büyüdü (koşu içi pencerelerde %11,46 → %23,32; %50'de %46,11, Tablo 21 satır 3). Kaçan pay geç oranın biraz altında kalır, çünkü geç olayların bir kısmı 30 s'den az gecikiyor ya da penceresi henüz kapanmamışken geliyor. Bedel gecikmededir: yazım gecikmesi ortancası wm12'de 780 s, wm30'da 90 s'dir (iki koşuda da aynı; kanit: a11-*.txt). Ölçüm notları Ek C'dedir.
+12 dk'lık watermark iki koşuda da hiçbir olayı kaçırmadı. 30 s'lik watermark'ın kaçırdığı pay geç veri oranıyla birlikte büyüdü (tüm kapanmış pencerelerde %13,96 → %27,33 → %46,11; Tablo 21 satır 3). Kaçan pay geç oranın biraz altında kalır, çünkü geç olayların bir kısmı 30 s'den az gecikiyor ya da penceresi henüz kapanmamışken geliyor. Bedel gecikmededir: yazım gecikmesi ortancası wm12'de 780 s, wm30'da 90 s'dir (iki koşuda da aynı; kanit: a11-*.txt). Ölçüm notları Ek C'dedir.
 
 ## 8.5 Yeniden başlatma deneyi ve teslim garantisi
 
@@ -339,7 +339,7 @@ Sınırlar: çöküş iki yığının arasına düştü (yığın 10 commit edil
 
 ## 9.1 Servis deposu (Z6)
 
-Servis deposu olarak kitte hazır **MongoDB 7.0**'ı (`--profile servis`) seçtik. Toplu sonuçları Spark ile Delta tablosundan hazırladık (`is/servis_hazirla.py`, 14,96 s), `araclar` kapsayıcısından MongoDB'ye yükledik ve her erişim desenini ölçtük (`is/servis_yukle.py`, kanit: servis-mongo.txt, olcumler.csv adım 9 Z6). İstemci Docker ağının içindedir (uygulama sunucusunun duracağı yer); süre sürücü, ağ ve MongoDB gidiş-dönüşünü kapsar. Her desen 200 ısınma + 3 tur × 2.000 çağrıdır, her çağrıda rastgele sensör/saat/bölge seçilir; p99, üç turun p99 değerlerinin ortancasıdır. Senaryo kartındaki sınır **p99 ≤ 50 ms**'dir.
+Servis deposu olarak kitte hazır **MongoDB 7.0**'ı (`--profile servis`) seçtik. Toplu sonuçları Spark ile Delta tablosundan hazırladık (`is/servis_hazirla.py`, 14,96 s), `araclar` kapsayıcısından MongoDB'ye yükledik ve her erişim desenini ölçtük (`is/servis_yukle.py`, kanit: servis-mongo.txt, olcumler.csv adım 9 Z6). İstemci Docker ağının içindedir (uygulama sunucusunun duracağı yer); süre sürücü, ağ ve MongoDB gidiş-dönüşünü kapsar. Her desen 200 ısınma + 3 tur × 2.000 çağrıdır (dizinsiz desende tur başına 200), her çağrıda rastgele sensör/saat/bölge seçilir; p99, üç turun p99 değerlerinin ortancasıdır. Senaryo kartındaki sınır **p99 ≤ 50 ms**'dir.
 
 **Tablo 17 — Erişim desenleri ve ölçülen gecikme**
 
@@ -389,7 +389,7 @@ Dizin şarttır: dizinsiz aynı sorgu 24 belge için 67.200 belgeyi tarar (p99 2
 
 **Verisini nereden alıyor?** Doğrudan MongoDB'den (Bölüm 9.1); her üretimde S2–S5 sorgularıyla okunur, ayrı bir veri kopyası yoktur.
 
-**Ne sıklıkla güncelleniyor?** Betik `--aralik 10 --tur 0` ile 10 s'de bir yeniden üretir, sayfa da kendini 10 s'de bir yeniler; bu aralık akış işinin tetik aralığıyla aynıdır (Bölüm 8). Bir üretim (MongoDB sorguları + HTML) 3 üretimin ortancasıyla 11,82 ms sürer (olcumler.csv adım 12 Z9), yani aralığın binde birinden azdır. Dosya önce geçici adla yazılıp tek adımda değiştirilir; tarayıcı yarım sayfa görmez. Veri bugün yalnızca toplu yüklemeyle değiştiği için pano yeni yüklemeden sonra değişir; akış katmanı `sensorler.son`'a yazınca (Bölüm 9.1, sınırlar) "susan sensör" göstergesi 10 s gecikmeyle canlı olur.
+**Ne sıklıkla güncelleniyor?** Betik `--aralik 10 --tur 0` ile 10 s'de bir yeniden üretir, sayfa da kendini 10 s'de bir yeniler; bu aralık akış işinin tetik aralığıyla aynıdır (Bölüm 8). Bir üretim (MongoDB sorguları + HTML) 3 üretimin ortancasıyla 11,82 ms sürer (olcumler.csv adım 12 Z9), yani aralığın yüzde birinden azdır (binde ≈1,2). Dosya önce geçici adla yazılıp tek adımda değiştirilir; tarayıcı yarım sayfa görmez. Veri bugün yalnızca toplu yüklemeyle değiştiği için pano yeni yüklemeden sonra değişir; akış katmanı `sensorler.son`'a yazınca (Bölüm 9.1, sınırlar) "susan sensör" göstergesi 10 s gecikmeyle canlı olur.
 
 **Alternatifler.** Kibana yalnızca Elasticsearch'teki veriyi gösterir; sonuçları ayrıca oraya yazmak ikinci bir kopya ve senkron sorunu demektir, üstelik Docker'a daha çok bellek ister (5 GB yerine 7 GB; yönerge [1] Bölüm 12). Arama sorgumuz olmadığı için reddettik. Grafana kitte yoktur, ayrı kapsayıcı gerektirirdi. Python panosu mevcut `araclar` kapsayıcısında çalışır.
 
@@ -534,6 +534,8 @@ Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştı
 
 **[BEKLİYOR: katkı beyanının raporun son sayfasında ve SABIS'te yüklenmesi — Herkes]**
 
+<div style="page-break-before: always"></div>
+
 # Ekler
 
 ## Ek A — Ortam kanıtı, sürümler ve ölçüm makineleri
@@ -545,7 +547,7 @@ Mimari kararların gerekçeleri ölçümlerle ekip tarafından doğrulanmıştı
 
 ![Ortam doğrulama çıktısı](../kanit/ortam.png)
 
-**Şekil 7 — Ortam kanıtı.** PowerShell'de `docker compose ps` 4 kapsayıcıyı gösterir (kafka ve s3 healthy); `dogrula.py` + `dogrula_spark.py` çıktısında hiç ❌ yoktur. Metin çıktısı kanit/ortam.txt'tedir: Kafka yaz→oku, S3 kovalar, DuckDB s3:// Parquet, Spark → S3 Parquet (1000 satır), Delta (4 sürüm, zaman yolculuğu), Spark → Kafka; hepsi ✅.
+**Şekil 7 — Ortam kanıtı.** PowerShell'de `docker compose ps` 4 kapsayıcıyı gösterir (kafka ve s3 healthy); `dogrula.py` + `dogrula_spark.py` çıktısında hiç ❌ yoktur. Metin çıktısı kanit/ortam.txt'tedir: Kafka yaz→oku, S3 kovalar, DuckDB s3:// Parquet, Spark → S3 Parquet (1000 satır), Delta (bu koşuda 4 sürüm; ekran görüntüsü sonraki koşudan, 8 sürüm; zaman yolculuğu), Spark → Kafka; hepsi ✅.
 
 ## Ek B — Veri sözlüğü (Adım 3)
 
