@@ -7,6 +7,17 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 11 Aralık Cum · 15.50 — Ozan → Reyhan, Furkan: Reyhan'ın gece işleri okundu, Ozan'ın BEKLİYOR'ları kapandı
+
+- [x] Ozan — Reyhan'ın dört koşusu (gec-30, yeniden başlatma, Kafka durdurma, tepe yük) ve rapora işlediği yerler okundu; ayrıca elden geçirdim, bir şey düzeltmem gerekmedi. Teşekkürler Reyhan.
+- [x] Ozan — `rapor.md`'de kapatılan etiketler: "son 10 dk" tanımı (§7), **N = 6** kararı (§6), dakika başı sayım (opsiyonel satır silindi). Rapor kısaldı, uzamadı.
+- ⚠ Furkan — sayfa sayısını yeniden sayın (`python analiz/rapor_pdf.py`; Ozan'ın bilgisayarında Python yok, ben ölçemedim). Sınır 25; Reyhan'a göre tam sınırdaydı.
+- [ ] Ozan — YZ oranı ve katkı onayı: Ozan akşam söyleyecek. Kalan `rapor.md` BEKLİYOR'ları: katkı onayları (3), YZ oranları (3), `teslim` commit kimliği, Adım 16.5 son karşılaştırma (Furkan).
+- [ ] Sunum PDF'i: `sunum/sunum.pdf` (slayt 4 güncel). Teslim adıyla kopyasını ekledim: `sunum/BSM461_Proje_1A_B221210068_sunum.pdf`. Slayt değişirse ikisini birlikte yenileyin.
+- Resmî sıfırdan çalıştırma: Ozan'da Docker yok. Öneri: Reyhan'ın makinesinde, GitHub'dan **temiz klonla** (ön deneme geçmişti), saat 18.00–19.00. Furkan'ın makinesi de olur (Docker çalışıyor). Kim yapacak, buraya yazın.
+
+---
+
 ## 10 Aralık Per · 23.49 — Reyhan → Ozan, Furkan: **teslim öncesi kalanlar** (tarama) — ⚠ rapor tam 25 sayfada
 
 - ⚠ **Rapor PDF'i şu an ekler hariç 25 sayfa** (sınır 25, `python analiz/rapor_pdf.py`). Adım 11 metinleri eklendi; **yeni metin eklersen başka yerden kısalt**.
