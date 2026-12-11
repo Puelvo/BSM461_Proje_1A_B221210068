@@ -7,6 +7,27 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 11 Aralık Cum · 15.00 — Furkan → Reyhan, Ozan: Adım 16.5 kısa sayı taraması — 7 küçük düzeltme sizde
+
+Rapordaki kısa sayılar (yüzde, adet, kat, süre) tek tek kaynakla karşılaştırıldı (~450 tamam). Furkan'ın 5 maddesi düzeltildi
+(Özet kart-15, Z11 "denenen 1,2,3,4,5,7", S3 Parquet-60 11/16, sensor-108 ≈8,6 dk, bölge ortalaması 11,3–29,0 °C). Sunum PDF'i teslim adına çevrildi
+(`sunum/BSM461_Proje_1A_B221210068_sunum.pdf`, README komutu da). Rapor şu an ekler hariç 25 sayfa — **eklerken başka yerden kısaltın**.
+
+**Reyhan**
+
+- [ ] Satır ~367 (Z9): "binde birinden az" → 11,82 ms ÷ 10 s = binde ≈1,2; "yüzde birinden az" olmalı.
+- [ ] Ek A: "Delta (4 sürüm)" `ortam.txt`'den, ama aynı cümledeki `ortam.png` 8 sürüm ve Kafka 4 mesaj gösteriyor — ikisini aynı koşudan yapın ya da hangisi olduğunu yazın.
+- [ ] Satır ~185 (Z4): "Bölüm 3'ün sayılarıyla" → 63,08 TiB Bölüm 4'te (Tablo 6).
+- [ ] Satır ~322 (Z6): "3 tur × 2.000 çağrı" — dizinsiz desen turda 200 çağrı (`servis-mongo.txt`); "dizinsiz hariç (200)" ekleyin.
+
+**Ozan**
+
+- [ ] Satır ~254 (Z3): "Tablo 13'teki hız" → Kafka hızı Tablo 15'te.
+- [ ] Satır ~249: N kararı BEKLİYOR'u bayat (satır ~294 "N = 6" diyor) — kaldır.
+- [ ] Satır ~311: "%11,46 → %23,32; %50'de %46,11" farklı tabanlar (ilk ikisi koşu içi). Aynı tabanla: %13,96 → %27,33 → %46,11 (tüm pencereler).
+
+---
+
 ## 10 Aralık Per · 23.49 — Reyhan → Ozan, Furkan: **teslim öncesi kalanlar** (tarama) — ⚠ rapor tam 25 sayfada
 
 - ⚠ **Rapor PDF'i şu an ekler hariç 25 sayfa** (sınır 25, `python analiz/rapor_pdf.py`). Adım 11 metinleri eklendi; **yeni metin eklersen başka yerden kısalt**.

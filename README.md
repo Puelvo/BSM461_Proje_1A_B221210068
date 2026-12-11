@@ -274,7 +274,7 @@ python analiz/mimari_ciz.py
 python -I is/a11_kafka_perf.py
 
 # Sunum: sunum/sunum.html → PDF (Chrome)
-# "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf=sunum\sunum.pdf sunum\sunum.html
+# "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf=sunum\BSM461_Proje_1A_B221210068_sunum.pdf sunum\sunum.html
 
 # Adım 8/13 · Z10 iki grafik → analiz/grafik_t1_bolge_saat.png, grafik_t2_anomali.png, grafik_bulgulari.md
 #   (yerel Python, pandas + matplotlib; girdisi analiz/sonuc_t1_*.csv ve sonuc_t2_*.csv: depoda var, aşağıdaki Adım 8 toplu_is.py yeniden üretir)
