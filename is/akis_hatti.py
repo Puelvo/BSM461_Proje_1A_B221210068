@@ -29,13 +29,16 @@ ap.add_argument("--baslangic", default="earliest", choices=["earliest", "latest"
 ap.add_argument("--pencere", default="1 minute")
 ap.add_argument("--watermark-a", default="30 seconds", help="başlangıç değeri; deneyle doğrulanacak")
 ap.add_argument("--watermark-b", default="12 minutes", help="geç verinin üst sınırı (10 dk) + pay; deneyle doğrulanacak")
-ap.add_argument("--esik-sicaklik", type=float, default=None, help="Adım 3'te veriye bakılıp belirlenecek")
-ap.add_argument("--esik-nem", type=float, default=None)
-ap.add_argument("--esik-titresim", type=float, default=None)
+ap.add_argument("--esik-sicaklik", type=float, default=34.5, help="A1: veriden seçildi (kanit/a1-esik.txt)")
+ap.add_argument("--esik-nem", type=float, default=None, help="A1: veride nem anomalisi yok, eşik konmadı")
+ap.add_argument("--esik-titresim", type=float, default=0.5, help="A1: veriden seçildi (kanit/a1-esik.txt)")
+ap.add_argument("--tum-pencereler", action="store_true", help="eşiği uygulama; veriyi tanımak için bütün pencereleri göster")
 ap.add_argument("--deney-watermark", default=None,
                 help="watermark deneyi: aynı olaylar bu watermark ile ikinci bir Delta tablosuna da yazılır "
                      "(s3a://islenmis/akis/iot_deney_wm/) — tek işte iki watermark karşılaştırılır")
 ap.add_argument("--sayac", action="store_true", help="Kafka'dan okunan ham olay sayısını da yaz (watermark deneyi için)")
+ap.add_argument("--ilerleme", action="store_true",
+                help="(Reyhan ekledi, tepe yük deneyi) her yığından sonra giriş/işlem hızı ve yığın süresini ILERLEME satırı olarak yaz")
 a = ap.parse_args()
 
 KONU = "sensorler"
@@ -77,7 +80,7 @@ if a.katman in ("a", "ikisi"):
         kosullar.append(F.col("maks_nem") > a.esik_nem)
     if a.esik_titresim is not None:
         kosullar.append(F.col("maks_titresim") > a.esik_titresim)
-    if kosullar:                                   # eşik verilmediyse hepsini göster (veriyi tanımak için)
+    if kosullar and not a.tum_pencereler:          # --tum-pencereler: eşiksiz, bütün pencereler (veriyi tanımak için)
         anomali = kosullar[0]
         for k in kosullar[1:]:
             anomali = anomali | k
@@ -143,5 +146,24 @@ if a.sayac:
     sorgular.append(
         sayac.writeStream.queryName("sayac").outputMode("update").format("console")
         .trigger(processingTime="10 seconds").start())
+
+if a.ilerleme:
+    # Spark UI'daki "Input Rate / Process Rate / Batch Duration" ile aynı değerler (StreamingQuery.lastProgress)
+    import json, threading, time
+
+    def ilerleme_yaz():
+        son = {}
+        while True:
+            time.sleep(3)
+            for q in spark.streams.active:
+                p = q.lastProgress
+                if p and son.get(q.name) != p["batchId"]:
+                    son[q.name] = p["batchId"]
+                    print("ILERLEME " + json.dumps({
+                        "sorgu": q.name, "yigin": p["batchId"], "zaman": p["timestamp"], "satir": p["numInputRows"],
+                        "giris_hizi": p.get("inputRowsPerSecond"), "islem_hizi": p.get("processedRowsPerSecond"),
+                        "sure_ms": p["durationMs"].get("triggerExecution")}), flush=True)
+
+    threading.Thread(target=ilerleme_yaz, daemon=True).start()
 
 spark.streams.awaitAnyTermination()

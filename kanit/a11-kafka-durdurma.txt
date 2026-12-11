@@ -1,0 +1,18 @@
+# is/a11_olc.py · kafka-durdurma
+üreticinin 'gönderilen' sayısı : 59190
+Kafka'daki mesaj               : 59309
+  kirli (anahtar/zaman boş)    : 27
+  tekrar (bütün alanları aynı) : 119
+  tekil geçerli olay           : 59163
+
+[b] s3a://islenmis/akis/iot_dogruluk/
+  kapanmış pencere (≤ 2026-12-10 19:41:00)  : 9
+  olması gereken               : 41401
+  sayılan                      : 41401
+  eksik (sayıma girmeyen)      : 0  (%0.00)
+  fazla (ayıklanamayan tekrar) : 0
+  Delta satırı / ayrık anahtar : 1719 / 1719  → aynı pencere iki kez yazılmış: 0
+  yazım gecikmesi (pencere sonu → yazım): ortanca 240 s · %95 281 s
+  Delta sürüm sayısı           : 22
+  — yalnız koşu içindeki pencereler (başlangıç ≥ 2026-12-10T19:34:10 UTC): 6 pencere
+    olması gereken 35408 · sayılan 35408 · eksik 0 (%0.00)

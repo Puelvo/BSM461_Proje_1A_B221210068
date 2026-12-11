@@ -1,0 +1,18 @@
+# is/a11_olc.py · yeniden-baslatma
+üreticinin 'gönderilen' sayısı : 71116
+Kafka'daki mesaj               : 71238
+  kirli (anahtar/zaman boş)    : 30
+  tekrar (bütün alanları aynı) : 122
+  tekil geçerli olay           : 71086
+
+[b] s3a://islenmis/akis/iot_dogruluk/
+  kapanmış pencere (≤ 2026-12-10 19:15:00)  : 12
+  olması gereken               : 54312
+  sayılan                      : 54312
+  eksik (sayıma girmeyen)      : 0  (%0.00)
+  fazla (ayıklanamayan tekrar) : 0
+  Delta satırı / ayrık anahtar : 2154 / 2154  → aynı pencere iki kez yazılmış: 0
+  yazım gecikmesi (pencere sonu → yazım): ortanca 240 s · %95 312 s
+  Delta sürüm sayısı           : 26
+  — yalnız koşu içindeki pencereler (başlangıç ≥ 2026-12-10T19:05:59 UTC): 9 pencere
+    olması gereken 53091 · sayılan 53091 · eksik 0 (%0.00)
