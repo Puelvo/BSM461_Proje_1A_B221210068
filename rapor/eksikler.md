@@ -24,14 +24,14 @@ Durum: ✅ kanıt depoda · ⏳ kısmen / taslak / zamanlandı · ❌ yok. Kayna
 | 15 Mimari son hâli | "?" yok, tablo dolu, sürümler | ✅ | Reyhan + Ozan | Kutular dolu, sürümler yazılı (`kanit/surumler.txt`), Tablo 4 8 ok × 3 soru, boş hücre yok. Kafka okları (2, 3) Kafka durdurma ve yeniden başlatma deneyleriyle "Denendi" oldu. A katmanı → MongoDB kesik ok (tasarım). Kalan: N kararı BEKLİYOR'u (Ozan; deneyler 6 bölümle yapıldı) |
 | 16 Rapor | ≤25 sayfa (ek hariç), her bileşen başlığı, sayılar ölçümle eşleşmiş | ⏳ | Furkan | `rapor/rapor.md` 13 başlık + ekler; tablolar 1-27, şekiller 1-6 sıralı numaralı (Şekil 2-3 Spark UI, Şekil 4 pano: Reyhan) ve başlıklı ✅; Ek D kaynakça yalnız atıf yapılanlar ✅; Özet 3 bulgu (kaynaklı) ✅. Açık: BEKLİYOR etiketleri (Ozan/Reyhan/Furkan bölümleri), sayı çapraz kontrolü, YZ ve katkı beyanı |
 | 17 Son kontrol | sıfırdan çalıştırma, teslim etiketi, SABIS yükleme | ⏳ | Herkes (kodu en az yazan üye çalıştırsın) | Ön deneme ✅ (Reyhan + Claude, 10 Ara 02.20–02.55): GitHub'dan temiz klon, boş Docker ciltleri (ayrı proje adı), README sırasıyla bütün adımlar. 2 hata bulundu ve düzeltildi: `toplu_is.py` artık `islenmis/iot/` yazmadığı için `a6_duzen.py` ve `a7_bolumleme.py` düşüyordu → kitin iskeleti `is/toplu_is_iskelet.py` olarak geri kondu; yerel Python için `pandas matplotlib` gereksinimi README'ye yazıldı. Sayımlar birebir aynı, yalnız süreler oynuyor. Kalan: resmî deneme (kodu en az yazan üye), `git tag teslim`, SABIS |
-| 18 Sunum | 10 dk'da biter, her üye her kararı açıklar | ⏳ | Herkes | Taslak ✅ `sunum/sunum.html` → `sunum/sunum.pdf` (7 slayt, yönerge §8.2 sırası, ilk slayt şema). Eksik: 5–7 dk akış gösterimi + yedek ekran kaydı (Ozan, 13.30 koşusu); anlatan dağılımı (öneri slaytlarda) 13.00'te kesinleşir; prova |
+| 18 Sunum | 10 dk'da biter, her üye her kararı açıklar | ⏳ | Herkes | Taslak ✅ `sunum/sunum.html` → `sunum/BSM461_Proje_1A_B221210068_sunum.pdf` (7 slayt, yönerge §8.2 sırası, ilk slayt şema). Eksik: 5–7 dk akış gösterimi + yedek ekran kaydı (Ozan, 13.30 koşusu); anlatan dağılımı (öneri slaytlarda) 13.00'te kesinleşir; prova |
 
 ## Bölüm 5 — Teslim kalemleri
 
 | # | Kalem | Durum | Sahip | Not |
 |---|---|---|---|---|
 | 1 | Rapor PDF (≤25 sayfa, Bölüm 6 başlıkları) | ⏳ | Furkan | İskelet hazır; PDF'e çevrilince sayfa sayısı kontrol |
-| 2 | Sunum PDF | ⏳ | Herkes | Taslak `sunum/sunum.pdf`; akış slaydı (4) bekliyor; son adı `BSM461_Proje_<şube>_B221210068.pdf` (şube kararı) |
+| 2 | Sunum PDF | ⏳ | Herkes | `sunum/BSM461_Proje_1A_B221210068_sunum.pdf` (teslim adıyla, 11 Ara); akış slaydı (4) dolu |
 | 3 | Katkı beyanı (raporun son sayfası + SABIS, üç onay) | ⏳ | Herkes | Şablon raporda (Bölüm 13) |
 | 4 | Kod + README (sıfırdan çalışır) | ⏳ | Herkes | Temiz klonla ön deneme geçti (hatalar düzeltildi, Adım 17); resmî deneme kodu en az yazan üyede |
 | 5 | `kanit/` (ortam.png, senaryo.txt, spark-ui, explain, olcumler.csv, kirilma-deneyi.*) | ⏳ | Herkes | Var: ortam.png, senaryo.txt, spark-ui-*.png, explain-*.txt, kirilma-deneyi-{bellek,gec05,s3-*}.txt, olcumler.csv (adım 4–12, 14). Eksik: Adım 11 akış koşuları (kart-15, gec-30, yeniden başlatma) ve Kafka durdurma kanıtı (Ozan) |
