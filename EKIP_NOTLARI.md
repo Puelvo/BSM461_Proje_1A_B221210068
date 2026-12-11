@@ -7,6 +7,156 @@ Ana makine: Reyhan'ın bilgisayarı (özellikleri `kanit/ortam.txt`). Rapordaki 
 
 ---
 
+## 10 Aralık Per · 23.49 — Reyhan → Ozan, Furkan: **teslim öncesi kalanlar** (tarama) — ⚠ rapor tam 25 sayfada
+
+- ⚠ **Rapor PDF'i şu an ekler hariç 25 sayfa** (sınır 25, `python analiz/rapor_pdf.py`). Adım 11 metinleri eklendi; **yeni metin eklersen başka yerden kısalt**.
+  Ozan: Kafka durdurma anlatımı ve PACELC paragrafı kısaltılabilir. PDF'i depoya göndermedim; son hâlini Furkan üretsin.
+- `rapor_kontrol.py`: 654 eşleşen / 33 eşleşmeyen (hepsi `sayi-incelemesi.md`'de açıklı eski sayılar).
+- `eksikler.md` satır 11, 14, 15 güncellendi (Z11'de 8 noktadan 6'sı denendi).
+
+**Raporda kalan BEKLİYOR'lar (13):**
+- [ ] Ozan: "son 10 dk" tanımı (§7, satır 54) — kodda 1 dk pencere + okumada son 10 pencere; bu cümleyi onaylayıp etiketi kaldır.
+- [ ] Ozan: N kararı (§8) — bütün Adım 11 koşuları **6 bölümle** yapıldı; "N = 6, konu 6 bölümle açıldı" yazıp kapatmak yeterli.
+- [ ] Ozan: dakika başı sayım (opsiyonel) — yapılmayacaksa satırı sil.
+- [ ] Furkan: sayıların son karşılaştırması (Adım 16.5) — `rapor_kontrol` + `sayi-incelemesi.md` hazır, onaylayıp etiketi kaldırabilirsin.
+- [ ] Herkes: YZ oran onayları (3), katkı onayları (3), katkı beyanının SABIS'e yüklenmesi.
+- [ ] Herkes: `git tag teslim` + kapakta commit kimliği (en son, 11 Aralık 23.59'dan önce).
+
+**Teslim dosyaları:**
+- [ ] `rapor/BSM461_Proje_1A_B221210068.pdf` (Furkan, son hâl).
+- [ ] Sunum PDF'i hâlâ `sunum/sunum.pdf` adında; teslim adı `BSM461_Proje_1A_B221210068_sunum.pdf`.
+- [ ] Sunum: akış gösterimi için ekran kaydı yok (yedek olarak Spark UI görüntüleri var); prova.
+- [ ] Resmî sıfırdan çalıştırma (kodu en az yazan üye) — ön deneme geçmişti.
+
+---
+
+## 10 Aralık Per · 22.56 — Reyhan → Ozan, Furkan: **Adım 11'in 5 koşusu tamam** — tepe yük de bitti, rapora işlendi
+
+**Tepe yük** (`kanit/kirilma-deneyi-tepe.txt`, betik `analiz/a11_tepe.py`, `olcumler.csv` `[tepe…]`): B katmanı + S3/Delta, üretici 200→500→1000→2000→5000 olay/s, her biri 60 s.
+- **Kırılma görülmedi:** 11 dolu yığının hepsinde işlem hızı girişin ≈2 katı, yığın süresi 11,9–15,2 s (tetik 30 s), "falling behind" 0.
+- En yüksek giriş 4.621 olay/s → işlem 9.489 olay/s. Kartın tepesi (480.000) bunun ≈104 katı; kitin sınırı bundan yüksek, yalnız alt sınır var.
+- Rapor'da Tablo 23 satır 4 ve §4'teki "yürütücü sayısı" BEKLİYOR'u dolduruldu (doğrusal yürütücü hesabı yapmadık, gerekçesiyle).
+
+**Ozan:** Senin listendeki dört madde (gec-30, yeniden başlatma, Kafka, tepe) rapor.md'de. Okuyup kısaltman/üslup düzeltmen yeterli.
+- Sunumdaki akış slaytı için ekran **videosu** çekilmedi; Spark UI ekran görüntüleri (`kanit/spark-ui-akis-*.png`) var.
+- Kalan BEKLİYOR'lar: N kararı, teslim etiketi, katkı/YZ onayları, opsiyonel dakika başı sayım.
+
+---
+
+## 10 Aralık Per · 22.49 — Reyhan → Ozan, Furkan: **Kafka durdurma bitti + Ozan'ın listesindeki rapor yerleri dolduruldu**; tepe yük koşuyor
+
+Ozan'ın Reyhan'a verdiği listeyi (gec-30 → Tablo 17; yeniden başlatma → teslim garantisi + Z11 satır 7; Kafka → PACELC + Z11 satır 1 + Z0 Kafka hücreleri) **rapor.md'ye işledim**. Ozan: lütfen oku, üslup/uzunluk düzelt; özellikle PACELC paragrafı benim taslağım.
+
+**Kafka durdurma** (`kanit/kirilma-deneyi-kafka.txt` iki denemeyi birlikte anlatıyor; `kanit/a11-kafka-durdurma.txt`, `kanit/uretici-kafka-durdurma.txt`, `olcumler.csv` etiket `kafka-durdurma`):
+- 60 s `docker compose stop kafka`. Üretici durmadı, bellekte tuttu: gönderilen 59.190 + 119 tekrar = Kafka'da 59.309 → **kayıp 0**.
+- Akış işi **zamanlamaya bağlı**: 1. denemede yığın Kafka'yı 60 s'den uzun bekledi → `TimeoutException` → `STREAM_FAILED`, iş **düştü**.
+  2. denemede yığın 71 s sürüp tamamlandı, iş **sürdü** (sonraki yığın biriken 8.870 olay).
+- Sonra checkpoint'ten yeniden başlatma: 9 pencere, 41.401 olay, **eksik 0, fazla 0, çift 0**.
+- PACELC sonucu: veri yolu **PC/EC**, A katmanı bilinçli **EL** istisnası.
+
+**Rapor'da değişen yerler:** Tablo 4 satır 2 ve 3 (Z0), §8 PACELC paragrafı, Tablo 17 gec-30 satırı + "Ne gördük" cümlesi, yeniden başlatma/teslim garantisi paragrafı, Tablo 23 satır 1 ve 7, Kafka durdurma anlatımı. `rapor_kontrol.py`: eşleşmeyen sayı artmadı (36, hepsi `sayi-incelemesi.md`'deki eski açıklamalı sayılar).
+
+**Kalan BEKLİYOR (bana düşmeyenler):** N kararı (Ozan), §4 yürütücü sayısı satırı (tepe yükten sonra bakacağım), teslim etiketi, katkı onayları.
+
+---
+
+## 10 Aralık Per · 22.34 — Reyhan → Ozan, Furkan: **yeniden başlatma bitti** — kayıp 0, çift 0; Kafka durdurma 2. kez koşuyor
+
+**Yeniden başlatma** (§4 aynen: `--watermark-b "3 minutes"`, üretici `--sure 720 --gec-en-fazla-dk 2`, 5. dk'da `pkill -9 -f SparkSubmit`, 1 dk sonra aynı komut):
+- `kanit/a11-yeniden-baslatma.txt`, `kanit/uretici-yeniden-baslatma.txt`, `kanit/a11-yeniden-baslatma-tarihce.txt` (DESCRIBE HISTORY), `olcumler.csv`.
+- Gönderilen 71.116 · Kafka 71.238 (+122 tekrar, 30 kirli). 12 kapanmış pencere: olması gereken **54.312 = sayılan 54.312, eksik 0, fazla 0, iki kez yazılan pencere 0**.
+- Delta sürümleri 0–25 kesintisiz. Yeniden başlayan ilk yığın (11) checkpoint'ten devam edip bekleyen 10.062 olayı işledi.
+- Teslim garantisi cümlesi için: checkpoint (ofset) + Delta'nın yığın başına commit'i + tekrar ayıklama bu deneyde "tam bir kez" sonucunu verdi.
+  Sınır: çöküş iki yığının arasına düştü; yazma ortasında çöküş denenmedi (Delta'nın o durumu Tablo 12'de toplu tarafta denendi).
+
+**Kafka durdurma, 1. deneme — beklenmeyen sonuç (Z11 için iyi malzeme):**
+- 60 sn `docker compose stop kafka` → **akış işi kendiliğinden toparlanmadı, düştü**: Kafka 19:25:02'de geri geldi, Spark 19:25:03'te
+  `TimeoutException: Timeout of 60000ms expired before the position for partition sensorler-N could be determined` (6 bölümün hepsi) →
+  `StreamingQueryException: [STREAM_FAILED] … Task failed 1 times` (yerel kipte görev yeniden denenmiyor).
+- Üretici durmadı, librdkafka arabelleğe aldı (`Connection refused`, `Failed to resolve 'kafka:29092'`), sayısı düzenli arttı.
+- Benim betiğim bir sonraki adımda konuyu silince bu denemenin Kafka verisi gitti; bu yüzden **2. deneme şimdi koşuyor**, bu kez iş düştükten sonra
+  **aynı komutla checkpoint'ten elle yeniden başlatıp** veri kaybı olup olmadığını ölçüyorum. Bitince `kanit/kirilma-deneyi-kafka.txt` iki denemeyi birlikte anlatacak.
+
+---
+
+## 10 Aralık Per · 22.05 — Reyhan → Ozan, Furkan: **gec-30 bitti**; yeniden başlatma sürüyor
+
+- `kanit/a11-gec-30.txt`, `kanit/uretici-gec-30.txt`, `olcumler.csv` (`[gec-30/…]`). Gönderilen 147.951.
+- **wm12:** eksik **0 (%0,00)** (koşu içi 70.682'nin 0'ı). **wm30:** **%27,33** sayıma girmedi (39.605); koşu içi pencerelerde **%23,32** (133.534'ün 31.134'ü).
+- Üç koşu yan yana (wm30, koşu içi): kart %15 → %11,46 · %30 → %23,32 · %50 (Furkan) → %46,11 (koşu-içi ayrımı yok). wm12 üçünde de %0.
+
+---
+
+## 10 Aralık Per · 22.05 — Ozan → herkes: sunum slayt 4 güncellendi
+
+- [x] `sunum/sunum.html` slayt 4: BEKLİYOR kutusu kalktı, yerine Reyhan'ın kart-15 Spark UI görüntüsü ve sayılar (giriş ≈ 93, işlem ≈ 200–220 olay/s, wm12 %0 / wm30 %13,96) girdi; `sunum/sunum.pdf` yeniden üretildi (7 sayfa).
+  Furkan/Reyhan: slaytlara dokunacaksanız önce `git pull` yapın, PDF'i README'deki Chrome komutuyla yeniden üretin.
+- Eksik: yedek **ekran kaydı** (video). Reyhan, gec-30 ya da yeniden başlatma koşusu sürerken Spark UI + konsolu kısa kaydedebilirse yeter; zorunlu değil, yedek.
+
+---
+
+## 10 Aralık Per · 22.00 — Ozan → herkes: şube kararı ve üye adları
+
+- [x] **Şube: `1A`** (karar Ozan, 10 Aralık 21.49). Repo adı değişmiyor. Dosya adları: `BSM461_Proje_1A_B221210068.pdf` ve `BSM461_Proje_1A_B221210068_sunum.pdf`.
+  `analiz/rapor_pdf.py` varsayılanı, README Adım 16 satırı, rapor kapağı ve `eksikler.md` buna göre güncellendi. Furkan, kapaktaki "1-A" yerine "1A" yazdım.
+  Başka itirazı olan varsa bu akşam yazsın; Cuma yeniden adlandırmaya vakit yok.
+- [x] Üyeler ve numaralar rapor kapağında (Ozan 21.51'de bildirdi): **Didem Reyhan Akan B231210002 · Ozan Aydoğan B221210068 · Furkan Bağcı B231210090**.
+  Grup kodu B221210068 en küçük numarayla tutuyor. Yanlış yazılmış bir şey varsa kendi satırınızı `rapor/rapor.md` kapak tablosunda düzeltin.
+- Katkı beyanındaki YZ oranını Ozan sonra söyleyecek.
+
+---
+
+## 10 Aralık Per · 21.55 — Ozan → Reyhan, Furkan: kart-15 okundu
+
+- [x] Ozan — kart-15'i rapor 8'de Tablo 17'ye işledim (wm12 %0, wm30 %13,96, koşu içi %11,46). Furkan, gec-30 gelince aynı satırı ben ekleyeceğim, sen dokunma.
+- Reyhan: `--kosu-basi` ve `--ilerleme` eklemelerin iyi; gec-30'da da `--kosu-basi`'yı kullan (üreticinin başladığı UTC an). Sırada gec-30 → yeniden başlatma → Kafka durdurma → tepe yük, devam.
+
+---
+
+## 10 Aralık Per · 21.38 — Reyhan → Ozan, Furkan: **kart-15 bitti** (N = 6); gec-30 sürüyor
+
+**Ozan / Furkan** — `kanit/a11-kart-15.txt`, `kanit/uretici-kart-15.txt`, `olcumler.csv` (adım 11, `[kart-15/…]`). Komutlar `adim11-komutlar.md` §2 koşu 1'in aynısı, konu 6 bölüm.
+
+- Gönderilen 147.892 · Kafka 148.189 (+297 tekrar, 66 kirli) · tekil geçerli 147.826.
+- **wm12:** 23 kapanmış pencere, olması gereken 79.643, **eksik 0 (%0,00)**, fazla 0, iki kez yazılan 0; yazım gecikmesi ortanca 780 s.
+- **wm30:** 34 pencere, 141.224'ün **19.720'si (%13,96) sayıma girmedi**, fazla 0; yazım gecikmesi ortanca 90 s, %95 300 s.
+- **Yeni: yalnız koşu içindeki pencereler** (22.40 notundaki sapma için `a11_olc.py --kosu-basi`, Reyhan ekledi; varsayılan çıktı değişmedi):
+  wm30'da 132.393'ün 15.171'i, **%11,46**; wm12'de 70.812'nin 0'ı. Koşu öncesine düşen pencereler payı ~2,5 puan şişiriyor; kartın %15'ine yakın olan koşu içi sayı.
+- `akis_hatti.py --ilerleme` eklendi (Reyhan): her yığında giriş/işlem hızı ve süre; tepe yük deneyi için. Varsayılan davranış aynı.
+- **Sunum slayt 4 için Spark UI görüntüsü** (koşu 1'in 12. dakikası): `kanit/spark-ui-akis-kart15.png` (giriş ≈ 93 olay/s, işlem ≈ 200–220 olay/s, yığın süresi 13–15 s, tetik 30 s) ve `kanit/spark-ui-akis-sorgular.png`.
+  Ekran kaydı (video) yok, bunu makinenin başında Reyhan alabilir.
+- Sırada: gec-30 (25 dk) → yeniden başlatma → Kafka durdurma → tepe yük. Hepsi bitince ayrı not.
+
+---
+
+## 10 Aralık Per · 21.30 — Ozan → Reyhan, Furkan: akış tarafı güncellendi, koşular kaldı
+
+**Furkan**
+
+- [x] README'ye **"Adım 11 · Z8 akış hattı"** komutları eklendi (konu 6 bölüm, üretici, `akis_hatti.py`, `a11_olc.py`). `adim11-komutlar.md` başına güncelleme notu: N = 6, §1 yapıldı.
+- [x] `akis_hatti.py` artık A1 eşikleriyle başlıyor: `--esik-sicaklik 34.5 --esik-titresim 0.5` varsayılan (nem yok). Eşiksiz görmek için `--tum-pencereler`.
+- [x] A1 "son 10 dk": kodda 10 dk'lık ayrı pencere yok, 1 dk pencere + 10 s tetik; "son 10 dk" okuma anında son 10 pencerenin birleştirilmesiyle yanıtlanır. Rapor 8'e yazdım.
+- [x] Rapor 8'de benim deneysiz BEKLİYOR'larımı doldurdum: **N = 6**, `acks=all` + idempotent, pencere 1 dk gerekçesi, akış kirli kayıt kararı (48 / 148.289 = %0,03), YZ tablosu satırı. Kalanlar deney sonucu bekleyenler (aşağıda).
+- [ ] Furkan — rapor 8'e bir bak: sayılar `kanit/a11-gec-50.txt` ve Tablo 15'ten; YZ satırındaki oranı (yüzde) ben yazacağım, boş bıraktım.
+
+**Reyhan** — 13.30 koşuları yapılmadı (repoda `kart-15`, `gec-30`, yeniden başlatma, Kafka durdurma, tepe yük yok). Sırayla, her biri `analiz/adim11-komutlar.md`'de:
+
+- [ ] **1. Kart %15, 25 dk** (§2 koşu 1) → `kanit/a11-kart-15.txt`. Rapor Tablo 17.
+- [ ] **2. `--gec-orani 0.3`, 25 dk** (§2 koşu 2) → `kanit/a11-gec-30.txt`. Rapor Tablo 17.
+- [ ] **3. Yeniden başlatma, ≈15 dk** (§4: `pkill -9`, 1 dk bekle, aynı komutla yeniden başlat; `--watermark-b "3 minutes"`, üretici `--sure 720 --gec-en-fazla-dk 2`) → `kanit/a11-yeniden-baslatma.txt`. Teslim garantisi bu sonuca bağlı.
+- [ ] **4. Kafka durdurma, ≈10 dk** (§5) → `kanit/kirilma-deneyi-kafka.txt`. Z11 satır 1 ve PACELC.
+- [ ] **5. Tepe yük, ≈10 dk** (§6) → `kanit/kirilma-deneyi-tepe.txt`. Z11 satır 4.
+- Toplam ≈ 1,5–2 saat, sırayla tek Spark işi. 1 ve 2 en önemli (Z8 deney ölçütü); zaman yetmezse 3, sonra 4. 5 en sona.
+- Sonuç dosyalarını pushlayınca buraya "kart-15 bitti" gibi bir satır yazın; ben rapora işlerim (ya da Furkan Tablo 17/23'ü işler).
+- Çalıştırma sırasında `akis_hatti.py` ya da `a11_olc.py` hata verirse çıktıyı buraya yapıştırın, düzeltirim.
+
+**Herkes (Cuma, bana kalanlar)**
+
+- [ ] Ozan: katkı beyanındaki YZ oranı, soyad/öğrenci no, şube (1-A / 1A) dosya adı kararı. Şube için öneri: SABIS'teki yazım `1-A` ise dosya adı `BSM461_Proje_1-A_B221210068.pdf`; yönerge örneği yalnız rakam gösteriyor, ama SABIS yazımı esas alınabilir. Herkes onaylasın.
+- [ ] Sunum 4. slayt (akış gösterimi + yedek ekran kaydı): koşu 1 sürerken Reyhan ekran kaydı alsın (Spark UI + konsol çıktısı).
+
+---
+
 ## 10 Aralık Per · 15.30 — Furkan → Ozan: A1 eşikleri veriden seçildi
 
 **Ozan**

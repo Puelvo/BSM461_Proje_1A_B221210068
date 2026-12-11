@@ -1,5 +1,11 @@
 # Adım 11 — Perşembe 10 Aralık, ana makine (Reyhan): komut sırası
 
+> **Güncelleme (10 Aralık akşam, Ozan):** bölüm sayısı **N = 6** (ölçüm: `kanit/a11-kafka-perf.txt`, Tablo 15), aşağıdaki `N` her yerde 6.
+> §1 (perf testi) yapıldı; yeniden yapmayın. `akis_hatti.py` ve `a11_olc.py` ana makinede çalıştı (2 dk denemesi, `kanit/a11-deneme-2dk.txt`).
+> `akis_hatti.py` artık A1 eşikleriyle başlar (`--esik-sicaklik 34.5 --esik-titresim 0.5`; eşiksiz görmek için `--tum-pencereler`).
+> Komutların kısa hâli README "Adım 11 · Z8 akış hattı" bölümünde. Gerçek koşular (§2 kart-15 ve gec-30, §4, §5, §6) henüz yapılmadı.
+
+
 Hazırlayan: Ozan. Komutlar Reyhan'ın PowerShell'inde, kitin klasöründe çalışır. Betikler **henüz çalıştırılmadı**
 (Ozan'da Docker yok); ilk çalıştırmada hata çıkarsa çıktıyı `EKIP_NOTLARI.md`'ye yapıştırın, Ozan düzeltir.
 Her ölçüm `kanit/olcumler.csv`'ye kendiliğinden yazılır; elle sayı girmeyin.
@@ -62,7 +68,7 @@ Konuyu tasarımınızla oluşturun (üretici ilk çalıştığında 3 bölümle 
 
 ```powershell
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic sensorler
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions N
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions 6
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic sensorler
 ```
 
@@ -79,7 +85,7 @@ Her koşu **25 dk** üretir: 12 dk'lık watermark'ın pencereleri kapatması bu 
 ```powershell
 # (a) sıfırla
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic sensorler
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions N
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions 6
 docker compose exec spark spark-submit is/a11_olc.py --temizle
 
 # (b) Terminal 2: akış işi (önce bunu başlatın)
@@ -127,7 +133,7 @@ watermark ve geç veri kısaltılır (teslim garantisi geç veriden bağımsız;
 ```powershell
 # (a) sıfırla
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic sensorler
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions N
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions 6
 docker compose exec spark spark-submit is/a11_olc.py --temizle
 
 # (b) Terminal 2: akış işi, 3 dk watermark
